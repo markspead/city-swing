@@ -1,0 +1,16 @@
+{
+  "name": "City Swing",
+  "short_name": "City Swing",
+  "description": "Swing through a city that's falling apart. Don't touch the ground.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#efe8da",
+  "theme_color": "#2b3a55",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

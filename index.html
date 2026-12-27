@@ -235,14 +235,14 @@ const SKINS = [
   { n: 'Red', shirt: '#e8262a', shorts: '#141a2e', shoe: '#ffffff', sole: '#e8262a', hair: '#1a1a1a', skin: '#a86b45' }
 ];
 const LEVELS = [
-  { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing, let go to fling. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue'] },
-  { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.8, hint: 'Low anchors are easy to reach, but a low swing can hit the street. Grab the pink charges for skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders'] },
-  { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.9, hint: 'Hold SKILL to glide across the open plaza.', chunks: ['avenue', 'plaza', 'girders', 'plaza', 'avenue', 'plaza'] },
-  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.2, hint: 'Tap SKILL to jump in mid-air. Two jumps before your next grab.', chunks: ['girders', 'towers', 'lowrise', 'towers', 'girders', 'avenue', 'towers'] },
-  { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.4, hint: 'Hold SKILL to pull back in slow motion, release to launch. Watch the falling towers.', chunks: ['avenue', 'toppled', 'girders', 'toppled', 'plaza', 'avenue', 'toppled'] },
-  { name: 'Canyon', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.8, hint: 'The street narrows. Steer with your left thumb.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'lowrise', 'gap'] },
-  { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 2.3, hint: 'Tight gaps and heavy debris. Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap'] },
-  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 3.0, hint: 'Everything at once. Good luck.', chunks: ['avenue', 'toppled', 'gap', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'toppled', 'girders', 'gap'] }
+  { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing, let go to fling. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue', 'girders', 'avenue'] },
+  { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.7, hint: 'Low anchors are easy to reach, but a low swing can hit the street. Grab the pink charges for skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders', 'lowrise', 'avenue'] },
+  { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.8, hint: 'Hold SKILL to glide across the open plaza.', chunks: ['avenue', 'plaza', 'girders', 'avenue', 'plaza', 'avenue', 'plaza', 'girders'] },
+  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air. Two jumps before your next grab.', chunks: ['girders', 'towers', 'avenue', 'lowrise', 'towers', 'girders', 'avenue', 'towers', 'girders'] },
+  { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.2, hint: 'Hold SKILL to pull back in slow motion, release to launch. Watch the falling towers.', chunks: ['avenue', 'toppled', 'girders', 'avenue', 'toppled', 'plaza', 'avenue', 'toppled', 'avenue'] },
+  { name: 'Canyon', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.4, hint: 'The street narrows. Steer with your left thumb.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'avenue', 'gap', 'gap', 'lowrise'] },
+  { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 1.7, hint: 'Tight gaps and falling steel. Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap', 'avenue', 'gap'] },
+  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once. Good luck.', chunks: ['avenue', 'toppled', 'gap', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
 ];
 
 /* ---------- save ---------- */
@@ -268,13 +268,13 @@ renderer.setClearColor(0x000000, 0);
 let pixR = Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(pixR);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.3, 420);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.3, 660);
 camera.position.set(0, 30, -10);
 
 const U = {
   light: { value: new THREE.Vector3(0.45, 0.8, -0.42).normalize() },
   fog: { value: new THREE.Color('#d9ecea') },
-  fogR: { value: new THREE.Vector2(120, 340) },
+  fogR: { value: new THREE.Vector2(170, 600) },
   win: { value: new THREE.Color('#ffe98a') },
   ink: { value: new THREE.Color('#141a2e') },
   px: { value: pixR }
@@ -359,13 +359,13 @@ function iPool(n, mat, t, geo = BOX, lm = lineMat) {
   const o = new THREE.InstancedMesh(geo, lm(t), n); o.frustumCulled = false; o.instanceMatrix = m.instanceMatrix;
   m.count = o.count = 0; scene.add(o, m); return { m, o, n };
 }
-const MAXB = 460;
+const MAXB = 800;
 const BP = iPool(MAXB, inkMat('#ffffff', { win: true }), 0.13);   // buildings, girders, bridges (collide)
-const AP = iPool(240, inkMat('#ffffff'), 0.05);                     // anchor stubs
+const AP = iPool(360, inkMat('#ffffff'), 0.05);                     // anchor stubs
 const DP = iPool(200, inkMat('#ffffff'), 0.065);                    // debris
 const PP = iPool(48, inkMat('#f0609e', { emis: 0.45 }), 0.06);       // pickups
-const DEC = iPool(3200, inkMat('#ffffff'), 0.04);                   // props, rooftops, cars (no collision)
-const DECW = iPool(760, inkMat('#ffffff', { win: true }), 0.12);    // back rows of buildings
+const DEC = iPool(4400, inkMat('#ffffff'), 0.04);                   // props, rooftops, cars (no collision)
+const DECW = iPool(1600, inkMat('#ffffff', { win: true }), 0.12);    // back rows of buildings
 const SINK = iPool(24, inkMat('#ffffff'), 0.12);                    // distant collapsing towers
 const PUF = iPool(120, inkMat('#ffffff'), 0.05, ICO, lineMatS);     // dust puffs
 const RS = iPool(16, inkMat('#6cc4e0', { emis: 0.55 }), 0.022);     // grapple line segments
@@ -548,33 +548,59 @@ function building(L, cx, cz, w, d, h, side, o = {}) {
   return tiers;
 }
 function tierAt(tiers, y) { for (const t of tiers) if (y > t.y - t.hy + 1 && y < t.y + t.hy - 1) return t; return null; }
-function sideRow(list, R, z0, L, hw, side, hmin, hmax, anchorP, crumbleP, d, aymin) {
+// cross streets every 60 m (lined up with the crosswalks painted on the road), about half of them open
+function crossAt(z) { const k = Math.round((z - 30) / 60); const zc = k * 60 + 30; const h = Math.abs(Math.sin(k * 127.1 + (world.seed || 0) * 0.013)) % 1; return h < 0.55 ? zc : null; }
+function sideRow(list, R, z0, L, hw, side, hmin, hmax, anchorP, crumbleP, d, aymin, noCross) {
   let z = z0 + R() * 3;
   while (z < z0 + L - 3) {
-    const dep = 8 + R() * 10, w = 10 + R() * 9, h = hmin + R() * (hmax - hmin);
+    const dep = 9 + R() * 12, w = 12 + R() * 10, h = hmin + R() * (hmax - hmin);
+    if (!noCross) { const zc = crossAt(z + dep / 2); if (zc !== null && z < zc + 8 && z + dep > zc - 8) { z = zc + 8.5; continue; } }
     const tiers = building(list, side * (hw + w / 2), z + dep / 2, w, dep, h, side, { crumble: R() < crumbleP, trig: 70 + R() * 40 });
     if (R() < anchorP) {
       const y = clamp(h - 3 - R() * 9, aymin || 15, h - 2), t = tierAt(tiers, y);
       if (t) faceAnchor(list, t, side, t.z + (R() - 0.5) * t.hz * 1.1, y);
     }
-    z += dep + 1 + R() * 4;
+    z += dep + 0.8 + R() * 2.5;
+  }
+}
+// anchors on a steady beat, alternating sides, inside a height band; a cross street gets a beam across it instead
+function rhythm(list, R, z0, L, hw, yLo, yHi, sp, skip) {
+  let side = R() < 0.5 ? 1 : -1;
+  for (let z = z0 + 6 + R() * 4; z < z0 + L - 3; z += sp + (R() - 0.5) * 3) {
+    if (skip && skip(z)) { side = -side; continue; }
+    const y = yLo + R() * (yHi - yLo);
+    let b = null;
+    for (const s of list.S) {
+      if (s.side !== side || Math.abs(s.z - z) > s.hz - 1.2 || y < s.y - s.hy + 1 || y > s.y + s.hy - 1.5) continue;
+      if (!b || Math.abs(s.x) - s.hx < Math.abs(b.x) - b.hx) b = s;
+    }
+    if (b && Math.abs(b.x) - b.hx < hw + 2) faceAnchor(list, b, side, z, y);
+    else girder(list, z, y + 1.6, hw, R, false);
+    side = -side;
   }
 }
 function backRows(L, z0, len, hw, R) {
   for (const side of [1, -1]) {
     let z = z0 + R() * 4;
     while (z < z0 + len) {
-      const w = 12 + R() * 12, d = 12 + R() * 10, h = 24 + R() * 60;
-      decW(L, side * (hw + 23 + R() * 5 + w / 2), h / 2, z + d / 2, w, h, d, palB(R));
-      if (R() < 0.5) dec(L, side * (hw + 25 + w / 2), h + 1, z + d / 2, 2, 2, 2, METAL, null);
-      z += d + 2 + R() * 6;
+      const w = 14 + R() * 12, d = 12 + R() * 12, h = 40 + R() * 80;
+      const zc = crossAt(z + d / 2); if (zc !== null && z < zc + 7 && z + d > zc - 7) { z = zc + 7.5; continue; }
+      decW(L, side * (hw + 24 + R() * 4 + w / 2), h / 2, z + d / 2, w, h, d, palB(R));
+      if (R() < 0.4) dec(L, side * (hw + 26 + w / 2), h + 1, z + d / 2, 2.4, 2, 2.4, METAL, null);
+      z += d + 1.5 + R() * 4;
     }
-    z = z0 + R() * 20;
+    z = z0 + R() * 14;
     while (z < z0 + len) {
-      const w = 16 + R() * 18, d = 14 + R() * 16, h = 50 + R() * 85, x = side * (hw + 62 + R() * 50);
-      if (R() < 0.13 && world.endless !== undefined) L.K.push({ x, z, w, d, h, col: palB(R), sunk: 0, on: false, spd: 3 + R() * 4, pt: 0 });
+      const w = 18 + R() * 20, d = 16 + R() * 18, h = 70 + R() * 120, x = side * (hw + 60 + R() * 45);
+      if (R() < 0.12) L.K.push({ x, z, w, d, h, col: palB(R), sunk: 0, on: false, spd: 3 + R() * 4, pt: 0 });
       else decW(L, x, h / 2, z, w, h, d, palB(R));
-      z += 30 + R() * 25;
+      z += 22 + R() * 18;
+    }
+    z = z0 + R() * 30;
+    while (z < z0 + len) {
+      const w = 24 + R() * 26, d = 24 + R() * 24, h = 110 + R() * 150;
+      decW(L, side * (hw + 150 + R() * 110), h / 2, z, w, h, d, palB(R));
+      z += 40 + R() * 35;
     }
   }
 }
@@ -613,16 +639,18 @@ function streetProps(L, z0, len, hw, R) {
 const GEN = {
   start(list, z0, d, R) {
     const L = 46, hw = 13;
-    sideRow(list, R, z0 - 30, L + 30, hw, 1, 40, 56, 0.7, 0, d);
-    sideRow(list, R, z0 - 30, L + 30, hw, -1, 40, 56, 0.7, 0, d);
+    sideRow(list, R, z0 - 30, L + 30, hw, 1, 50, 72, 0, 0, d, 0, true);
+    sideRow(list, R, z0 - 30, L + 30, hw, -1, 50, 72, 0, 0, d, 0, true);
+    rhythm(list, R, z0 + 24, L - 24, hw, 38, 46, 18);
     const g = addB(list, 0, z0 + 18, 2 * hw + 6, 1.4, 1.2, { y0: 45.4, col: COL_YEL.clone(), side: 0 });
     anchorPush(list, g, { x: 0, y: 44.6, z: z0 + 18, sx: 0, sy: 45.1, sz: z0 + 18, ex: 0.45, ey: 1.0, ez: 0.45, start: true });
     return { L, hw, rain: 0.3 };
   },
   avenue(list, z0, d, R) {
-    const L = 72, hw = lerp(15, 9.5, d) + R() * 2;
-    sideRow(list, R, z0, L, hw, 1, 28, 60, 0.85, 0.3 + d * 0.4, d);
-    sideRow(list, R, z0, L, hw, -1, 28, 60, 0.85, 0.3 + d * 0.4, d);
+    const L = 84, hw = lerp(15, 10, d) + R() * 2;
+    sideRow(list, R, z0, L, hw, 1, 44, 95, 0, 0.25 + d * 0.3, d);
+    sideRow(list, R, z0, L, hw, -1, 44, 95, 0, 0.25 + d * 0.3, d);
+    rhythm(list, R, z0, L, hw, 26, 38, lerp(17, 20, d));
     if (R() < 0.45) {
       const zb = z0 + 20 + R() * 32, yb = 18 + R() * 14;
       const b = addB(list, 0, zb, 2 * hw + 4, 4, 2.6, { y0: yb, col: CONC.clone(), side: 0 });
@@ -633,36 +661,39 @@ const GEN = {
     return { L, hw, rain: 1 };
   },
   girders(list, z0, d, R) {
-    const L = 80, hw = lerp(13, 9, d);
-    sideRow(list, R, z0, L, hw, 1, 18, 36, 0.25, 0.3 + d * 0.3, d, 12);
-    sideRow(list, R, z0, L, hw, -1, 18, 36, 0.25, 0.3 + d * 0.3, d, 12);
-    for (let z = z0 + 10 + R() * 4; z < z0 + L - 4; z += 15 + R() * 8 + d * 4) {
-      const low = R() < 0.2 + d * 0.3;
-      girder(list, z, low ? 15 + R() * 4 : 24 + R() * 14, hw, R, R() < 0.35);
+    const L = 84, hw = lerp(13, 9.5, d);
+    sideRow(list, R, z0, L, hw, 1, 28, 52, 0, 0.25 + d * 0.3, d);
+    sideRow(list, R, z0, L, hw, -1, 28, 52, 0, 0.25 + d * 0.3, d);
+    // a steady ladder of beams: every third one dips low as a set piece
+    let k = (R() * 3) | 0;
+    for (let z = z0 + 10 + R() * 3; z < z0 + L - 4; z += 16 + R() * 3 + d * 2) {
+      const low = (k++ % 3) === 2;
+      girder(list, z, low ? 19 + R() * 3 : 27 + R() * 8, hw, R, R() < 0.3);
     }
     pickup(list, (R() - 0.5) * hw, 4 + R() * 4, z0 + 30 + R() * 30);
     return { L, hw, rain: 1.1 };
   },
   lowrise(list, z0, d, R) {
     const L = 76, hw = lerp(13, 10, d);
-    sideRow(list, R, z0, L, hw, 1, 9, 17, 0.95, 0.15, d, 7);
-    sideRow(list, R, z0, L, hw, -1, 9, 17, 0.95, 0.15, d, 7);
+    sideRow(list, R, z0, L, hw, 1, 11, 20, 0, 0.12, d);
+    sideRow(list, R, z0, L, hw, -1, 11, 20, 0, 0.12, d);
+    rhythm(list, R, z0, L, hw, 8, 13, 16);
     girder(list, z0 + 38 + R() * 10, 32 + R() * 6, hw, R, false);
     for (let i = 0; i < 3; i++) pickup(list, (R() - 0.5) * hw * 1.2, 2.6 + R() * 2.5, z0 + 12 + i * 22 + R() * 8);
     return { L, hw, rain: 0.8 };
   },
   towers(list, z0, d, R) {
     const L = 84, hw = lerp(19, 14, d);
-    sideRow(list, R, z0, L, hw, 1, 18, 40, 0.4, 0.3, d);
-    sideRow(list, R, z0, L, hw, -1, 18, 40, 0.4, 0.3, d);
+    sideRow(list, R, z0, L, hw, 1, 30, 62, 0, 0.25, d);
+    sideRow(list, R, z0, L, hw, -1, 30, 62, 0, 0.25, d);
     for (let z = z0 + 12 + R() * 4; z < z0 + L - 8; z += 24 + R() * 7) {
-      const w = 5 + R() * 3, h = 46 + R() * 22, x = (R() * 2 - 1) * hw * 0.42;
+      const w = 5 + R() * 3, h = 64 + R() * 30, x = (R() * 2 - 1) * hw * 0.42;
       const b = addB(list, x, z, w, w, h, { crumble: R() < 0.4 + d * 0.3, side: R() < 0.5 ? 1 : -1, trig: 80 });
       dec(list, x, h + 0.3, z, w + 0.6, 0.6, w + 0.6, b.col.clone().multiplyScalar(0.7), b); roofClutter(list, b, R);
-      const y = h - 4 - R() * 8;
+      const y = 30 + R() * 10;
       anchorPush(list, b, { x: x + w / 2 + 2.4, y, z, sx: x + w / 2 + 1.2, sy: y, sz: z, ex: 2.4, ey: 0.55, ez: 0.55 });
       anchorPush(list, b, { x: x - w / 2 - 2.4, y: y - 3, z, sx: x - w / 2 - 1.2, sy: y - 3, sz: z, ex: 2.4, ey: 0.55, ez: 0.55 });
-      if (R() < 0.6) zAnchor(list, b, x, h - 2 - R() * 5);
+      if (R() < 0.6) zAnchor(list, b, x, 36 + R() * 6);
     }
     pickup(list, (R() - 0.5) * hw, 6 + R() * 6, z0 + 40);
     return { L, hw, rain: 1.2 };
@@ -672,15 +703,14 @@ const GEN = {
     const fz = z0 + 44 + R() * 8, side = R() < 0.5 ? 1 : -1;
     for (const s of [1, -1]) {
       const tmp = { S: [], A: [], P: [], D: [], W: [], K: [], F: [] };
-      sideRow(tmp, R, z0, L, hw, s, 26, 48, 0.85, 0.35 + d * 0.3, d);
+      sideRow(tmp, R, z0, L, hw, s, 36, 66, 0, 0.3 + d * 0.3, d);
       const drop = new Set();
       for (const b of tmp.S) if (s === side && Math.abs(b.z - fz) < b.hz + 7) drop.add(b);
       for (const b of tmp.S) if (!drop.has(b)) list.S.push(b);
       for (const a of tmp.A) if (!(a.owner && drop.has(a.owner))) list.A.push(a);
       for (const o of tmp.D) if (!(s === side && Math.abs(o.z - fz) < 12)) list.D.push(o);
     }
-    girder(list, z0 + 16, 30 + R() * 6, hw, R, false);
-    girder(list, z0 + 76, 30 + R() * 6, hw, R, true);
+    rhythm(list, R, z0, L, hw, 26, 36, 17, z => Math.abs(z - fz) < 6);
     const w = 9, h = 2 * hw + 16 + R() * 10;
     list.F.push({ x: side * (hw + w / 2), z: fz, w, h, d: 10, side, trig: 62 + R() * 16 + d * 10, col: palB(R) });
     pickup(list, -side * hw * 0.3, 6, fz + 14);
@@ -691,9 +721,8 @@ const GEN = {
     for (const s of [1, -1]) {
       let z = z0 + (s > 0 ? 0 : 5);
       while (z < z0 + L - 2) {
-        const dep = 9 + R() * 7, w = 10 + R() * 6, h = 46 + R() * 26;
-        const tiers = building(list, s * (hw + w / 2), z + dep / 2, w, dep, h, s, { crumble: R() < 0.45 + d * 0.3, trig: 60 + R() * 30 });
-        if (R() < 0.8) { const y = clamp(h - 6 - R() * 16, 26, h - 2), t = tierAt(tiers, y) || tiers[0]; faceAnchor(list, t, s, t.z + (R() - 0.5) * t.hz, Math.min(y, t.y + t.hy - 2)); }
+        const dep = 9 + R() * 7, w = 10 + R() * 6, h = 60 + R() * 40;
+        building(list, s * (hw + w / 2), z + dep / 2, w, dep, h, s, { crumble: R() < 0.35 + d * 0.3, trig: 60 + R() * 30 });
         z += dep + 0.5 + R();
       }
     }
@@ -702,13 +731,14 @@ const GEN = {
       const b = addB(list, 0, zb, 2 * hw + 4, 3.5, 2.4, { y0: yb, col: CONC.clone(), side: 0 });
       anchorPush(list, b, { x: 0, y: yb - 1.2, z: zb, sx: 0, sy: yb - 0.6, sz: zb, ex: 0.5, ey: 1.2, ez: 0.5 });
     }
+    rhythm(list, R, z0, L, hw, 30, 42, 15);
     pickup(list, 0, 10 + R() * 10, z0 + 30 + R() * 30);
     return { L, hw, rain: 1.3 };
   },
   plaza(list, z0, d, R) {
     const L = Math.round(lerp(96, 120, d)), hw = 26;
-    sideRow(list, R, z0, L, hw, 1, 12, 24, 0, 0.2, d);
-    sideRow(list, R, z0, L, hw, -1, 12, 24, 0, 0.2, d);
+    sideRow(list, R, z0, L, hw, 1, 16, 34, 0, 0.15, d);
+    sideRow(list, R, z0, L, hw, -1, 16, 34, 0, 0.15, d);
     const sp = lerp(30, 40, d);
     let lastZ = z0;
     for (let z = z0 + 14; z < z0 + L - 6; z += sp + R() * 5) {
@@ -731,9 +761,10 @@ const GEN = {
   },
   finish(list, z0, d, R) {
     const L = 60, hw = 13;
-    sideRow(list, R, z0, L, hw, 1, 30, 50, 0.8, 0, d);
-    sideRow(list, R, z0, L, hw, -1, 30, 50, 0.8, 0, d);
+    sideRow(list, R, z0, L, hw, 1, 40, 70, 0, 0, d, 0, true);
+    sideRow(list, R, z0, L, hw, -1, 40, 70, 0, 0, d, 0, true);
     const gz = z0 + 22;
+    rhythm(list, R, z0, 14, hw, 30, 36, 12);
     for (const s of [1, -1]) addB(list, s * (hw - 1), gz, 3, 3, 52, { col: WHITE2.clone(), side: 0 });
     for (let i = 0; i < 9; i++) addB(list, -hw + 1 + (i + 0.5) * (2 * hw - 2) / 9, gz, (2 * hw - 2) / 9, 2.4, 3, { y0: 50, col: C(i % 2 ? '#2b3140' : '#e8e4da'), side: 0 });
     girder(list, gz - 8, 40, hw, R, true);
@@ -795,7 +826,7 @@ function resetWorld(opts) {
   rope.vis = 0;
   world = Object.assign({ R: mkRng(opts.seed), gi: 0, genPal: opts.pal || 0, finish: Infinity, rainT: 0, lastType: '' }, opts);
   if (!world.endless) world.queue = ['start', ...world.def.chunks];
-  while (genZ < 420) genNext();
+  while (genZ < 620) genNext();
   curPal = world.genPal = opts.pal || 0;
   setPalette(curPal, true);
   lastRangeKey = '';
@@ -805,7 +836,7 @@ function spawnPlayer() {
   P.p.set(a.x, a.y - 13, a.z - 11); P.v.set(0, -2, 25);
   P.rope = a; P.ropeL = P.ropeT = P.p.distanceTo(V3.set(a.x, a.y, a.z));
   hero.position.copy(P.p); hero.updateMatrixWorld(true); ropeStart(a); rope.shot = 1;
-  Object.assign(P, { meter: 60, jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, maxZ: 0, dashT: 0, autoHold: true, flip: 0, perfect: 0 });
+  Object.assign(P, { meter: 60, jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, maxZ: 0, dashT: 0, autoHold: true, flip: 0, perfect: 0, pivOff: 0, pivX: 0, tens: 1, kickT: 0 });
   hero.position.copy(P.p); hero.quaternion.identity(); hero.visible = true;
   camPos.set(P.p.x, P.p.y + 5, P.p.z - 12); camLook.set(P.p.x, P.p.y, P.p.z + 16);
 }
@@ -834,6 +865,8 @@ function applyPal() {
 function spawnDebris(x, y, z, vx, vy, vz, size, col, shape) {
   let d = debris.find(o => !o.live);
   if (!d) { let mi = 1e9; for (const o of debris) if (o.p.z < mi) { mi = o.p.z; d = o; } }
+  if (d.anc) d.anc.gone = true;
+  d.anc = null; d.big = false;
   d.live = true; d.sleep = false; d.st = 0; d.p.set(x, y, z); d.v.set(vx, vy, vz);
   let sx = size * (0.6 + FX() * 0.8), sy = size * (0.45 + FX() * 0.6), sz = size * (0.6 + FX() * 0.8);
   if (shape === 'beam' || (!shape && FX() < 0.18)) { sx = size * (2 + FX() * 1.5); sy = size * 0.35; sz = size * 0.35; }
@@ -931,7 +964,7 @@ function debrisSub(dt, fz) {
 }
 function stepDebris(dt, fz) {
   liveD.length = 0;
-  for (const d of debris) if (d.live) { if (d.p.z < fz - 45 || d.p.y < -20) d.live = false; else liveD.push(d); }
+  for (const d of debris) if (d.live) { if (d.p.z < fz - 45 || d.p.y < -20) { d.live = false; if (d.anc) d.anc.gone = true; } else liveD.push(d); }
   const n = dt > 0.012 ? 2 : 1;
   for (let i = 0; i < n; i++) debrisSub(dt / n, fz);
 }
@@ -981,19 +1014,18 @@ function stepFallers(dt, fz, play) {
         if (!f.mesh) fallerMesh(f);
         puff(f.x - f.side * f.w / 2, 1.5, f.z, 3, 5, 1.5);
         if (play) { pop('TIMBER!'); sfx.creak(); }
-      } else if (!f.mesh && Math.abs(f.z - fz) < 380) fallerMesh(f);
+      } else if (!f.mesh && Math.abs(f.z - fz) < 560) fallerMesh(f);
     } else {
       f.angV += (1.3 * Math.sin(f.ang + 0.06) + 0.15) * dt; f.ang += f.angV * dt;
-      if (FX() < dt * 5) { const pp = fallerPose(f); spawnDebris(pp.cx + (FX() - .5) * 4, pp.cy + f.h * 0.3 * FX(), f.z + (FX() - .5) * f.d, (FX() - .5) * 6, 0, (FX() - .5) * 4, 1.3, f.col); }
       if (FX() < dt * 6) puff(f.x - f.side * f.w / 2, 1, f.z + (FX() - 0.5) * f.d, 2.5, 1);
       if (f.ang >= Math.PI / 2 - 0.08) {
         f.state = 2; if (f.mesh) { scene.remove(f.mesh); f.mesh = null; }
-        const pp = fallerPose(f), n = 24;
+        const pp = fallerPose(f), n = 5;
         for (let i = 0; i < n; i++) {
           const t = (i + 0.5) / n, x = pp.px - f.side * t * f.h, z = f.z + (FX() - 0.5) * f.d;
-          spawnDebris(x, 1.5 + FX() * 3, z, (FX() - 0.5) * 8, 6 + FX() * 10, (FX() - 0.5) * 8, 2.1 + FX() * 1.4, i % 3 ? f.col : DCOLS[(FX() * 4) | 0], i % 5 === 0 ? 'beam' : null);
-          if (i % 2 === 0) puff(x, 1.5, f.z, 3.5 + FX() * 2, 1, 1.2);
+          spawnBig(x, 2 + FX() * 3, z, (FX() - 0.5) * 4, 5 + FX() * 6, (FX() - 0.5) * 4, i % 2 ? 'beam' : 'slab', i % 2 ? null : f.col);
         }
+        for (let i = 0; i < 10; i++) puff(pp.px - f.side * (i + 0.5) / 10 * f.h, 1.5, f.z, 3.5 + FX() * 2, 1, 1.2);
         if (Math.abs(f.z - fz) < 60) { shake = Math.max(shake, 0.9); sfx.crash(); if (play) pop('CRASH!'); }
       }
     }
@@ -1079,7 +1111,7 @@ function fwdDir(out) {
 }
 function attach(a) {
   P.rope = a; const dist = P.p.distanceTo(V3.set(a.x, a.y, a.z)); P.ropeL = dist; P.ropeT = Math.max(6.5, dist * 0.84);
-  P.jumps = 2; sfx.grab(); ropeStart(a); P.flip = 0; P.pivX = 0;
+  P.jumps = 2; sfx.grab(); ropeStart(a); P.flip = 0; P.pivX = 0; P.tens = 0; P.pivOff = (P.p.x - a.x) * 0.65;
 }
 function release(fling) {
   if (!P.rope) return; const a = P.rope; P.rope = null; ropeRelease();
@@ -1125,19 +1157,49 @@ function skillInput() {
   }
   inp.skillPress = false; inp.skillRelease = false;
 }
+const dynA = [];
+function scoreAnchor(a) {
+  const dz = a.z - P.p.z; if (dz < 2.5) return 1e9;
+  const dy = a.y - P.p.y; if (dy < -1.5) return 1e9;
+  const dx = a.x - P.p.x, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > 46) return 1e9;
+  let sc = d + Math.abs(dx - P.v.x * 0.4) * 0.9 - dy * 0.2 + (dy < 4 ? 6 : 0) + Math.abs(dz - 22) * 0.15;
+  if (a === P.target) sc -= 4;
+  return sc;
+}
 function pickTarget() {
   let best = null, bs = 1e9;
   while (aLo < anchors.length && anchors[aLo].z < P.p.z - 40) aLo++;
   for (let i = aLo; i < anchors.length; i++) {
     const a = anchors[i]; if (a.z > P.p.z + 60) break; if (a.gone) continue;
-    const dz = a.z - P.p.z; if (dz < 2.5) continue;
-    const dy = a.y - P.p.y; if (dy < -1.5) continue;
-    const dx = a.x - P.p.x; const d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > 46) continue;
-    let sc = d + Math.abs(dx) * 0.6 - dy * 0.2 + (dy < 4 ? 6 : 0);
-    if (a === P.target) sc -= 4;
-    if (sc < bs) { bs = sc; best = a; }
+    const sc = scoreAnchor(a); if (sc < bs) { bs = sc; best = a; }
   }
+  for (const a of dynA) { if (a.gone) continue; const sc = scoreAnchor(a) - 2; if (sc < bs) { bs = sc; best = a; } }
   P.target = best;
+}
+function steerClear(dt) {
+  // look a little way ahead and ease the player away from walls before they get there
+  const p = P.p, v = P.v, T = 0.55;
+  for (let i = sLo; i < sHi; i++) {
+    const s = solids[i];
+    if (s.side === 0 && s.hy < 1.6) continue;
+    if (p.y > s.y + s.hy + 1 || p.y < s.y - s.hy - 1) continue;
+    const zf = p.z + Math.max(v.z, 0) * T;
+    if (zf < s.z - s.hz - 1 || p.z > s.z + s.hz + 1) continue;
+    const out = Math.abs(p.x - s.x) - s.hx;
+    if (out > 0) {
+      if (out > 6) continue;
+      const sg = Math.sign(p.x - s.x) || 1, vin = -v.x * sg;
+      if (out < 1.8) v.x += sg * 16 * dt;
+      if (vin > 0) { const tti = Math.max(0, out - 0.9) / vin; if (tti < T) { const k = 1 - tti / T; v.x += sg * k * (42 + vin * 2.4) * dt; } }
+    } else if (p.z < s.z - s.hz && v.z > 0) {
+      const tti = Math.max(0, s.z - s.hz - p.z - 0.9) / v.z;
+      if (tti < T) {
+        const k = 1 - tti / T, l = (s.x - s.hx) - p.x, rr = (s.x + s.hx) - p.x;
+        v.x += (Math.abs(l) < Math.abs(rr) ? -1 : 1) * k * 55 * dt;
+        const over = s.y + s.hy - p.y; if (over > 0 && over < 9) v.y += k * 36 * dt;
+      }
+    }
+  }
 }
 function stepPlayer(dt) {
   const v = P.v, p = P.p;
@@ -1147,38 +1209,44 @@ function stepPlayer(dt) {
   if (P.glide) g *= 0.2; else if (diving) g *= 1 + 0.9 * inp.jy; else if (spreading) g *= 0.5;
   if (P.sling) { g *= 0.15; v.multiplyScalar(Math.exp(-3 * dt)); }
   v.y -= g * dt;
-  v.x += -inp.jx * (P.rope ? 34 : P.glide ? 42 : 40) * dt;
-  v.x *= Math.exp(-(inp.jx ? 0.6 : 1.4) * dt);
-  P.pivX = lerp(P.pivX || 0, P.rope ? -inp.jx * 8 : 0, 1 - Math.exp(-5 * dt));
+  v.x += -inp.jx * (P.rope ? 30 : P.glide ? 40 : 36) * dt;
+  v.x *= Math.exp(-(inp.jx ? 0.6 : 1.5) * dt);
+  P.pivX = lerp(P.pivX || 0, P.rope ? -inp.jx * 8 : 0, 1 - Math.exp(-4 * dt));
   if (diving) v.z += 6 * inp.jy * dt;
   if (spreading) { if (v.y < -8) v.y = lerp(v.y, -8, 1 - Math.exp(-5 * dt)); v.z -= 2 * dt; }
   if (P.glide) { if (v.y < -3) v.y = lerp(v.y, -3, 1 - Math.exp(-7 * dt)); if (v.z < 36) v.z += 12 * dt; P.meter -= 20 * dt; if (P.meter <= 0) { P.meter = 0; P.glide = false; } }
+  steerClear(dt);
   const sp = v.length();
   v.multiplyScalar(Math.exp(-0.0055 * sp * dt));
   if (P.rope && rope.shot >= 1) {
-    const a0 = P.rope, a = { x: a0.x + P.pivX, y: a0.y, z: a0.z }; P.ropeL = Math.max(P.ropeT, P.ropeL - 16 * dt);
-    const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, dist = Math.hypot(dx, dy, dz);
+    const a0 = P.rope;
+    P.pivOff *= Math.exp(-0.25 * dt);
+    const ax = a0.x + P.pivOff + P.pivX, ay = a0.y, az = a0.z;
+    P.tens = Math.min(1, (P.tens || 0) + dt / 0.2);
+    P.ropeL = Math.max(P.ropeT, P.ropeL - 7 * dt);
+    const dx = p.x - ax, dy = p.y - ay, dz = p.z - az, dist = Math.hypot(dx, dy, dz) || 1;
     const nx = dx / dist, ny = dy / dist, nz = dz / dist;
     const vr = v.x * nx + v.y * ny + v.z * nz;
     const tx = v.x - nx * vr, ty = v.y - ny * vr, tz = v.z - nz * vr, tl = Math.hypot(tx, ty, tz);
-    if (tl > 0.5 && tz > -2) { const k = 9 * dt / tl; v.x += tx * k; v.y += ty * k; v.z += tz * k; }
+    if (tl > 0.5 && tz > -2) { const k = 8 * dt / tl; v.x += tx * k; v.y += ty * k; v.z += tz * k; }
     p.addScaledVector(v, dt);
-    const ex = p.x - a.x, ey = p.y - a.y, ez = p.z - a.z, d2 = Math.hypot(ex, ey, ez);
+    const ex = p.x - ax, ey = p.y - ay, ez = p.z - az, d2 = Math.hypot(ex, ey, ez);
     if (d2 > P.ropeL) {
       const mx = ex / d2, my = ey / d2, mz = ez / d2, st = d2 - P.ropeL;
       const vo = v.x * mx + v.y * my + v.z * mz;
-      const f = (700 * st + (vo > 0 ? 45 * vo : 0)) * dt;
+      const f = (520 * st + (vo > 0 ? 38 * vo : 0)) * P.tens * dt;
       v.x -= mx * f; v.y -= my * f; v.z -= mz * f;
-      const lim = P.ropeL * 1.012;
+      const lim = P.ropeL * (1.012 + (1 - P.tens) * 0.2);
       if (d2 > lim) {
-        p.set(a.x + mx * lim, a.y + my * lim, a.z + mz * lim);
+        p.set(ax + mx * lim, ay + my * lim, az + mz * lim);
         const vo2 = v.x * mx + v.y * my + v.z * mz; if (vo2 > 0) { v.x -= mx * vo2; v.y -= my * vo2; v.z -= mz * vo2; }
       }
     }
   } else p.addScaledVector(v, dt);
   const s2 = v.length(); if (s2 > 85) v.multiplyScalar(85 / s2);
-  // solids
+  // buildings: side and top contact slides you along; only a head-on hit into a front face counts as a hit
   const r = 0.7;
+  P.kickT -= dt;
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (Math.abs(p.z - s.z) > s.hz + r || Math.abs(p.x - s.x) > s.hx + r || Math.abs(p.y - s.y) > s.hy + r) continue;
@@ -1194,21 +1262,28 @@ function stepPlayer(dt) {
     } else { nx /= dd; ny /= dd; nz /= dd; const pen = r - dd; p.x += nx * pen; p.y += ny * pen; p.z += nz * pen; }
     const vn = v.x * nx + v.y * ny + v.z * nz;
     if (vn < 0) {
-      v.x -= vn * nx * 1.25; v.y -= vn * ny * 1.25; v.z -= vn * nz * 1.25;
-      if (-vn > 12 && P.inv <= 0) hit(V3b.set(nx, ny, nz), false);
-      else if (ny > 0.7) { v.y = Math.max(v.y, 9); }
+      const headOn = nz < -0.6 && !(s.side === 0 && s.hy < 1.6);
+      if (headOn && -vn > 15 && P.inv <= 0) { v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
+      else {
+        v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz;
+        if (Math.abs(nx) > 0.6) { v.x += nx * 2.5; if (v.z > 0) v.z += 1.2; if (-vn > 7 && P.kickT <= 0) { P.kickT = 1.2; pop('KICK!', '#62bede'); sfx.clank(); } }
+        if (ny > 0.7) v.y = Math.max(v.y, 7);
+      }
     }
   }
-  // debris
+  // falling pieces: the one you hang from never hits you, resting pieces only nudge you
   for (const d of debris) {
-    if (!d.live) continue;
+    if (!d.live || (P.rope && P.rope.dyn === d)) continue;
     const dx = p.x - d.p.x, dy = p.y - d.p.y, dz = p.z - d.p.z, rs = d.r + 0.7;
     if (dz > rs || dz < -rs || dx > rs || dx < -rs || dy > rs || dy < -rs) continue;
     const dd = Math.hypot(dx, dy, dz); if (dd >= rs || dd < 1e-4) continue;
     const nx = dx / dd, ny = dy / dd, nz = dz / dd;
-    if (P.inv <= 0 && !(d.sleep && d.p.y < 3 && p.y > d.p.y + d.r * 0.4)) hit(V3b.set(nx, ny * 0.5 + 0.3, nz).normalize(), d.r > 1.6);
-    d.sleep = false; d.v.addScaledVector(V3b.set(nx, ny, nz), -9); d.w += 3;
-    const pen = rs - dd; p.x += nx * pen; p.y += ny * pen; p.z += nz * pen;
+    const rel = Math.hypot(v.x - d.v.x, v.y - d.v.y, v.z - d.v.z);
+    if (P.inv <= 0 && !d.sleep && rel > 8) hit(V3b.set(nx, ny * 0.5 + 0.3, nz).normalize(), d.big);
+    d.sleep = false; d.st = 0; d.v.addScaledVector(V3b.set(nx, ny, nz), d.big ? -3 : -8);
+    d.w.set(FX() - 0.5, FX() - 0.5, FX() - 0.5).multiplyScalar(4);
+    const pen = rs - dd; p.x += nx * pen * 0.6; p.y += ny * pen * 0.6; p.z += nz * pen * 0.6;
+    const vn = v.x * nx + v.y * ny + v.z * nz; if (vn < 0) { v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz; }
   }
   for (const f of fallers) {
     if (f.state !== 1 || Math.abs(f.z - p.z) > 20) continue;
@@ -1226,9 +1301,9 @@ function stepCamera(dt) {
   const back = 10 + Math.min(sp, 60) * 0.06 + (P.sling ? 4 + P.slingT * 3 : 0);
   V3.set(P.p.x - P.v.x * 0.04, P.p.y + 4 + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5;
-  camPos.lerp(V3, 1 - Math.exp(-7 * dt));
+  camPos.lerp(V3, 1 - Math.exp(-4.5 * dt));
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + 1.2 + clamp(P.v.y * 0.05, -2.5, 2), P.p.z + 16);
-  camLook.lerp(V3b, 1 - Math.exp(-9 * dt));
+  camLook.lerp(V3b, 1 - Math.exp(-6 * dt));
   { // keep the camera on the player's side of any building in between
     const ox = P.p.x, oy = P.p.y + 0.6, oz = P.p.z, dx = camPos.x - ox, dy = camPos.y - oy, dz = camPos.z - oz;
     let best = 1;
@@ -1248,7 +1323,7 @@ function stepCamera(dt) {
     if (best < 1) { const k = Math.max(0.18, best - 0.04); camPos.set(ox + dx * k, oy + dy * k, oz + dz * k); }
   }
   camera.position.copy(camPos);
-  if (shake > 0) { camera.position.x += (FX() - 0.5) * shake * 1.4; camera.position.y += (FX() - 0.5) * shake * 1.4; shake = Math.max(0, shake - dt * 1.8); }
+  if (shake > 0) { camera.position.x += (FX() - 0.5) * shake * 0.8; camera.position.y += (FX() - 0.5) * shake * 0.8; shake = Math.max(0, shake - dt * 2.5); }
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004, 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
@@ -1385,6 +1460,7 @@ function stepRope(dt) {
 
 /* ---------- instance uploads ---------- */
 let lastRangeKey = '';
+const PE = new THREE.Euler();
 const QI = new THREE.Quaternion();
 function fillList(pool, arr, lo, hi, cap) {
   let k = 0;
@@ -1395,7 +1471,7 @@ function fillList(pool, arr, lo, hi, cap) {
   pool.m.count = pool.o.count = k; pool.m.instanceMatrix.needsUpdate = true; pool.m.instanceColor.needsUpdate = true;
 }
 function updateRanges(fz) {
-  const far = fz + 350, near = fz - 30;
+  const far = fz + 540, near = fz - 30;
   while (sHi < solids.length && solids[sHi].z - solids[sHi].hz < far) sHi++;
   while (sLo < sHi && solids[sLo].z + solids[sLo].hz < near) sLo++;
   while (aHi < anchors.length && anchors[aHi].z < far - 10) aHi++;
@@ -1443,9 +1519,9 @@ function uploadDynamic(t) {
   DP.m.count = DP.o.count = k; DP.m.instanceMatrix.needsUpdate = true; if (DP.m.instanceColor) DP.m.instanceColor.needsUpdate = true;
   k = 0;
   for (const p of pickups) {
-    if (p.taken || p.z < camera.position.z - 5 || p.z > camera.position.z + 300) continue;
+    if (p.taken || p.z < camera.position.z - 5 || p.z > camera.position.z + 420) continue;
     if (k >= PP.n) break;
-    Q4.setFromEuler(new THREE.Euler(0.785, t * 2 + p.ph, 0.615)); V3.set(p.x, p.y + Math.sin(t * 3 + p.ph) * 0.35, p.z); S3.set(1.1, 1.1, 1.1);
+    PE.set(0.785, t * 2 + p.ph, 0.615); Q4.setFromEuler(PE); V3.set(p.x, p.y + Math.sin(t * 3 + p.ph) * 0.35, p.z); S3.set(1.1, 1.1, 1.1);
     M4.compose(V3, Q4, S3); PP.m.setMatrixAt(k, M4); k++;
   }
   PP.m.count = PP.o.count = k; PP.m.instanceMatrix.needsUpdate = true;
@@ -1458,8 +1534,8 @@ function uploadDynamic(t) {
   PUF.m.count = PUF.o.count = k; PUF.m.instanceMatrix.needsUpdate = true; PUF.m.instanceColor.needsUpdate = true;
   k = 0;
   for (const s of sinkers) {
-    if (!s.on && Math.abs(s.z - camera.position.z) > 340) continue;
-    if (s.sunk >= s.h || s.z < camera.position.z - 40 || s.z > camera.position.z + 360 || k >= SINK.n) continue;
+    if (!s.on && Math.abs(s.z - camera.position.z) > 560) continue;
+    if (s.sunk >= s.h || s.z < camera.position.z - 40 || s.z > camera.position.z + 580 || k >= SINK.n) continue;
     const h = s.h - s.sunk; V3.set(s.x, h / 2, s.z); S3.set(s.w, h, s.d);
     Q4.setFromEuler(new THREE.Euler(0, 0, s.on ? Math.sin(t * 9 + s.z) * 0.006 * Math.min(1, s.sunk) : 0));
     M4.compose(V3, Q4, S3); SINK.m.setMatrixAt(k, M4); SINK.m.setColorAt(k, s.col); k++;
@@ -1554,10 +1630,10 @@ function frame(now) {
   gameT += rdt;
   if (mode === 'menu') {
     menuZ += rdt * 16; const fz = menuZ;
-    while (genZ < fz + 420) genNext();
+    while (genZ < fz + 620) genNext();
     updateRanges(fz);
-    world.rainT -= rdt; if (world.rainT < 0) { world.rainT = 0.35; rainSpawn(fz, 1.2); }
-    stepFallers(rdt, fz + 40, false); stepDebris(rdt, fz); stepPuffs(rdt); stepSinkers(rdt, fz, false); shedding(rdt, fz + 30);
+    world.rainT -= rdt; if (world.rainT < 0) { world.rainT = 2.2 + FX() * 1.5; rainSpawn(fz - 40, 10); }
+    safe(stepFallers, rdt, fz + 40, false); safe(stepDebris, rdt, fz); safe(stepPuffs, rdt); safe(stepSinkers, rdt, fz, false); safe(shedding, rdt, fz + 30); safe(updateDynA);
     V3.set(Math.sin(gameT * 0.2) * 4, 30 + Math.sin(gameT * 0.3) * 4, fz); camPos.lerp(V3, 0.05);
     camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(V3b.set(0, 24, fz + 40));
     const c = chunkAt(fz); if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); }
@@ -1599,45 +1675,62 @@ function frame(now) {
     P.v.y -= G * 0.3 * dt; P.p.addScaledVector(P.v, dt * 0.5); overT -= rdt; if (overT <= 0) { finishRun(true); renderer.render(scene, camera); return; }
   }
   const fz = P.p.z;
-  while (genZ < fz + 420) genNext();
+  while (genZ < fz + 620) genNext();
   updateRanges(fz);
   const c = chunkAt(fz + 20);
   if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); if (mode === 'play' && world.endless) hint('Zone ' + (Math.floor(P.p.z / 1400) + 1) + ': it gets harder from here.', 3); }
   stepPal(rdt);
   world.rainT -= dt;
   const rc = chunkAt(fz + 80);
-  if (world.rainT < 0) { const rate = rc ? rc.rain : 1; world.rainT = 1 / Math.max(0.2, rate * 0.55) * (0.5 + FX()); if (rate > 0) rainSpawn(fz, rc ? rc.hw : 12); }
-  stepFallers(dt, fz, mode === 'play'); stepSinkers(dt, fz, true); stepPuffs(dt);
+  if (world.rainT < 0) { const rate = rc ? rc.rain : 1; world.rainT = 3.4 / Math.max(0.4, rate) * (0.6 + FX() * 0.8); if (rate > 0) rainSpawn(fz, rc ? rc.hw : 12); }
+  safe(stepFallers, dt, fz, mode === 'play'); safe(stepSinkers, dt, fz, true); safe(stepPuffs, dt);
   if (P.rope && P.rope.gone && mode === 'play') { release(false); pop('SNAP!', '#d4463b'); sfx.deny(); P.grabLock = 0.2; }
-  shedding(dt, fz);
-  stepDebris(dt, fz);
-  stepHero(rdt, gameT); stepCamera(rdt);
+  safe(shedding, dt, fz);
+  safe(stepDebris, dt, fz); safe(updateDynA);
+  safe(stepHero, rdt, gameT); safe(stepCamera, rdt);
   groundMat.uniforms.uSh.value.set(P.p.x, P.p.z, P.p.y); ground.position.set(0, 0, fz + 150);
-  uploadDynamic(gameT);
+  safe(uploadDynamic, gameT);
   renderer.render(scene, camera);
-  updateHud(rdt);
+  safe(updateHud, rdt);
   if (window.__cs && window.__cs.bot) botStep();
 }
+function safe(fn, ...a) { try { fn(...a); } catch (e) { if (!safe.n || safe.n < 5) { safe.n = (safe.n || 0) + 1; console.error(e); } } }
+function updateDynA() {
+  dynA.length = 0;
+  for (const d of debris) {
+    if (!d.live || !d.anc) continue;
+    V3.set(0, d.s.y * 0.5, 0).applyQuaternion(d.q);
+    d.anc.x = d.p.x + V3.x; d.anc.y = d.p.y + Math.abs(V3.y); d.anc.z = d.p.z + V3.z;
+    if (d.anc.y > 4) dynA.push(d.anc);
+  }
+  if (P.rope && P.rope.dyn && rope.vis === 1) rope.a.set(P.rope.x, P.rope.y, P.rope.z);
+}
 function chunkAt(z) { for (let i = chunks.length - 1; i >= 0; i--) if (chunks[i].z0 <= z) return chunks[i]; return chunks[0]; }
+function spawnBig(x, y, z, vx, vy, vz, kind, col) {
+  const shape = kind === 'beam' ? { x: 7 + FX() * 4, y: 0.85, z: 0.85 } : { x: 4.5 + FX() * 3, y: 1.0, z: 3.5 + FX() * 2.5 };
+  const d = spawnDebris(x, y, z, vx, vy, vz, 1, col || (kind === 'beam' ? COL_YEL : CONC), shape);
+  d.q.setFromEuler(new THREE.Euler((FX() - 0.5) * 0.5, FX() * TAU, (FX() - 0.5) * 0.5));
+  d.w.multiplyScalar(0.18); d.big = true;
+  d.anc = { x, y, z, dyn: d, gone: false };
+  return d;
+}
 function rainSpawn(fz, hw) {
-  const z = fz + 55 + FX() * 70, x = (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.9;
-  spawnDebris(x, 62 + FX() * 20, z, (FX() - 0.5) * 3, -8 - FX() * 6, -2 - FX() * 4, 1.2 + FX() * 1.4, null);
+  const z = fz + 85 + FX() * 60, x = (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.55;
+  spawnBig(x, 70 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, FX() < 0.6 ? 'beam' : 'slab');
 }
 function shedding(dt, fz) {
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i]; if (!s.crumble) continue;
-    if (!s.on) { if (fz > s.z - s.trig) { s.on = true; s.t = FX() * 0.5; } continue; }
+    if (!s.on) { if (fz > s.z - s.trig) { s.on = true; s.t = 0.5 + FX() * 2; } continue; }
     if (fz > s.z + s.hz + 15) continue;
     s.t -= dt; if (s.t > 0) continue;
-    s.t = 0.8 + FX() * 1.0;
-    const side = s.side || (FX() < 0.5 ? 1 : -1);
-    spawnDebris(s.x - side * s.hx * (0.7 + FX() * 0.3), s.y + s.hy + 1, s.z + (FX() - 0.5) * s.hz * 1.6, -side * (3 + FX() * 7), 2 + FX() * 3, (FX() - 0.5) * 5, 1 + FX() * 1.3, FX() < 0.5 ? s.col : null);
-    if (FX() < 0.28 && s.y + s.hy > s.minTop + 1.5 && Math.abs(s.z - fz) < 140) {
-      const drop = 1.3 + FX() * 1.2, top = s.y + s.hy;
+    s.t = 3 + FX() * 2.5;
+    if (s.y + s.hy > s.minTop + 1.5 && Math.abs(s.z - fz) < 160) {
+      const side = s.side || (FX() < 0.5 ? 1 : -1);
+      const drop = 1.6 + FX() * 1.2, top = s.y + s.hy;
       lowerTop(s, drop);
-      const sx = Math.min(2 * s.hx, 7) * (0.5 + FX() * 0.3), sz = Math.min(2 * s.hz, 7) * (0.5 + FX() * 0.3);
-      spawnDebris(s.x - side * (s.hx - sx / 2), top - drop / 2 + 0.6, s.z + (FX() - 0.5) * s.hz, -side * (2 + FX() * 4), 1 + FX() * 2, (FX() - 0.5) * 3, 1, s.col, { x: sx, y: drop * 0.8, z: sz });
-      puff(s.x - side * s.hx, top, s.z, 2.2, 2, 1.2);
+      spawnBig(s.x - side * (s.hx - 1.5), top + 0.5, s.z + (FX() - 0.5) * s.hz, -side * (3 + FX() * 3), 1 + FX() * 2, (FX() - 0.5) * 2, FX() < 0.5 ? 'slab' : 'beam', FX() < 0.5 ? s.col : null);
+      puff(s.x - side * s.hx, top, s.z, 2.6, 3, 1.2);
       if (Math.abs(s.z - fz) < 60) rumble();
     }
   }
@@ -1804,7 +1897,7 @@ function boot(data) {
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.__cs = { renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

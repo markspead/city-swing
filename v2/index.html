@@ -98,7 +98,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
 #svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
 .rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#dev{position:absolute;left:12px;bottom:12px;width:380px;height:282px;opacity:.94;pointer-events:none}#keysL,#mPad,#mMs,#mInv,#dvSave,#dvOn{display:none}.pc :is(#mPad,#mMs,#mInv,#dvSave,#dvOn){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
-.pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}.pc:not(.pads) #skillW{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
+.pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}#pbar{position:absolute;left:0;top:0;width:384px;height:384px;margin:-192px 0 0 -192px;display:none;overflow:visible;pointer-events:none;will-change:transform,opacity}#pbar path{fill:none;stroke-width:7}#pbar .b{stroke:rgba(13,17,24,.72);stroke-width:12.5}#pbar .t{stroke:rgba(255,255,255,.2)}#pbar .f{stroke:rgba(255,255,255,.62)}#pbar .f.on{stroke:#a9f04f}#pbar.up .f.on{stroke:#fff;stroke-width:9.5}#pbar.no .f,#pbar.no .t{stroke:var(--red)}.pc:not(.pads) #skillW{display:none;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 #medal{position:absolute;left:50%;top:13%;transform:translate(-50%,-20px) scale(.9);display:flex;align-items:center;gap:20px;padding:14px 28px 14px 20px;opacity:0;pointer-events:none;color:#fff;--m1:#fff3c4;--m2:#f0b429;--m3:#a86c08;transition:opacity .3s,transform .3s var(--ease);white-space:nowrap}#medal::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(13,17,24,.88);border-bottom:5px solid var(--m2);transform:skewX(-8deg)}#medal.on{opacity:1;transform:translate(-50%,0)}
 #medal i,.md i{flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--m1) 0 10%,var(--m2) 46%,var(--m3) 100%);box-shadow:inset 0 0 0 3px var(--m3),inset 0 0 0 6px var(--m1),0 4px 10px rgba(0,0,0,.35)}#medal i{width:78px;height:78px}#medal b{display:block;font:800 40px/1 var(--D);letter-spacing:.02em;color:var(--m2)}#medal span{display:block;font:700 22px/1.3 var(--D);margin-top:2px}#medal small{display:flex;gap:18px;font:600 15px/1.3 var(--B);opacity:.85}#medal em{font-style:normal}#medal em:empty{display:none}
 #medal.silver,.md.silver{--m1:#fff;--m2:#c3ccd6;--m3:#6d7885}#medal.bronze,.md.bronze{--m1:#ffe0c2;--m2:#cf8145;--m3:#7c431a}#medal.none,.md.none{--m1:#cfd4da;--m2:#8d96a0;--m3:#5a626c}#medal.none i{display:none}
@@ -3199,7 +3199,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 28, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 29, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3253,6 +3253,33 @@ function devDraw(rdt) { // after the picture is out. The panel itself is drawn 3
   // every bar is one picture: a tall one is a stutter
   const m = DV.ms, s = [...m].sort((p, q) => p - q), md = s[s.length >> 1] || 0; for (let i = 0; i < m.length; i++) { const h = Math.min(28, m[i] * 0.7); g.fillStyle = m[i] > md * 1.7 ? '#e9609c' : '#4f9a6b'; g.fillRect(8 + i * 1.6, 276 - h, 1.3, h); } tx((1000 / (md || 1)).toFixed(0) + ' fps', 258, 250); tx('worst ' + (s[s.length - 1] || 0).toFixed(0) + ' ms', 258, 266);
 }
+/* ---------- the power meter beside the character (keyboard and mouse only; the phone keeps its ring) ----------
+   One curved bar just off his lower side, the one place the rope and the way ahead never cross. Cut into one piece per use, so you count uses, not percent */
+const PB = { el: document.createElementNS('http://www.w3.org/2000/svg', 'svg'), key: '', m: -1, idle: 0, op: 0, deny: 0, lit: 0, n: 0, k: 1, x: 0, y: 0, on: false, segs: [], p: new THREE.Vector3() };
+const PBA = -34, PBB = 62, PBR = 50; // the arc: from a little above level to well below, on a circle 50 units out
+PB.el.id = 'pbar'; PB.el.setAttribute('viewBox', '-64 -64 128 128'); hud.insertBefore(PB.el, hud.firstChild);
+const pbArc = (a, b) => { const f = q => { const r = q * Math.PI / 180; return (Math.cos(r) * PBR).toFixed(2) + ' ' + (Math.sin(r) * PBR).toFixed(2); }; return 'M' + f(b) + 'A' + PBR + ' ' + PBR + ' 0 0 0 ' + f(a); }; // drawn from the bottom up, so it fills upward
+function pbBuild() {
+  const c = P.skill === 'glide' ? 100 : SKILLS[P.skill].cost, n = Math.floor(100 / c), g = 2.6; PB.segs = []; let h = '<path class="b" d="' + pbArc(PBA, PBB) + '"/>', f = '';
+  for (let i = 0; i * c < 99; i++) { const lo = i * c, hi = Math.min(100, lo + c), at = v => PBB - (PBB - PBA) * v / 100, a = at(hi) + (hi < 100 ? g / 2 : 0), b = at(lo) - (i ? g / 2 : 0), d = pbArc(a, b); f += '<path class="t" d="' + d + '"/><path class="f" pathLength="100" d="' + d + '"/>'; PB.segs.push({ lo, hi, whole: hi - lo >= c - 0.01 }); }
+  PB.el.innerHTML = h + f; const L = PB.el.querySelectorAll('.f'); PB.segs.forEach((s, i) => { s.el = L[i]; s.v = -1; }); PB.m = -1; PB.n = n;
+}
+const oldDeny = deny; deny = function deny() { oldDeny(); PB.deny = 0.45; };
+function powerBar(dt) {
+  const on = root.classList.contains('pc') && !padsOn() && (mode === 'play' || mode === 'ready') && P.alive; if (on !== PB.on) { PB.on = on; PB.el.style.display = on ? 'block' : 'none'; if (on) PB.op = 0; } if (!on) return;
+  if (PB.key !== P.skill) { PB.key = P.skill; pbBuild(); }
+  // how full: whole pieces are bright, the one still filling is pale
+  const m = Math.round(P.meter * 2) / 2, out = P.skill === 'jump' && P.jumps <= 0;
+  if (m !== PB.m || out !== PB.out) { let up = false; for (const s of PB.segs) { const v = clamp((m - s.lo) / (s.hi - s.lo), 0, 1), full = P.skill === 'glide' ? m >= 3 : v >= 1 && s.whole && !out; if (v !== s.v) { s.v = v; s.el.style.strokeDasharray = v > 0 ? (v * 100).toFixed(1) + ' 200' : '0 200'; } if (full !== s.full) { if (full && PB.m >= 0) up = true; s.full = full; s.el.classList.toggle('on', full); } } if (up) PB.lit = 0.3; PB.m = m; PB.out = out; }
+  PB.idle = m >= 99.5 && PB.deny <= 0 && !P.glide && !P.sling ? PB.idle + dt : 0; PB.op += ((PB.idle > 0.8 ? 0 : 1) - PB.op) * (1 - Math.exp(-dt * (PB.idle > 0.8 ? 5 : 16)));
+  if (PB.deny > 0) PB.deny -= dt; if (PB.lit > 0) PB.lit -= dt; PB.el.classList.toggle('no', PB.deny > 0); PB.el.classList.toggle('up', PB.lit > 0 && PB.deny <= 0);
+  // where he is on the screen, from the very place and camera this picture was drawn with, so it can't lag or shake
+  const W = innerWidth, H = innerHeight; let x = W * 0.5 + H * 0.13, y = H * 0.6, k = H / 900;
+  if (!save.fp) { const q = bend(PB.p.copy(DRW.d)), d = Math.max(2, q.distanceTo(camera.position)); q.project(camera); const px = H / 2 / Math.tan(camera.fov * Math.PI / 360) / d; if (q.z < 1) { x = (q.x + 1) / 2 * W; y = (1 - q.y) / 2 * H; } k = clamp(px * 1.65 * (ART.hs || 1) / PBR, H / 1050, H / 480); }
+  PB.k += (k - PB.k) * (1 - Math.exp(-dt * 6)); const e = 62 * PB.k; x = clamp(x, 8, W - e - 8); y = clamp(y, e * 0.6 + 8, H - e - 8); PB.x = x; PB.y = y;
+  const sh = PB.deny > 0.25 ? Math.sin(PB.deny * 75) * 4 : 0; PB.el.style.opacity = PB.op.toFixed(3); PB.el.style.transform = 'translate(' + (x + sh).toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (PB.k / 3).toFixed(4) + ')';
+}
+const oldHud = updateHud; updateHud = function updateHud(dt) { oldHud(dt); powerBar(dt); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', () => { if (mode === 'play') pauseGame(); });
 
@@ -3363,8 +3390,8 @@ stepPlayer = dt => {
   GR.on = false; AIR.on = !!air && !WR.side && !P.rope; oldStep(dt); AIR.on = false; if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
-const DRW = { a: new THREE.Vector3(), b: new THREE.Vector3() }, smoothTurn = () => PR !== OLD && !PR.old;
-function drawBetween() { DRW.b.copy(P.p); if (mode !== 'play' || DRW.a.distanceToSquared(P.p) > 9) { DRW.a.copy(P.p); return; } P.p.lerpVectors(DRW.a, DRW.b, clamp(acc / STEP, 0, 1)); } // update() puts the real place back after drawing
+const DRW = { d: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3() }, smoothTurn = () => PR !== OLD && !PR.old;
+function drawBetween() { DRW.b.copy(P.p); DRW.d.copy(P.p); if (mode !== 'play' || DRW.a.distanceToSquared(P.p) > 9) { DRW.a.copy(P.p); return; } P.p.lerpVectors(DRW.a, DRW.b, clamp(acc / STEP, 0, 1)); DRW.d.copy(P.p); } // update() puts the real place back after drawing
 /* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (FEELS), the air doesn't eat your
    climb, and it bends over the top without a kick. There's no ceiling any more: up there it's simply too far to the next thing to grab. Holding the stick down still dives */
 const HANGV = 12; // how close to the top (in m/s up or down) the hang starts
@@ -3474,11 +3501,12 @@ function edgeEase(dt) {
 }
 
 /* charge: reach is measured against the whole line he flew since the last picture, so speed can't skip one, and it flies to him once he's close */
-const PICK = { reach: 7, size: 3, fly: 0.16 }, PICKA = new THREE.Vector3(), bigPicks = () => !!PR.line && !PR.pipe;
+const PICK = { reach: 7, size: 2.4, fly: 0.16 }, PICKA = new THREE.Vector3(), bigPicks = () => !!PR.line && !PR.pipe;
 function pickStep(dt) {
   const p = P.p, a = PICKA, dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, L2 = dx * dx + dy * dy + dz * dz, far = L2 > 900;
   for (const k of pickups) {
     if (k.taken) continue; if (k.go) { k.go -= dt; if (k.go <= 0) { k.taken = true; continue; } const q = 1 - Math.exp(-dt * 22); k.x += (p.x - k.x) * q + dx * (1 - q); k.y += (p.y - k.y) * q + dy * (1 - q); k.z += (p.z - k.z) * q + dz * (1 - q); k.sz = PICK.size * clamp(k.go / PICK.fly, 0.15, 1); continue; }
+    { const d = Math.hypot(k.x - camPos.x, k.y - camPos.y, k.z - camPos.z); k.sz = PICK.size * clamp(d / 20, 0.4, 1); } // easy to spot far off, never a wall of button in your face
     if (k.z < Math.min(a.z, p.z) - PICK.reach || k.z > Math.max(a.z, p.z) + PICK.reach) continue;
     const t = far || !L2 ? 1 : clamp(((k.x - a.x) * dx + (k.y - a.y) * dy + (k.z - a.z) * dz) / L2, 0, 1);
     if (Math.hypot(k.x - a.x - dx * t, k.y - a.y - dy * t, k.z - a.z - dz * t) < PICK.reach) { k.go = PICK.fly; P.picks = (P.picks || 0) + 1; P.meter = Math.min(100, P.meter + 40); sfx.pick(); pop('+CHARGE', '#e9609c'); }

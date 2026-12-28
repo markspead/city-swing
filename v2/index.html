@@ -208,7 +208,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="ph"><h2>Prototypes</h2><button class="back" id="mVer">Versions</button></div>
   <button class="mb big" id="pResume" style="display:none">Resume</button>
   <button class="mb" id="pAgain" style="display:none">Start over</button>
-  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Open district</b><span class="t">Reach the clock tower. Roofs, walls, bridges, streets: any way you like.</span></button><button class="card" data-pr="9"><span class="n">B</span><b>Old swing</b><span class="t">The old build’s swing, camera and controls, in the open district.</span></button><button class="card" data-pr="10"><span class="n">C</span><b>Old swing, heavier arc</b><span class="t">The old swing. You fall harder, and letting go keeps your climb.</span></button><button class="card" data-pr="11"><span class="n">D</span><b>New swing</b><span class="t">Wall runs, streak, new rope and new camera, now heavier.</span></button></div>
+  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Open district</b><span class="t">Reach the clock tower. Roofs, walls, bridges, streets: any way you like.</span></button><button class="card" data-pr="1"><span class="n">B</span><b>Wind rings</b><span class="t">Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.</span></button><button class="card" data-pr="9"><span class="n">C</span><b>Old swing</b><span class="t">The old build’s swing, camera and controls, in the open district.</span></button><button class="card" data-pr="10"><span class="n">D</span><b>Old swing, heavier arc</b><span class="t">The old swing. You fall harder, and letting go keeps your climb.</span></button><button class="card" data-pr="11"><span class="n">E</span><b>New swing</b><span class="t">Wall runs, streak, new rope and new camera, now heavier.</span></button></div>
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
@@ -301,7 +301,7 @@ AREAS.forEach((A, a) => A.names.forEach((name, k) => {
 /* ---------- save ---------- */
 const SAVE_KEY = 'city-swing-lab';
 const save = { done: {}, best: {}, stars: {}, endless: {}, skin: 0, sound: 1, eskill: 'dash', seenControls: 0, area: 0 };
-/* Dec 28: one 18.8 in the open district was set with 23 oversized charge pickups on the map, and Mark asked for it to go. Saves and save codes from before this have no fix mark:
+/* Dec 28: one 18.8 in the open district was set with 23 oversized charge pickups on the map, and it had to go. Saves and save codes from before this have no fix mark:
    that one time goes back to his 19.1 and nothing else is touched. Everything saved from now on carries the mark, so an honest 18.8 counts */
 save.fix = 1; const faulty = t => t > 18.7 && t <= 18.8;
 function dropFaulty(s) { if (s.fix >= 1) return; const w = s.ways && s.ways.D0; if (s.best && faulty(s.best.D0)) s.best.D0 = 19.1; if (w) for (const n in w) if (faulty(w[n])) delete w[n]; }
@@ -1530,7 +1530,7 @@ function tubeWalls(L, z0, len, hw, R) {
      > < a chimney on a 34 m roof that falls to the right or left and lies there as a bridge   m j p q  milk carton, juice box, parcels, matchbox: big shapes to steer by   K crane, a load swinging from it   X railway right across   G the landmark */
 const CW = 22, CD = 24, HT = { a: 12, b: 22, c: 34, d: 48, e: 64, f: 84, s: 18, '>': 34, '<': 34, '#': 44, K: 22, u: 6 };
 // masts: poles standing in the open where a straight flight found nothing in reach (tests/holes.js), as x and metres from the first row
-const DISTRICTS = [{ masts: [[-32,34],[40,42],[64,98],[-40,170],[40,290],[72,450],[-64,458],[8,466],[64,602],[8,810],[-64,810],[40,842],[56,890],[-8,914],[72,994],[-32,1050],[-16,1106]], picks: [[28,26,210],[37,20,330],[14,17,498],[80,29,708],[-21,33,720],[-55,19,900],[65,21,948],[-41,23,1080]], medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
+const DISTRICTS = [{ masts: [[-32,34],[40,42],[64,98],[-40,170],[40,290],[72,450],[-64,458],[8,466],[64,602],[8,810],[-64,810],[40,842],[56,890],[-8,914],[72,994],[-32,1050],[-16,1106]], picks: [[28,26,210],[37,20,330],[14,17,498],[80,29,708],[-21,33,720],[-55,19,900],[65,21,948],[-41,23,1080]], medals: [15, 20, 25], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
 ........
 a......a
 a..o...a
@@ -3164,7 +3164,7 @@ document.addEventListener('mousemove', e => {
   const y = MS.y + dy; if (Math.abs(MS.y) >= HOLD && y * MS.y <= 0) { MS.y = 0; MS.det = 0.5; } // coming back from a dive you land in the middle, not in the opposite
   else if (MS.det > 0.08 && Math.abs(dy) > 0) { MS.det -= Math.abs(dy); MS.y *= 0.5; } else MS.y = clamp(y, -1.15, 1.15);
 });
-const flip = () => save.inv === 0 ? 1 : -1; // Mark's way round: push away and you slow your fall, pull back and you dive
+const flip = () => save.inv === 0 ? 1 : -1; // the way round: push away and you slow your fall, pull back and you dive
 function mouseStep(dt) {
   if (!MS.on || !mouseOn() || joyId !== null) return; if (MS.free && !locked()) { inp.jx = msOut(MS.cx, 0.08); inp.jy = msOut(MS.cy, 0.12) * flip(); return; }
   const back = v => { const a = Math.abs(v) * Math.exp(-1.3 * dt) - 0.22 * dt; return a > 0 ? Math.sign(v) * a : 0; }; MS.x = back(MS.x); if (P.rope) { if (!MS.was) MS.y = MS.det = 0; MS.was = true; } else MS.was = false; if (Math.abs(MS.y) < HOLD) MS.y = back(MS.y); MS.det *= Math.exp(-5 * dt); /* up and down stay where you put them; near the middle they settle. Every new swing starts from the middle */ inp.jx = msOut(MS.x, 0.05); inp.jy = msOut(MS.y, 0.12) * flip();
@@ -3207,7 +3207,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 34, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 35, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3372,10 +3372,10 @@ const GR = { on: false, pose: '', t: 0, held: false }; // feet on something
 const CH = { v: 0, best: 0, wall: 0, wallT: 0 }; // speed chain
 const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movement, kept for checking the port
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
-// done: Mark has approved it. It's off the list, the code stays for the levels (still opens with #id in the address)
-const PROTOS = [ // wind isn't approved, it's not finished: opens with #wind only
+// done: approved, so it's off the list, the code stays for the levels (still opens with #id in the address)
+const PROTOS = [
   { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, soar: 1, steer: 1, line: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
-  { done: 1, id: 'wind', name: 'Wind rings', line: 'Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.', ...BASE, map: 'cliff', open: 1, arc: 1, soar: 1, steer: 1, line: 1, wind: 1, di: 1, far: 1350, under: 5, top: 58, iy: (p, hs) => { const f = floorUnder(p); return clamp(p.y + 17 + hs * 0.18 + Math.max(0, 14 - p.y + f) * 0.6, f + 24, f + 84); } },
+  { id: 'wind', name: 'Wind rings', line: 'Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.', ...BASE, map: 'cliff', open: 1, arc: 1, soar: 1, steer: 1, line: 1, wind: 1, di: 1, far: 1350, under: 5, top: 58, iy: (p, hs) => { const f = floorUnder(p); return clamp(p.y + 17 + hs * 0.18 + Math.max(0, 14 - p.y + f) * 0.6, f + 24, f + 84); } },
   { done: 1, id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { done: 1, id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { done: 1, id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3444,7 +3444,7 @@ const slowFall = dt => { if (!AIR.on || PR.old) return 8; AIR.t += dt; const k =
    when you turn round or let go than when you push. The push itself is eased in and out (ST.a follows what's wanted), so nothing snaps. A wall kick or a bounce that already throws him
    faster that way is left alone. On the rope it's just a harder push, eased the same way */
 const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12, quick: 1.1, wide: 0.45 }, ST = { a: 0, to: 0 };
-const quick = () => fastOn() ? STEER.quick : 1; // Mark, on v32: "a very small increase in responsiveness". Past 71 m/s the sideways cap grows with his speed, so he turns as much per metre as he does there
+const quick = () => fastOn() ? STEER.quick : 1; // a tenth quicker since v34. Past 71 m/s the sideways cap grows with his speed, so he turns as much per metre as he does there
 function airSteer(dt) {
   if (sideOn()) { ST.a = 0; return; }
   const v = P.v, s = -inp.jx, a = Math.abs(s); let want; ST.to = 0;
@@ -3725,14 +3725,14 @@ function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r <
    BO.t: seconds since the last thing that counts. Fresh = the thin air of a chain, old = the thick air it always was.
    Flying free, the air only thins as the chain grows (all the way at x4). In a dive it's thin for everyone, and for the swing you catch it with, so the height you gave up is speed you leave with */
 const SPD = { cap: 125, soft: 92, thin: 0.0011, thick: 0.0055, full: 4, dive: 2.6, sloppy: 0.3, grace: 2.4, fade: 1.4, keep: 4.5, step: 0.7, room: 118, ease: 0.18, reach: 85 };
-const BO = { fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open && !PR.wind;
+const BO = { fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open;
 const room = sp => clamp((SPD.room - sp) / 45, 0.08, 1); // the faster you are, the less each thing adds, so it levels off where you can still read the city
 function airDrag(sp) { // how much of his speed the air takes in a second
   if (!fastOn() || !P.rope && AIR.on && inp.jy < -0.35) return SPD.thick * sp; // slow fall costs what it always did
   const m = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / SPD.full, 0, 1)), o = Math.max(0, sp - SPD.soft) / 30; return lerp(SPD.thick, SPD.thin, m) * sp + o * o * 0.5;
 }
 function boost(dv) { if (!(dv > 0.05)) return; BO.left += dv; BO.rate = BO.left / SPD.ease; BO.k = dv; }
-const MOVES = { CLEAN: 'swing', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
+const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
 /* what a clean move is worth: more the longer the chain, more for something new, less for the same thing again, nothing for hopping on the spot */
 function kickFor(why) {
   const k = MOVES[why] || 'other', far = P.p.z - BO.z > 18, same = k === BO.last, mix = same ? (k === 'swing' ? 0.75 : k === 'wall' ? 1 : 0.35) : k === BO.prev ? 1.15 : 1.4;
@@ -3746,7 +3746,7 @@ function speedStep(dt, air) { // before everything else in a step
   if (BO.left <= 0) return; const dv = Math.min(BO.left, BO.rate * dt), sp = v.length(); BO.left -= dv; if (BO.left < 0.01) BO.left = 0;
   if (P.rope || WR.side) { if (sp > 1) v.multiplyScalar(1 + dv / sp); } else { const x = v.x * 0.2, y = Math.max(0, v.y) * 0.2, z = Math.max(v.z, 5), l = Math.hypot(x, y, z); v.x += x / l * dv; v.y += y / l * dv; v.z += z / l * dv; }
 }
-const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; return spdSpawn(...a); };
+const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; ROL.z = 0; return spdSpawn(...a); };
 const spdAttach = attach; attach = t => { if (P.v.y + hillV() < -26) BO.dive = SPD.dive; spdAttach(t); BO.t = Math.min(BO.t, 1); };
 /* the roll. Landing on a roof in a dive, or falling harder than FALL, he tucks, goes round once and comes up running. A third of the fall becomes speed along the roof. A click jumps out of it at once */
 const ROLL = { fall: 24, dive: 12, time: 0.42, keep: 0.34, max: 16 }, ROL = { t: 0, n: 0 };
@@ -3790,11 +3790,11 @@ const nextLook = () => setLook(LOOKS[(LOOKS.findIndex(l => l.id === LK.want) + 1
    A cliff in real height: nine ledges, 234 m up. Every ledge can be reached with grabs and wall kicks alone. Curving through the air above them is a current.
    Fly through a ring and you glide for three seconds. While you glide inside the current, your speed is pulled toward the wind's, and the wind goes up. Gravity stays on.
    The next ring fills the three seconds up again. The current doesn't hold you in: it bends, you drift out of the bends, and you steer to stay in the fast middle. */
-MAPS.cliff = [['Cliff', 4000, 0, 88, 50, 90, '']]; DISTRICTS.push({ medals: [16.5, 20, 25], name: 'The cliff', map: '' });
-const WD = { t: 0, n: 0, run: 0, held: false, lock: 0, rings: [], z0: 0, z1: 0, pz: 0, k: 0, tick: 0, in: 0 }, RINGT = 3, TUBE = 12, RINGR = 8.5, WPULL = 3.2;
+MAPS.cliff = [['Cliff', 4000, 0, 88, 50, 90, '']]; DISTRICTS.push({ medals: [16, 19, 24], name: 'The cliff', map: '' });
+const WD = { t: 0, n: 0, run: 0, held: false, lock: 0, rings: [], z0: 0, z1: 0, pz: 0, k: 0, tick: 0, in: 0 }, RINGT = 3, TUBE = 16, RINGR = 12, WPULL = 3.6, WIND = { base: 86, mid: 20, run: 2, push: 11, min: 74, cap: 112 };
 const LEDGE = [24, 28, 24, 30, 22, 28, 26, 28, 24], LZ = [250, 346, 448, 540, 642, 736, 838, 932, 1034];
 const WZ0 = 222, windX = z => { const q = Math.max(0, z - WZ0), e = Math.min(1, q / 120); return 4 - 22 * e * e * (3 - 2 * e) + 30 * Math.sin(q * Math.PI / 205) * Math.min(1, q / 90); };
-const windY = z => { const q = z - WZ0; return 48 + Math.max(-20, q) * 0.255 + 7 * Math.sin(Math.max(0, q) * Math.PI / 165); };
+const windY = z => { const q = z - WZ0; return 38 + 10 * clamp(q / 120, 0, 1) + Math.max(-20, q) * 0.255 + 7 * Math.sin(Math.max(0, q) * Math.PI / 165); };
 const windAt = (z, o) => { o.x = windX(z); o.y = windY(z); const a = windX(z + 0.5) - windX(z - 0.5), b = windY(z + 0.5) - windY(z - 0.5), l = Math.hypot(a, b, 1); o.tx = a / l; o.ty = b / l; o.tz = 1 / l; return o; }, WA = {}, WB = {};
 const ROCK = ['#b98f62', '#c39a6c', '#ad8459', '#c9a479'].map(c => C(c)), PEAK = C('#f1ece0');
 function genCliff() {
@@ -3829,20 +3829,20 @@ function genCliff() {
   WD.rings = []; for (let z = WZ0; z < 1050; z += 163) WD.rings.push({ z, x: windX(z), y: windY(z), hit: false, a: windAt(z, {}) }); WD.z0 = 200; WD.z1 = 1160; WD.t = WD.n = WD.run = WD.pz = WD.in = 0; WD.held = false;
 }
 function takeRing(r) {
-  const v = P.v, a = windAt(P.p.z, WA), s = Math.min(82, Math.max(v.length(), 60) + 9); r.hit = true; WD.n++; WD.run = WD.t > 0 ? WD.run + 1 : 1; WD.t = RINGT; WD.k = 1; WD.held = true; WD.lock = 0.35; if (P.rope) release(false);
+  const v = P.v, a = windAt(P.p.z, WA), s = Math.min(WIND.cap, Math.max(v.length(), WIND.min) + WIND.push); r.hit = true; WD.n++; WD.run = WD.t > 0 ? WD.run + 1 : 1; WD.t = RINGT; WD.k = 1; WD.held = true; WD.lock = 0.35; if (P.rope) release(false);
   WR.side = 0; WR.tired = 0; P.jumps = 2; v.x = lerp(v.x, a.tx * s, 0.75); v.y = lerp(v.y, a.ty * s, 0.75); v.z = Math.max(v.z, a.tz * s); sqA = 1.2; SK.flash = 1; shake = Math.max(shake, 0.2);
-  noise(0.5, 700, 4200, 0.3, 'bandpass'); tone([392, 440, 523, 587, 659, 784][Math.min(5, WD.run - 1)], 0.35, 'triangle', 0.22); pop(WD.run > 1 ? 'WIND x' + WD.run : 'WIND', '#ffffff');
+  noise(0.5, 700, 4200, 0.3, 'bandpass'); tone([392, 440, 523, 587, 659, 784][Math.min(5, WD.run - 1)], 0.35, 'triangle', 0.22); link('WIND');
 }
 function windStep(dt) {
   const p = P.p, v = P.v; for (const r of WD.rings) if (!r.hit && WD.pz < r.z && p.z >= r.z && Math.hypot(p.x - r.x, p.y - r.y) < RINGR + 2) takeRing(r); WD.pz = p.z; WD.in = 0;
-  if (!P.rope && !WR.side && !GR.on) for (const r of WD.rings) { const T = (r.z - p.z) / Math.max(v.z, 20); if (r.hit || T < 0.05 || T > 0.9) continue; const ex = r.x - p.x - v.x * T, ey = r.y - p.y - v.y * T + (WD.t > 0 ? 0 : GV.up / 2 * T * T); if (Math.hypot(ex, ey) > 22) continue; v.x += clamp(ex * 2.2, -20, 20) * dt; v.y += clamp(ey * 2.2, -20, 20) * dt; } // close enough and it draws you in a little
+  if (!P.rope && !WR.side && !GR.on) for (const r of WD.rings) { const T = (r.z - p.z) / Math.max(v.z, 20); if (r.hit || T < 0.05 || T > 0.9) continue; const ex = r.x - p.x - v.x * T, ey = r.y - p.y - v.y * T + (WD.t > 0 ? 0 : GV.up / 2 * T * T); if (Math.hypot(ex, ey) > 28) continue; v.x += clamp(ex * 3, -34, 34) * dt; v.y += clamp(ey * 3, -34, 34) * dt; } // close enough and it draws you in a little
   if (WD.t <= 0) return; if (P.rope || WR.side || GR.on) { WD.t = 0; P.glide = false; return; } // grab something and you're back to swinging
   WD.t -= dt; if (WD.held) { WD.lock -= dt; if (inp.grab || WD.lock > 0) P.grabLock = 0.05; else WD.held = false; } // a grab you were already making doesn't throw the ring away
   if (WD.t <= 0) { WD.t = 0; P.glide = false; noise(0.4, 1800, 300, 0.16, 'bandpass'); return; }
   if (WD.t < 1 && (WD.tick -= dt) <= 0) { WD.tick = 0.25; tone(880, 0.05, 'sine', 0.1); }
   P.glide = true; P.meter = Math.min(100, P.meter + 20 * dt); v.y -= inp.jy * 30 * dt; v.x -= inp.jx * 8 * dt; // stick forward noses down, back noses up
   if (p.z < WD.z0 || p.z > WD.z1) return; const a = windAt(p.z, WA), d = Math.hypot(p.x - a.x, p.y - a.y); if (d > TUBE) return;
-  WD.in = 1; const mid = 1 - d / TUBE, w = 58 + 14 * mid + Math.min(5, WD.run) * 1.5, f = 1 - Math.exp(-WPULL * Math.min(1, mid * 3) * dt); v.x += (a.tx * w - v.x) * f; v.y += (a.ty * w - v.y) * f; v.z += (a.tz * w - v.z) * f; // the middle is fastest
+  WD.in = 1; const mid = 1 - d / TUBE, w = WIND.base + WIND.mid * mid + Math.min(5, WD.run) * WIND.run, f = 1 - Math.exp(-WPULL * Math.min(1, mid * 3) * dt); v.x += (a.tx * w - v.x) * f; v.y += (a.ty * w - v.y) * f; v.z += (a.tz * w - v.z) * f; // the middle is fastest
 }
 // into the cliff face-first: you scramble up it. It costs your speed, it never stops the run
 function scramble(s) { const v = P.v, up = s.y + s.hy + lv(s, P.p.z) + 2 - P.p.y; if (P.rope) release(false); WD.t = 0; P.glide = false; v.z = 3; v.x *= 0.4; v.y = Math.max(v.y, Math.sqrt(2 * GV.up * Math.max(1, up)) + 1); P.inv = 0.3; P.jumps = 2; shake = Math.max(shake, 0.5); sfx.clank(); loseStreak(); pop('SCRAMBLE', '#d4463b'); }

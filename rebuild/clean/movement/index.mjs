@@ -1,10 +1,10 @@
 // The movement. It is handed a world and a small record of inputs, and knows nothing of pictures, sound, menus, phones or keyboards.
 import { clamp, Vec } from './math.mjs'; import { STEP, MAX_STEPS, SLIDE, SPD, HARD, PICK } from './settings.mjs'; import { roadView } from './road-view.mjs';
-import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; import { swing } from './swing.mjs'; import { air } from './air.mjs'; import { feet } from './feet.mjs'; import { wind } from './wind.mjs'; import { ski } from './ski.mjs'; import { body } from './body.mjs';
+import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; import { swing } from './swing.mjs'; import { air } from './air.mjs'; import { feet } from './feet.mjs'; import { wind } from './wind.mjs'; import { ski } from './ski.mjs'; import { powers } from './powers.mjs'; import { body } from './body.mjs';
 export const MODES = ['ready', 'play', 'dying', 'clearing', 'over', 'paused', 'menu'];
 export function createMovement(world, start) {
   const W = world.window ? world : roadView(world, start.place), listen = start.listen;
-  const P = { p: new Vec(), v: new Vec(), rope: null, ropeL: 0, taut: false, swingT: 0, pinT: 0, pinX: 0, pinY: 0, pinZ: 0, meter: 60, skill: start.skill || 'dash', jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, dashT: 0, autoHold: true, perfect: 0, kickT: 0, picks: 0 };
+  const P = { p: new Vec(), v: new Vec(), rope: null, ropeL: 0, taut: false, swingT: 0, pinT: 0, pinX: 0, pinY: 0, pinZ: 0, meter: 60, skill: start.skill || 'dash', jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, dashT: 0, autoHold: true, perfect: 0, kickT: 0, picks: 0, phase: 0, stuck: 0, leap: 0, leapV: 0 };
   const m = { P, W, mode: 'ready', hard: !!start.hard, inp: { jx: 0, jy: 0, grab: false, skill: false, skillPress: false, skillRelease: false, side: 0 }, wait: start.wait ?? 0.35, acc: 0, prev: new Vec(),
     CH: { v: 0, best: 0 }, SK: { n: 0, fill: 0, ready: false, through: 0, slow: 0, smashes: 0, lastS: null, preZ: 0 }, HH: { on: false, left: 0, t: -9, n: 0, saved: 0 }, WD: { t: 0, n: 0, run: 0, held: false, lock: 0, pz: 0 },
     BO: { drop: 0, top: -1e9, deep: 0, bank: SPD.bank, fall: 0, dive: 0, left: 0, rate: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }, RUS: { taken: false, t: 0, w: 0, n: 0, a: new Vec() }, ROL: { t: 0, n: 0, z: 0 }, CW: { v: 0, w: 0 },
@@ -12,7 +12,7 @@ export function createMovement(world, start) {
     say: listen ? (what, ...a) => listen(what, ...a) : () => {}, flip() { m.say('flip'); }, chance: start.chance || (() => 1), why: '' };
   m.die = why => { if (m.mode !== 'play') return; P.alive = false; m.mode = 'dying'; m.why = why; m.release(false); m.say('dead', why); };
   m.end = why => m.die(why);
-  for (const part of [streak, speed, swing, air, feet, wind, ski, body]) part(m);
+  for (const part of [streak, speed, swing, air, feet, wind, ski, powers, body]) part(m);
   const { SK, HH, CH, WR, SD, SL, RUS, WD, RP } = m, last = new Vec();
   if (start.at) { m.mode = 'play'; P.autoHold = false; P.p.set(...start.at); P.v.set(...start.speed); if (start.power !== undefined) P.meter = start.power; if (start.charged) { SK.n = 10; SK.fill = 1; SK.ready = true; } if (start.chain) CH.v = start.chain; if (start.shaken) { HH.on = true; HH.left = HARD.need; } last.copy(P.p); }
   else { const a = W.anchors.find(q => q.start) || W.anchors[0]; P.p.set(a.x, a.y - 13, a.z - 11); P.v.set(0, -2, 25); const L = Math.sqrt((P.p.x - a.x) * (P.p.x - a.x) + (P.p.y - a.y) * (P.p.y - a.y) + (P.p.z - a.z) * (P.p.z - a.z)); P.rope = { px: a.x, py: a.y, pz: a.z, x: a.x, y: a.y, z: a.z, src: a, kind: 'anchor', L, Lz: L }; P.ropeL = L; }
@@ -31,12 +31,12 @@ export function createMovement(world, start) {
     if (m.mode === 'ready') { m.wait -= rdt; W.window(P.p.z, m); if (m.wait <= 0) { m.mode = 'play'; m.say('go'); } return; }
     if (m.mode !== 'play') return;
     let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } const dt = m.dt = rdt * ts;
-    m.powers(); m.sideAsk(rdt); if (P.sling) P.slingT += rdt;
-    if (!P.rope) { P.target = m.plan(); if (WR.side) P.target = null; if (RP.coy > 0 || RP.lock && inp.grab || m.SN.on) P.grabLock = Math.max(P.grabLock, 0.001); } // on a wall GRAB means kick off, on a roof it means jump
+    m.powers(); m.hide(); m.sideAsk(rdt); if (P.sling) P.slingT += rdt;
+    if (P.phase > 0) P.target = null; else if (!P.rope) { P.target = m.plan(); if (WR.side) P.target = null; if (RP.coy > 0 || RP.lock && inp.grab || m.SN.on) P.grabLock = Math.max(P.grabLock, 0.001); } // on a wall GRAB means kick off, on a roof it means jump
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) m.attach(P.target); if (inp.grab) P.autoHold = false; if (P.autoHold && P.rope && P.p.z > P.rope.pz + 1 && P.v.y > 1) P.autoHold = false; if (!inp.grab && P.rope && !P.autoHold) m.release(true);
-    if (!P.glide && !P.sling) P.meter = Math.min(100, P.meter + 6.5 * dt);
-    m.acc += dt; let n = 0; while (m.acc >= STEP && n < MAX_STEPS) { m.prev.copy(P.p); m.step(STEP); m.acc -= STEP; n++; if (m.mode !== 'play') break; } if (n === MAX_STEPS) m.acc = 0;
-    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z, m); m.leanStep(dt * 0.7, P.p.z);
+    if (!P.glide && !P.sling && !(P.phase > 0)) P.meter = Math.min(100, P.meter + 6.5 * dt);
+    m.acc += dt; let n = 0; while (m.acc >= STEP && n < MAX_STEPS) { m.prev.copy(P.p); m.step(STEP); m.acc -= STEP; n++; if (m.mode !== 'play') break; } if (n === MAX_STEPS) m.acc = 0; m.show();
+    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z, m); m.phaseStep(dt); m.leanStep(dt * 0.7, P.p.z);
     if (P.rope && P.rope.src && P.rope.src.gone) { P.rope.src = null; P.rope.x = P.rope.px; P.rope.y = P.rope.py; P.rope.z = P.rope.pz; }
   }
   return { frame, m, // m is for reading: camera, pose, sound and test players look at it, nobody writes to it

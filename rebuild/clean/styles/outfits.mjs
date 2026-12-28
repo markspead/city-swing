@@ -1,4 +1,4 @@
-// What he can wear. An outfit is one mesh of its own that follows the figure's joints; until it is loaded, or when it doesn't load, the style's own figure shows.
+// What he can wear. An outfit is one mesh of its own that follows the figure's joints; until it is loaded nobody shows, and only when it can't be loaded the style's own figure does.
 import { file, bytes } from './load.mjs';
 // BEFORE LAUNCH: turn this off, pack the outfits again with  take-outfits.mjs <folder> launch  and delete interface/assets/fit-dev.webp. Then the cardboard runner and his red and white twine are gone from the game: he is the developer's alone.
 export const DEV_RUNNER = true;
@@ -9,11 +9,11 @@ export const OUTFITS = [['original', 'Original', 0], ...(DEV_RUNNER ? [['dev', '
 const plain = id => /^[a-z]+$/.test(id) && OUTFITS.some(o => o.id === id) ? id : 'original';
 // J: the joints. sun: the light he stands in unless light() says otherwise
 export function wardrobe(THREE, J, bias) {
-  let fits = null, wants = null, busy = false; const old = [], sun0 = new THREE.Vector3(-0.55, 0.74, -0.30).normalize(), up = new THREE.Vector3(0, 1, 0), root = new THREE.Group(), W = { root, get on() { return fits && fits.on; } };
-  const hide = () => { old.length = 0; for (const n in J) for (const c of J[n].children) if (c.isMesh) old.push(c); const on = !!W.on; for (const c of old) c.visible = !on; };
+  let fits = null, wants = null, busy = false, failed = false; const old = [], sun0 = new THREE.Vector3(-0.55, 0.74, -0.30).normalize(), up = new THREE.Vector3(0, 1, 0), root = new THREE.Group(), W = { root, get on() { return fits && fits.on; } };
+  const hide = () => { old.length = 0; for (const n in J) for (const c of J[n].children) if (c.isMesh) old.push(c); for (const c of old) c.visible = failed; }; // the plain figure under it is only seen if the outfits can't be loaded, never while they are still on their way
   const get = async id => { const f = await file('outfits/' + id); return { info: f.info, bin: bytes(f.bin), map: f.map, tex: W.picture && await W.picture(f.map) }; };
-  W.wear = async (id, colors) => { wants = [plain(id), colors]; if (busy) return; busy = true; try { while (wants) { const [k, c] = wants; wants = null; if (!fits) { await file('outfits/wear').catch(() => { if (!window.CitySwingOutfits) throw new Error('wear'); }); fits = window.CitySwingOutfits(THREE, { J, BGL: '', get }); if (bias) fits.uniforms.uEdge.value = bias; root.add(fits.root); } if (fits.on === k) fits.paint(c); else await fits.wear(k, c); } hide(); } catch (e) { console.warn('The outfit did not load, the plain figure stays.', e.message); wants = null; } busy = false; };
-  W.again = () => { if (fits) hide(); }; // the figure under it was built anew
+  W.wear = async (id, colors) => { wants = [plain(id), colors]; if (busy) return; busy = true; try { while (wants) { const [k, c] = wants; wants = null; if (!fits) { await file('outfits/wear').catch(() => { if (!window.CitySwingOutfits) throw new Error('wear'); }); fits = window.CitySwingOutfits(THREE, { J, BGL: '', get }); if (bias) fits.uniforms.uEdge.value = bias; root.add(fits.root); } if (fits.on === k) fits.paint(c); else await fits.wear(k, c); } hide(); } catch (e) { console.warn('The outfit did not load, the plain figure stays.', e.message); wants = null; failed = !W.on; hide(); } busy = false; };
+  W.again = () => hide(); // the figure under it was built anew
   W.light = (L, turn) => { if (!fits) return; const U = fits.uniforms; if (L) { U.uSunD.value.copy(L.uSunD.value); U.uSunC.value.copy(L.uSunC.value).multiplyScalar(0.8); U.uSkyC.value.copy(L.uSkyC.value).multiply(L.uTint.value); U.uGndC.value.copy(L.uBounce.value).multiply(L.uTint.value); } else U.uSunD.value.copy(sun0).applyAxisAngle(up, turn || 0); };
   W.frame = (dt, s) => { if (fits && fits.on) fits.frame(dt, s); }; return W;
 }

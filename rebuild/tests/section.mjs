@@ -7,7 +7,7 @@
 import path from 'node:path'; import fs from 'node:fs'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export async function openSection(arg) {
-  let d; if (arg.startsWith('frozen:')) d = await frozen(arg.slice(7)); else if (arg.endsWith('.json')) d = JSON.parse(fs.readFileSync(arg, 'utf8')); else { d = (await import(pathToFileURL(path.resolve(arg)))).default; if (typeof d === 'function') d = await d(); }
+  let d; if (arg.startsWith('built:')) d = (await import('./built.mjs')).built(arg.slice(6)); else if (arg.startsWith('frozen:')) d = await frozen(arg.slice(7)); else if (arg.endsWith('.json')) d = JSON.parse(fs.readFileSync(arg, 'utf8')); else { d = (await import(pathToFileURL(path.resolve(arg)))).default; if (typeof d === 'function') d = await d(); }
   return prepare(d, arg);
 }
 async function frozen(id) { // one place of the frozen game, laid out straight, with its real heights

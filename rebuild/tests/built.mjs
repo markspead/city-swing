@@ -1,0 +1,8 @@
+// Hands a section of the clean game to width.mjs and late.mjs, from its own collision shapes.   built:district  built:proof-cave ...  built:proof-cave@7 with another seed
+import { createWorld } from '../clean/world/world.mjs'; import { SECTIONS } from '../clean/areas/index.mjs';
+export function built(id, data) {
+  const [name, seed] = id.split('@'), d = data || SECTIONS[name] && (seed ? { ...SECTIONS[name], seed: +seed } : SECTIONS[name]); if (!d) throw Error('sections: ' + Object.keys(SECTIONS).join(', ')); const W = createWorld({ next: i => i ? null : d, seed: 1 }), s = W.secs[0], q = {}, y0 = z => W.land(z), S = W.solids.filter(b => !b.boing && !b.mover && b.kind !== 'air');
+  const stairs = s.exit > 100 && !s.rises, step = z => { let y = 0; for (const b of S) if (b.cliff && b.z - b.hz <= z + 30 && b.z + b.hz >= z) y = Math.max(y, W.Y(b) + b.hy); return y; }; // a cliff climbs by its ledges, so that is what he flies over
+  const at = []; for (let i = 0; i <= s.long; i++) { W.along(0, 0, i, q); at.push([q.x, stairs ? step(i) : y0(i), q.z]); }
+  return { name: id, length: s.long, line: at, boxes: S.map(b => ({ x: b.X, y: W.Y(b), z: b.Z, hx: b.hx, hy: b.hy, hz: b.hz, yaw: b.turn, goal: b.kind === 'goal' || !!b.look || b.hx > 40 && !b.side, name: b.kind })), ground: (X, Z) => { let m = 1e18, u = 0; const look = (a, b, n) => { for (let i = Math.max(0, a); i <= Math.min(s.long, b); i += n) { const q = at[i], e = (q[0] - X) ** 2 + (q[2] - Z) ** 2; if (e < m) { m = e; u = i; } } }; look(0, s.long, 24); look(u - 24, u + 24, 4); look(u - 4, u + 4, 1); W.along(0, 0, u, q); const x = (X - q.x) * Math.cos(q.h) - (Z - q.z) * Math.sin(q.h); return s.road ? y0(u) : s.y0 + s.ground(x, u); } };
+}

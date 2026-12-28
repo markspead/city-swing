@@ -1,6 +1,7 @@
 // Builds one section from its data, a little at a time: land, pieces standing on it, points to grab. Heights in the result are real metres from the section's own start.
 import { guide, between, rng, clamp } from './guide.mjs'; import { KITS } from './kits.mjs';
 export const HALF = 88, LAND = { step: 8, side: 16, wide: 256 }; // the height map: a sample every 8 m along, every 16 m across, out to 256 m to each side
+const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose'];
 export function* build(spec, seed = 1) {
   const g = guide(spec), long = g.n - 1, r = rng((spec.seed || 1) * 31 + seed), land = spec.land || {}, nz = Math.ceil(long / LAND.step) + 1, nx = LAND.wide * 2 / LAND.side + 1, map = new Float32Array(nz * nx);
   const base = z => between(g.y, z), wave = (x, z) => Math.sin(x * 0.031 + z * 0.017 + 1.3) * 0.5 + Math.sin(x * 0.013 - z * 0.029) * 0.35 + Math.sin(x * 0.07 + z * 0.053 + 2.1) * 0.15;
@@ -9,20 +10,22 @@ export function* build(spec, seed = 1) {
   const ground = (x, z) => { const u = clamp(z / LAND.step, 0, nz - 1.0001), v = clamp((x + LAND.wide) / LAND.side, 0, nx - 1.0001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = i * nx + j; return (map[q] * (1 - b) + map[q + 1] * b) * (1 - a) + (map[q + nx] * (1 - b) + map[q + nx + 1] * b) * a; };
   const S = [], A = [], c = { r, n: 0, rings: [], wind: null, picks: [],
     windAt: z => { const w = c.wind, q = Math.max(0, z - w.z), e = Math.min(1, q / 120); return { x: w.x + w.shift * e * e * (3 - 2 * e) + w.sway * Math.sin(q * Math.PI / w.wave) * Math.min(1, q / 90), y: (w.level ?? base(z)) + w.up + w.more * e + Math.max(-20, z - w.z) * w.climb + 7 * Math.sin(q * Math.PI / 165) }; },
-    box(p) { const b = p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); const s = { x: p.x, z: p.z, y: b + (p.y0 || 0) + p.h / 2, hx: p.w / 2, hy: p.h / 2, hz: p.d / 2, side: p.side || 0, kind: p.kind || 'block', tone: p.tone || 0, t: 0, anc: [], sec: null }; for (const f of ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'ghost', 'mover', 'air', 'land', 'yaw', 'look', 'loose']) if (p[f]) s[f] = p[f]; S.push(s); return s; },
-    point(p) { const b = p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); A.push({ x: p.x, y: b + p.y, z: p.z, on: p.on || 'pole', foot: p.foot !== undefined ? b + p.foot : null, up: p.up !== undefined ? b + p.up : b + p.y + 2, start: !!p.start, mast: p.mast || undefined, wire: p.wire || null, owner: null, of: p.owner || null }); },
-    pick(x, y, z) { c.picks.push({ x, y: base(z) + y, z, ph: r() * 6 }); } };
+    box(p) { if (p.hx) { const s = { x: p.x, y: p.y, z: p.z, hx: p.hx, hy: p.hy, hz: p.hz, side: p.side || 0, kind: p.kind || 'block', tone: p.tone || 0, t: 0, anc: [], sec: null }; for (const f of FLAGS) if (p[f]) s[f] = p[f]; S.push(s); return s; } const b = p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); const s = { x: p.x, z: p.z, y: b + (p.y0 || 0) + p.h / 2, hx: p.w / 2, hy: p.h / 2, hz: p.d / 2, side: p.side || 0, kind: p.kind || 'block', tone: p.tone || 0, t: 0, anc: [], sec: null }; for (const f of FLAGS) if (p[f]) s[f] = p[f]; S.push(s); return s; },
+    point(p) { const b = spec.road ? 0 : p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); A.push({ x: p.x, y: b + p.y, z: p.z, on: p.on || 'pole', foot: p.foot !== undefined ? b + p.foot : null, up: p.up !== undefined ? b + p.up : b + p.y + 2, start: !!p.start, mast: p.mast || undefined, wire: p.wire || null, owner: null, of: p.owner || null }); },
+    pick(x, y, z) { c.picks.push({ x, y: spec.road ? y : base(z) + y, z, ph: r() * 6 }); } };
   if (spec.start !== null) { const q = spec.start || [0, 42, 34]; c.point({ x: q[0], y: q[1], z: q[2], start: true, on: 'pole' }); }
   for (const k of spec.pieces || []) { yield* KITS[k.kit](c, k); yield; }
+  if (!spec.road) {
   // a block that would stand half inside something else doesn't stand; one that nearly touches the wall joins it; a roof with something standing on all of it isn't a roof
   const near = (a, b, m) => Math.abs(a.x - b.x) < a.hx + b.hx + m && Math.abs(a.z - b.z) < a.hz + b.hz + m; for (let i = S.length - 1; i >= 0; i--) if (S[i].loose && S.some(t => t !== S[i] && !t.side && t.kind !== 'caveroof' && t.kind !== 'tooth' && near(S[i], t, 5))) S.splice(i, 1);
   for (const s of S) if (!s.side && !s.mover && s.hy > 1.6 && Math.abs(s.x) + s.hx > 84 && Math.abs(s.x) + s.hx < 96) { const a = Math.abs(s.x) - s.hx, sg = Math.sign(s.x); s.x = sg * (a + 98) / 2; s.hx = (98 - a) / 2; }
   yield; for (const s of S) if (s.roof && !s.mover && S.some(t => t !== s && !t.mover && Math.abs(t.y - t.hy - s.y - s.hy) < 1.5 && Math.abs(t.x - s.x) < t.hx && Math.abs(t.z - s.z) < t.hz && t.hx > s.hx * 0.6)) delete s.roof;
+  }
   // nothing stands in the wind's way, and no post stands inside a building
   if (c.wind) for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (s.side || s.kind === 'caveroof' || s.z + s.hz < c.wind.from || s.z - s.hz > c.wind.to) continue; let bad = false; for (let z = s.z - s.hz; z <= s.z + s.hz && !bad; z += 6) { const o = c.windAt(z); bad = Math.abs(o.x - s.x) < s.hx + 17 && o.y < s.y + s.hy + 15 && o.y > s.y - s.hy - 15; } if (bad) S.splice(i, 1); }
   yield; if (!spec.exact) { for (let i = A.length - 1; i >= 0; i--) { const a = A[i]; for (const s of S) if (s.kind !== 'tooth' && Math.abs(a.x - s.x) < s.hx + 1 && Math.abs(a.z - s.z) < s.hz + 1 && Math.abs(a.y - s.y) < s.hy + (a.on === 'under' ? 0 : 3)) { if (a.start) { S.splice(S.indexOf(s), 1); break; } A.splice(i, 1); break; } } }
   for (const a of A) if (a.of) { const s = S.find(q => Math.abs(q.x - a.of[0]) < 0.01 && Math.abs(q.z - a.of[1]) < 0.01); if (s) { a.owner = s; s.anc.push(a); } }
-  yield; S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); A.sort((a, b) => a.z - b.z);
-  const lean = (spec.leaning || []).map(f => ({ ...f, y0: base(f.z) + (f.y0 || 0), state: 0, ang: 0, angV: 0 }));
-  yield; return { spec, seed, long, g, base, ground, map, nz, nx, solids: S, anchors: A, pickups: c.picks, rings: c.rings, wind: c.wind ? { ...c.wind, at: c.windAt } : null, leaning: lean, fast: spec.fast || [], rush: spec.rush ? { x: spec.rush[0], y: base(spec.rush[2]) + spec.rush[1], z: spec.rush[2] } : null, goal: spec.goal ? { x: spec.goal[0], z: spec.goal[1] } : null, exit: spec.exit ?? g.y[long], inside: !!spec.inside, half: spec.half || HALF, rises: g.y.some((v, i) => i && Math.abs(v - g.y[i - 1]) > 1e-4) };
+  yield; if (!spec.road) { S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); A.sort((a, b) => a.z - b.z); }
+  const lean = (spec.leaning || []).map(f => ({ ...f, y0: (spec.road ? 0 : base(f.z)) + (f.y0 || 0), state: 0, ang: 0, angV: 0 }));
+  yield; return { spec, seed, long, g, base, ground, map, nz, nx, solids: S, anchors: A, pickups: c.picks, rings: c.rings, wind: c.wind ? { ...c.wind, at: c.windAt } : null, leaning: lean, fast: spec.fast || [], rush: spec.rush ? { x: spec.rush[0], y: (spec.road ? 0 : base(spec.rush[2])) + spec.rush[1], z: spec.rush[2] } : null, goal: spec.goal ? { x: spec.goal[0], z: spec.goal[1] } : null, exit: spec.exit ?? g.y[long], inside: !!spec.inside, road: !!spec.road, half: spec.half || HALF, rises: g.y.some((v, i) => i && Math.abs(v - g.y[i - 1]) > 1e-4) };
 }

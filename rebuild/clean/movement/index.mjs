@@ -30,7 +30,7 @@ export function createMovement(world, start) {
     const inp = m.inp; inp.jx = i.x; inp.jy = i.y; inp.grab = !!i.grab; inp.skill = !!i.skill; inp.skillPress = !!i.press; inp.skillRelease = !!i.let; inp.side = i.side || 0;
     if (m.mode === 'ready') { m.wait -= rdt; W.window(P.p.z, m); if (m.wait <= 0) { m.mode = 'play'; m.say('go'); } return; }
     if (m.mode !== 'play') return;
-    let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } const dt = rdt * ts;
+    let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } const dt = m.dt = rdt * ts;
     m.powers(); m.sideAsk(rdt); if (P.sling) P.slingT += rdt;
     if (!P.rope) { P.target = m.plan(); if (WR.side) P.target = null; if (RP.coy > 0 || RP.lock && inp.grab) P.grabLock = Math.max(P.grabLock, 0.001); } // on a wall GRAB means kick off, on a roof it means jump
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) m.attach(P.target); if (inp.grab) P.autoHold = false; if (P.autoHold && P.rope && P.p.z > P.rope.pz + 1 && P.v.y > 1) P.autoHold = false; if (!inp.grab && P.rope && !P.autoHold) m.release(true);

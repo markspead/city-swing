@@ -1,5 +1,5 @@
 // The interface, loaded and laid over the game: its canvas, fonts, pictures and sounds, and what it needs to know about the levels. What was pressed comes back through go.
-import { createFigure } from './figure.mjs'; import { OUTFITS, COLORS, EXTRA } from '../styles/outfits.mjs';
+import { createFigure } from './figure.mjs'; import { tall } from './size.mjs'; import { OUTFITS, COLORS, EXTRA } from '../styles/outfits.mjs';
 export function createFace(THREE, page, o) { // o: save, styles, make(style), medals, open, dev, go(what, data), pc()
   const look = window.CitySwingLook, canvas = document.createElement('canvas'), at = '../../interface/assets/', beep = window.CitySwingSounds(), probe = document.getElementById('safe'); canvas.id = 'glass'; page.appendChild(canvas);
   for (const k of Object.keys(look.THEMES)) if (!o.styles[k]) delete look.THEMES[k]; // a style that isn't built isn't in the list
@@ -10,7 +10,7 @@ export function createFace(THREE, page, o) { // o: save, styles, make(style), me
   const pic = n => { const i = new Image(); i.onload = () => ui.picture(n, i); i.src = at + n + (n === 'grain' ? '.jpg' : '.webp'); }, P = look.PICTURES, areas = look.AREAS.map(a => a.id);
   pic(P.paper); P.home.forEach(pic); areas.map(P.under).forEach(pic); P.marks.forEach(pic); areas.forEach(a => { pic(P.pack(a)); pic(P.label(a)); }); fits.forEach(f => pic(P.fit(f.id)));
   for (const f in look.FONTS) { const q = new FontFace(f, 'url(' + at + look.FONTS[f] + '.woff2)'); q.load().then(() => { document.fonts.add(q); ui.style(ui.theme.id); }).catch(() => { /* the plain font does */ }); }
-  F.size = () => { const s = getComputedStyle(probe), n = k => parseFloat(s['padding' + k]) || 0; ui.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1), { t: n('Top'), r: n('Right'), b: n('Bottom'), l: n('Left') }, o.pc()); };
+  F.size = () => { const s = getComputedStyle(probe), n = k => parseFloat(s['padding' + k]) || 0; ui.resize(innerWidth, tall(), Math.min(2, devicePixelRatio || 1), { t: n('Top'), r: n('Right'), b: n('Bottom'), l: n('Left') }, o.pc()); };
   // which of the drawn thumb places a press belongs to. Generous round the buttons; on the stick's side the stick comes to the thumb
   F.zone = (x, y) => { const Z = ui.zones, k = F.K; if (!Z || !ui.size) return null; let best = null, d = 1.4; for (const what of ['grab', 'power', 'side']) { const z = Z[what], q = Math.hypot(x / k - z.x, y / k - z.y) / z.r; if (q < d) { d = q; best = { what }; } } if (best) return best; const s = Z.stick, r = s.r * k * 0.9; if (Math.hypot(x / k - s.x, y / k - s.y) < s.r * 1.6) return { what: 'stick', x: s.x * k, y: s.y * k, r }; return (x / k < ui.size.W / 2) === (s.x < ui.size.W / 2) ? { what: 'stick', x, y, r } : null; };
   // the save as text, to take to another device. The one page of plain letters there is, because it has to be copied and pasted

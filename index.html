@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>City Swing</title>
+<title>Whipline</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="City Swing">
+<meta name="apple-mobile-web-app-title" content="Whipline">
+<meta name="theme-color" content="#f4efe4">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -37,10 +38,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#22303a;color:#f2f0e9;
 {
 const FRAMED = false, play = document.getElementById('play'), pick = document.getElementById('pick');
 const open = v => { if (!FRAMED) { location.href = v + '/'; return; }
-  const f = document.createElement('iframe'); f.allow = 'fullscreen; autoplay; vibrate'; f.title = 'City Swing'; f.src = v + '.html'; play.replaceChildren(f); play.style.display = 'block'; pick.style.display = 'none'; f.onload = () => f.focus(); };
+  const f = document.createElement('iframe'); f.allow = 'fullscreen; autoplay; vibrate'; f.title = 'Whipline'; f.src = v + '.html'; play.replaceChildren(f); play.style.display = 'block'; pick.style.display = 'none'; f.onload = () => f.focus(); };
 for (const b of pick.children) b.onclick = () => open(b.dataset.v);
 addEventListener('message', e => { if (e.data === 'city-swing:versions' && play.firstChild && e.source === play.firstChild.contentWindow) { play.replaceChildren(); play.style.display = 'none'; pick.style.display = ''; } });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 const alone = navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches; if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !alone) document.getElementById('tip').style.display = 'block';
 }
 </script>

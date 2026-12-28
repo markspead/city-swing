@@ -118,7 +118,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .mb:active{transform:translateX(3px)}
 .mb:focus-visible,.card:focus-visible,.sw:focus-visible,.back:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .row{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
-.row .mb{flex:1;font:700 15px var(--D);letter-spacing:.06em;white-space:nowrap;min-height:46px;padding:8px 12px;justify-content:center;background:rgba(20,26,35,.88);clip-path:none}
+.row .mb{flex:1 1 auto;font:700 15px var(--D);letter-spacing:.06em;white-space:nowrap;min-height:46px;padding:8px 12px;justify-content:center;background:rgba(20,26,35,.88);clip-path:none}
 .panel{background:var(--bg);width:min(980px,100%);margin:auto;display:flex;flex-direction:column;gap:14px;padding:18px 20px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));box-shadow:0 0 0 1px var(--line)}
 .screen:not(#menu){background:rgba(13,17,24,.55)}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -134,6 +134,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card .k{font:600 12px var(--B);letter-spacing:.04em;color:var(--cy);display:flex;align-items:center;gap:6px;text-transform:uppercase}
 .card .k svg{width:16px;height:16px}
 .card .t{font:500 12px var(--B);color:var(--tx2)}
+.card .st{display:flex;align-items:center;gap:3px}.card .st i{font:500 12px var(--B);font-style:normal;color:var(--tx2);margin-left:8px}
+.star{width:15px;height:15px;fill:none;stroke:var(--tx2);stroke-width:1.6}.star.on{fill:var(--acc);stroke:var(--acc)}
+.card.locked{opacity:.42}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:1 0 auto;background:var(--plate);color:var(--tx);border:0;padding:8px 14px;display:grid;gap:1px;text-align:left;cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+.tab b{font:800 italic 19px/1 var(--D);text-transform:uppercase;letter-spacing:.03em}.tab span{font:600 11px var(--B);color:var(--tx2)}
+.tab.sel{border-bottom-color:var(--acc)}
+.stats .star{width:20px;height:20px}
 .card.done .n{color:var(--acc)}
 .card.done::after{content:'Cleared';position:absolute;right:16px;top:12px;font:700 11px var(--D);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
 .card.sel{box-shadow:inset 0 0 0 2px var(--acc);background:var(--plate2)}
@@ -199,8 +207,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 <div class="screen" id="levels"><div class="panel in">
   <div class="ph"><h2>Levels</h2><button class="back" data-go="menu">Back</button></div>
+  <div class="tabs" id="lvTabs"></div>
   <div class="grid" id="lvGrid"></div>
-  <div class="soon">14 of the planned 50+ levels are in this build, in four settings: the city, a desert canyon, the mountains and a jungle temple. Each level locks in one skill so you learn it.</div>
+  <div class="soon">Each level has three stars: finish it, beat the par time, and finish without a hit. The first three levels in each area are open; clearing a level opens the next two.</div>
 </div></div>
 
 <div class="screen" id="endless"><div class="panel in">
@@ -269,32 +278,56 @@ const SKINS = [
   { n: 'Yellow', shirt: '#ffd23c', shorts: '#2b3a67', shoe: '#56c7f0', sole: '#ffffff', hair: '#5a2e1a', skin: '#b97a50' },
   { n: 'Red', shirt: '#e8262a', shorts: '#141a2e', shoe: '#ffffff', sole: '#e8262a', hair: '#1a1a1a', skin: '#a86b45' }
 ];
-const LEVELS = [
-  { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue', 'girders', 'avenue'] },
-  { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.7, hint: 'Pink pickups refill your skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders', 'lowrise', 'avenue'] },
-  { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.8, hint: 'Hold SKILL to glide.', chunks: ['avenue', 'plaza', 'girders', 'avenue', 'plaza', 'avenue', 'plaza', 'girders'] },
-  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air.', chunks: ['girders', 'towers', 'avenue', 'fork', 'lowrise', 'towers', 'girders', 'avenue', 'fork', 'towers', 'girders'] },
-  { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.2, hint: 'Hold SKILL, release to launch.', chunks: ['avenue', 'toppled', 'girders', 'avenue', 'toppled', 'plaza', 'avenue', 'toppled', 'avenue'] },
-  { name: 'Squeeze', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.4, hint: 'The street narrows. Steer.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'avenue', 'gap', 'gap', 'lowrise'] },
-  { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 1.7, hint: 'Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap', 'avenue', 'gap'] },
-  { name: 'Dry wash', skill: 'glide', pal: 3, theme: 'canyon', seed: 19, d: 0.3, rain: 0.8, hint: 'Grab ledges, arches and bridges.', chunks: ['cwide', 'cbridge', 'cledges', 'cwide', 'cnarrow', 'cbridge', 'cledges', 'cwide'] },
-  { name: 'Red narrows', skill: 'dash', pal: 3, theme: 'canyon', seed: 20, d: 0.7, rain: 1.6, hint: 'Falling boulders. Keep steering.', chunks: ['cnarrow', 'cledges', 'cpillars', 'cnarrow', 'cbridge', 'cnarrow', 'cpillars', 'cledges', 'cnarrow', 'cwide'] },
-  { name: 'Switchback', skill: 'jump', pal: 4, theme: 'mountain', seed: 21, d: 0.45, rain: 1.0, hint: 'Swing from pines and the chairlift.', chunks: ['mcliffs', 'mlift', 'mforest', 'mcliffs', 'mspires', 'mlift', 'mforest', 'mcliffs'] },
-  { name: 'Summit', skill: 'sling', pal: 4, theme: 'mountain', seed: 22, d: 0.85, rain: 1.9, hint: 'Thin air, tight spires.', chunks: ['mspires', 'mcliffs', 'mforest', 'mspires', 'mlift', 'mcliffs', 'mspires', 'mforest', 'mcliffs', 'mspires'] },
-  { name: 'Vine gorge', skill: 'glide', pal: 5, theme: 'jungle', seed: 23, d: 0.5, rain: 1.0, hint: 'Swing from the big trees.', chunks: ['jgorge', 'jtrees', 'jgorge', 'jruins', 'jtrees', 'jgorge', 'jtrees', 'jgorge'] },
-  { name: 'Old temple', skill: 'dash', pal: 5, theme: 'jungle', seed: 24, d: 0.82, rain: 1.8, hint: 'Temple columns, tight gaps.', chunks: ['jruins', 'jgorge', 'jtrees', 'jruins', 'jgorge', 'jruins', 'jtrees', 'jgorge', 'jruins', 'jtrees'] },
-  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once.', chunks: ['avenue', 'toppled', 'gap', 'fork', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'fork', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
+/* ---------- 52 levels in four areas ----------
+   Each area has 13 levels; difficulty climbs inside an area and each area starts a little harder than the last began.
+   Level 1 of each area teaches the area; the first four city levels each teach one skill. */
+const AREAS = [
+  { key: 'city', name: 'City', theme: 'city', pals: [0, 1, 2], d0: 0.0, d1: 0.58,
+    names: ['First swing', 'Low road', 'Wide open', 'Up and over', 'Timber', 'Squeeze', 'Needle', 'Crosstown', 'Rush hour', 'Bent street', 'High wire', 'Last tower', 'Downtown falls'] },
+  { key: 'canyon', name: 'Canyon', theme: 'canyon', pals: [3], d0: 0.22, d1: 0.78,
+    names: ['Dry wash', 'Red narrows', 'Arches', 'Rope bridge', 'Hoodoos', 'Rockfall', 'Slot canyon', 'Mesa run', 'Sandstorm', 'Long ledge', 'Broken bridge', 'Pillar field', 'Canyon gate'] },
+  { key: 'mountain', name: 'Mountains', theme: 'mountain', pals: [4], d0: 0.4, d1: 0.92,
+    names: ['Switchback', 'Pine ridge', 'Chairlift', 'Cold spires', 'Snow ledge', 'Treeline', 'Avalanche', 'North face', 'Lift line', 'Ice gap', 'Ridge run', 'Whiteout', 'Summit'] },
+  { key: 'jungle', name: 'Jungle', theme: 'jungle', pals: [5], d0: 0.55, d1: 1.0,
+    names: ['Vine gorge', 'Canopy', 'Old temple', 'Root bridge', 'Moss steps', 'Waterfall', 'Overhang', 'Stone heads', 'Deep green', 'Collapsed hall', 'Long vines', 'Idol run', 'Temple heart'] }
 ];
+const POOLS = {
+  city: [['avenue', 3, 0], ['girders', 3, 0], ['lowrise', 2, 0.04], ['towers', 2, 0.12], ['plaza', 1.4, 0.18], ['toppled', 1.6, 0.22], ['gap', 2.2, 0.3], ['fork', 1.8, 0.1]],
+  canyon: [['cnarrow', 2.5, 0], ['cwide', 2, 0], ['cledges', 2.5, 0], ['cbridge', 2, 0.05], ['cpillars', 2, 0.15]],
+  mountain: [['mcliffs', 2.5, 0], ['mlift', 2.2, 0], ['mspires', 2, 0.1], ['mforest', 2.2, 0]],
+  jungle: [['jgorge', 2.6, 0], ['jtrees', 2.4, 0], ['jruins', 2, 0.1]]
+};
+const SKILL_ORDER = ['dash', 'glide', 'jump', 'sling'];
+const TEACH = { dash: 'Tap SKILL to dash forward.', glide: 'Hold SKILL to glide.', jump: 'Tap SKILL to jump in mid-air.', sling: 'Hold SKILL, release to launch.' };
+const LEVELS = [];
+AREAS.forEach((A, a) => A.names.forEach((name, k) => {
+  const t = k / 12, d = +(A.d0 + (A.d1 - A.d0) * t).toFixed(3), seed = 100 + a * 20 + k;
+  let r = seed * 9301 + 49297; const R = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const pool = POOLS[A.theme].filter(o => d >= o[2]), n = 6 + Math.round(t * 6), chunks = [];
+  for (let c = 0; c < n; c++) {
+    let pick = null, tot = pool.reduce((x, o) => x + (o[0] === chunks[c - 1] ? 0 : o[1]), 0), v = R() * tot;
+    for (const o of pool) { if (o[0] === chunks[c - 1]) continue; if ((v -= o[1]) <= 0) { pick = o[0]; break; } }
+    chunks.push(pick || pool[0][0]);
+  }
+  const skill = a === 0 && k < 4 ? SKILL_ORDER[k] : SKILL_ORDER[(k + a) % 4];
+  let hint = '';
+  if (a === 0 && k === 0) hint = 'Hold GRAB to swing. Don\'t touch the ground.';
+  else if (a === 0 && k < 4) hint = TEACH[skill];
+  else if (k === 0) hint = { canyon: 'Grab ledges, arches and bridges.', mountain: 'Swing from pines and the chairlift.', jungle: 'Swing from the big trees.' }[A.theme];
+  LEVELS.push({ name, area: a, num: k + 1, skill, pal: A.pals[k % A.pals.length], theme: A.theme === 'city' ? undefined : A.theme, seed, d, rain: +(0.5 + d * 1.7).toFixed(2), hint, chunks });
+}));
+
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'city-swing-v1';
-const save = { done: {}, best: {}, endless: {}, skin: 0, sound: 1, eskill: 'dash', seenControls: 0 };
+const save = { done: {}, best: {}, stars: {}, endless: {}, skin: 0, sound: 1, eskill: 'dash', seenControls: 0, area: 0 };
 function mergeSave(s) {
   if (!s || typeof s !== 'object') return;
   for (const k in s.done || {}) save.done[k] = 1;
   for (const k in s.best || {}) if (!(save.best[k] <= s.best[k])) save.best[k] = s.best[k];
+  for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
   for (const k in s.endless || {}) save.endless[k] = Math.max(save.endless[k] || 0, s.endless[k] || 0);
-  for (const k of ['skin', 'sound', 'eskill', 'seenControls']) if (k in s) save[k] = s[k];
+  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp']) if (k in s) save[k] = s[k];
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2408,7 +2441,7 @@ function startMenuWorld() {
 function startLevel(i) {
   levelIdx = i; playKind = 'level'; const def = LEVELS[i];
   resetWorld({ endless: false, def, seed: def.seed, pal: def.pal });
-  P.skill = def.skill; beginPlay(); hint(def.hint, 4);
+  P.skill = def.skill; beginPlay(); if (def.hint) hint(def.hint, 4);
   $('prog').style.display = '';
 }
 function startEndless(skill) {
@@ -2429,6 +2462,13 @@ function die() {
   P.alive = false; mode = 'dying'; overT = 1.1; timeScale = 0.3; shake = 1; sfx.wipe(); pop('WIPEOUT', '#d4463b', true); release(false);
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
 }
+// three goals per level: finish it, beat the par time, finish without a hit
+function parTime() { return Math.round(world.finish / 29 * 2) / 2; }
+const STAR = on => '<svg class="star' + (on ? ' on' : '') + '" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L10 15.1l-5.4 3 1.2-6.1L1.3 7.8l6.1-.7z"/></svg>';
+const starRow = m => STAR(m & 1) + STAR(m & 2) + STAR(m & 4);
+const starCount = m => (m & 1 ? 1 : 0) + (m & 2 ? 1 : 0) + (m & 4 ? 1 : 0);
+// a level is open if it's one of the first three in its area, or one of the two before it is cleared
+function levelOpen(i) { const L = LEVELS[i]; if (L.num <= 3) return true; return !!(save.stars['S' + (i - 1)] || (LEVELS[i - 2] && LEVELS[i - 2].area === L.area && save.stars['S' + (i - 2)])); }
 function fmtT(t) { const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(m ? 1 : 2) + (m ? '' : ' s'); }
 function finishRun(cleared) {
   mode = 'over'; setHud(false); timeScale = 1;
@@ -2438,10 +2478,11 @@ function finishRun(cleared) {
   if (playKind === 'level') {
     const def = LEVELS[levelIdx], prog = clamp(P.p.z / world.finish, 0, 1);
     if (cleared) {
-      const k = 'L' + levelIdx, prev = save.best[k];
-      save.done[k] = 1; if (!(prev <= P.time)) save.best[k] = +P.time.toFixed(2);
-      w.textContent = 'Clear!'; w.classList.remove('bad');
-      stats = [['Time', fmtT(P.time)], ['Best', fmtT(save.best[k])], ['Clean releases', P.perfect], ['Hits', P.hits]];
+      const k = 'S' + levelIdx, prev = save.best[k], par = parTime();
+      const got = 1 | (P.time <= par ? 2 : 0) | (P.hits === 0 ? 4 : 0);
+      save.done[k] = 1; save.stars[k] = (save.stars[k] | 0) | got; if (!(prev <= P.time)) save.best[k] = +P.time.toFixed(2);
+      w.textContent = 'Clear'; w.classList.remove('bad');
+      stats = [['Stars', starRow(got)], ['Time', fmtT(P.time) + ' / par ' + fmtT(par)], ['Hits', P.hits], ['Best', fmtT(save.best[k])]];
       const next = levelIdx + 1 < LEVELS.length;
       $('oMain').textContent = next ? 'Next level' : 'Back to levels'; $('oMain').dataset.act = next ? 'next' : 'levels';
       $('oAlt').textContent = 'Retry'; $('oAlt').dataset.act = 'retry';
@@ -2460,12 +2501,12 @@ function finishRun(cleared) {
     $('oAlt').textContent = 'Change skill'; $('oAlt').dataset.act = 'endless';
   }
   st.innerHTML = stats.map(s => '<div><b></b><span></span></div>').join('');
-  [...st.children].forEach((el, i) => { el.querySelector('b').textContent = stats[i][1]; el.querySelector('span').textContent = stats[i][0]; });
+  [...st.children].forEach((el, i) => { const v = String(stats[i][1]); if (v.startsWith('<svg')) el.querySelector('b').innerHTML = v; else el.querySelector('b').textContent = v; el.querySelector('span').textContent = stats[i][0]; });
   persist(); show('over'); refreshMenus();
   // count the numbers up, one after another
   [...st.children].forEach((el, i) => {
     const bEl = el.querySelector('b'), txt = String(stats[i][1]), m = txt.match(/^(\d+(?:\.\d+)?)(.*)$/);
-    if (!m || m[2][0] === ':' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!m || txt.startsWith('<') || m[2][0] === ':' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const end = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, t0 = performance.now() + 220 + i * 140;
     bEl.textContent = (0).toFixed(dec) + m[2];
     const tick = now => { const k = clamp((now - t0) / 650, 0, 1), e = 1 - Math.pow(1 - k, 3); bEl.textContent = (end * e).toFixed(dec) + m[2]; if (k < 1) requestAnimationFrame(tick); };
@@ -2719,14 +2760,17 @@ function botStep() {
 
 /* ---------- menus ---------- */
 function refreshMenus() {
-  const nd = LEVELS.filter((_, i) => save.done['L' + i]).length;
-  $('mLevelsN').textContent = nd + ' / ' + LEVELS.length + ' clear';
+  const total = LEVELS.reduce((x, _, i) => x + starCount(save.stars['S' + i] | 0), 0);
+  $('mLevelsN').textContent = total + ' / ' + LEVELS.length * 3 + ' stars';
   const be = Math.max(0, ...Object.values(save.endless));
   $('mBest').textContent = be ? 'best ' + be + ' m' : '';
   $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off';
-  $('mView').textContent = $('pView').textContent = save.fp ? 'View: first person' : 'View: behind';
-  $('lvGrid').innerHTML = LEVELS.map((L, i) => '<button class="card' + (save.done['L' + i] ? ' done' : '') + '" data-lv="' + i + '"><span class="n">' + (i + 1) + '</span><b></b><span class="k">' + ICON[L.skill] + SKILLS[L.skill].name + '</span><span class="t">' + (save.best['L' + i] ? 'Best ' + fmtT(save.best['L' + i]) : 'Not cleared yet') + '</span></button>').join('');
-  [...$('lvGrid').children].forEach((el, i) => el.querySelector('b').textContent = LEVELS[i].name);
+  $('mView').textContent = $('pView').textContent = save.fp ? 'Camera: first person' : 'Camera: behind';
+  const ar = save.area | 0;
+  $('lvTabs').innerHTML = AREAS.map((A, a) => { const st = LEVELS.reduce((x, L, i) => x + (L.area === a ? starCount(save.stars['S' + i] | 0) : 0), 0); return '<button class="tab' + (a === ar ? ' sel' : '') + '" data-area="' + a + '"><b>' + A.name + '</b><span>' + st + ' / 39</span></button>'; }).join('');
+  $('lvGrid').innerHTML = LEVELS.map((L, i) => L.area !== ar ? '' : levelOpen(i)
+    ? '<button class="card' + (save.stars['S' + i] ? ' done' : '') + '" data-lv="' + i + '"><span class="n">' + L.num + '</span><b>' + L.name + '</b><span class="k">' + ICON[L.skill] + SKILLS[L.skill].name + '</span><span class="st">' + starRow(save.stars['S' + i] | 0) + (save.best['S' + i] ? '<i>' + fmtT(save.best['S' + i]) + '</i>' : '') + '</span></button>'
+    : '<div class="card locked"><span class="n">' + L.num + '</span><b>' + L.name + '</b><span class="t">Clear one of the two before it</span></div>').join('');
   const sk = save.eskill || 'dash';
   $('skGrid').innerHTML = Object.keys(SKILLS).map(k => '<button class="card sk' + (k === sk ? ' sel' : '') + '" data-sk="' + k + '">' + ICON[k] + '<b>' + SKILLS[k].name + '</b><span class="t">' + SKILLS[k].desc + '</span><span class="k">' + (save.endless[k] ? 'Best ' + save.endless[k] + ' m' : 'No runs yet') + '</span></button>').join('');
   $('swRow').innerHTML = SKINS.map((s, i) => '<button class="sw' + (i === save.skin ? ' sel' : '') + '" data-sw="' + i + '" aria-label="' + s.n + ' outfit"><i style="background:' + s.shirt + '"></i><i style="background:' + s.shorts + '"></i><i style="background:' + s.shoe + '"></i></button>').join('');
@@ -2736,6 +2780,7 @@ document.addEventListener('click', e => {
   audioInit();
   if (t.dataset.go) show(t.dataset.go);
   if (t.dataset.lv) startLevel(+t.dataset.lv);
+  if (t.dataset.area) { save.area = +t.dataset.area; persist(); refreshMenus(); }
   if (t.dataset.sk) { save.eskill = t.dataset.sk; persist(); refreshMenus(); }
   if (t.dataset.sw) { save.skin = +t.dataset.sw; applySkin(save.skin); persist(); refreshMenus(); }
   if (t.dataset.act) doAct(t.dataset.act);

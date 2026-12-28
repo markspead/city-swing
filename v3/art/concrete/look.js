@@ -145,6 +145,9 @@ void main(){
     lz+=vSeed;
     #endif
     float t=fract(atan(ln.y,ln.x)/6.2832+lz/uTw); float s=smoothstep(.0,.03,t)*(1.-smoothstep(.42,.45,t)); float st=abs(fract(t*4.)-.5); alb=mix(uRa,uRb,s)*(.72+.56*(.5-st)*2.*.5+.1); alb*=.85+.3*g.r;
+    #ifdef LINE
+    alb*=mix(.34,1.08,smoothstep(.05,.75,abs(dot(normalize(vN),normalize(cameraPosition-vW))))); // darker towards its sides, so it shows on snow and sand too
+    #endif
     #ifdef CABLE
     alb=vC.rgb*(.8+.4*g.r);
     #endif
@@ -449,7 +452,7 @@ function create(THREE, G) {
   function tube(s, near) { const sd = s.side, fx = s.x - sd * s.hx, ry = sd > 0 ? Math.PI : 0; put('bare', fx, 16, s.z, 1, 30, 2 * s.hz - 1.2, WH, ry); put('glow', fx - sd * .05, 13, s.z, 1, 2.2, 2 * s.hz * .62, LIGHT, ry); put('glow', fx - sd * .05, 27, s.z, 1, .9, 2 * s.hz * .8, LIGHT, ry); }
   const ends = [true, true];
   function range(view) {
-    V0 = view; secs = view.secs; { const zw = Math.floor((view.z - 60) / 40) * 40; U.uWz.value = zw; for (let i = 0; i < 20; i++) { const c = secAt(zw + i * 40), w = c && c.ways, v = U.uWays.value[i]; if (!w) { v.set(48, 0, -48); continue; } const k = Math.max(0, Math.min(w[0].length - 1, Math.round((zw + i * 40 - c.z0) / 40))); v.set(w[0][k], w[1][k], w[2][k]); } } const z = view.z; if (!dirty && Math.abs(z - lastZ) < 8) return false; if (dirty) shKey = null; dirty = false; lastZ = z; stat.range++; for (const m of all) m.count = 0;
+    V0 = view; secs = view.secs; { const zw = Math.floor((view.z - 60) / 40) * 40; U.uWz.value = zw; for (let i = 0; i < 20; i++) { const c = secAt(zw + i * 40), w = c && c.ways, v = U.uWays.value[i]; if (!w) { v.set(48, 0, -48); continue; } const k = Math.max(0, Math.min(w[0].length - 1, Math.round((zw + i * 40 - c.z0) / 40))); v.set(w[0][k], w[1][k], w[2][k]); } } const z = view.z; if (!dirty && Math.abs(z - lastZ) < 8) return false; if (dirty) shKey = null; dirty = false; lastZ = z; stat.range++; for (const m of all) if (m !== meshes.line) m.count = 0; // the rope is set by itself, once a picture
     const S = view.solids; for (let i = 0; i < S.length; i++) { const s = S[i], d = s.z - z; if (s.z + s.hz < z - 30) continue; let top = true; ends[0] = ends[1] = true; if (s.side) for (let j = Math.max(0, i - 3); j < Math.min(S.length, i + 4); j++) { const o = S[j]; if (o !== s && o.side === s.side && Math.abs(o.x - s.x) < o.hx + s.hx && o.y + o.hy > s.y + s.hy + .5) { if (Math.abs(o.z - s.z) < o.hz) top = false; else if (Math.abs(o.z - s.z) < o.hz + s.hz + 6) ends[o.z > s.z ? 0 : 1] = false; } } { const n = SEEN.n; at(s); building(s, top, d < 260, d); if (SEEN.n === n && s.role !== "part" && !s.hide && d < 300) SEEN.none.add(s); } }
     for (const o of view.back) if (at(o), o.sy > 8) { wtower({ x: o.x, y: o.y, z: o.z, hx: Math.min(o.sx, 60) / 2, hy: o.sy / 2, hz: o.sz / 2 }, 400); } else if (BK && !['canyon', 'tube', 'drain'].includes((secAt(o.z) || {}).kind)) { if (o.sy > 8 && o.y - o.sy / 2 < 3) bakedBuilding({ x: o.x, y: o.y, z: o.z, hx: o.sx / 2, hy: o.sy / 2, hz: o.sz / 2 }, 400); } else if (o.cols) { const y0 = o.y - o.sy / 2, n = o.kind === 'stack' ? Math.max(1, Math.round(o.sy / 10)) : 1, t = o.sy / n; for (let i = 0; i < n; i++) put('plain', o.x, y0 + t * (i + .5), o.z, o.sx, t - (n > 1 ? .5 : 0), o.sz, o.cols[(o.tone + i * 3) % o.cols.length]); } else put('plain', o.x, o.y, o.z, o.sx, o.sy, o.sz, (secAt(o.z) || {}).kind === 'canyon' ? strata(o.sy * .7) : FAR);
     for (const a of view.anchors) { if (a.gone || a.z < z - 25) continue; at(a); const side = Math.sign(a.x) || 1, tl = a.kind === 'wire' ? 0 : side * .30;
@@ -467,7 +470,7 @@ function create(THREE, G) {
     for (const m of all) { m.base = m.count; m.full = true; }
   }
   // what moves by itself comes behind everything else, in every picture
-  function moving(list, z) { for (const m of all) m.count = m.base; ends[0] = ends[1] = false; for (const s of list) { at(s); building(s, false, true, s.z - z); } }
+  function moving(list, z) { for (const m of all) if (m !== meshes.line) m.count = m.base; ends[0] = ends[1] = false; for (const s of list) { at(s); building(s, false, true, s.z - z); } }
   // a slim tower that leans and falls: o stands where it stood, side and ang say how far it is over. Lying down it is as thick as what you can stand on
   function tower(o) { at(o); const px = o.x - o.side * o.w / 2, w = o.lies || o.w; FM.multiply(m4.makeRotationZ(o.side * o.ang).setPosition(px, o.y, o.z)); if (BK) bput('straws', o.side * w / 2, 0, 0, w / 9, o.h / 44, o.d / 9, 0, true); else { put('box', o.side * w / 2, o.h / 2, 0, w, o.h, o.d, cols[1][0]); put('rim', o.side * w / 2, o.h + .02, 0, w, 1, o.d); } }
   function string(o, x0, y0, x1, y1) { at(o); const dx = x1 - x0, dy = y1 - y0; put('wire', x0, y0, o.z, .13, .13, Math.hypot(dx, dy), WH, dx >= 0 ? Math.PI / 2 : -Math.PI / 2, 0, -Math.atan2(dy, Math.abs(dx))); }

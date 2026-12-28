@@ -22,7 +22,7 @@ export function createCamera(chance = Math.random) {
     if (CH.v > 6 && playing) { const j = (CH.v - 6) * 0.007; E.x += (chance() - 0.5) * j; E.y += (chance() - 0.5) * j; }
     C.jx = C.jy = 0; if (C.shake > 0) { const jx = (chance() - 0.5) * C.shake * 0.8, jy = (chance() - 0.5) * C.shake * 0.8; E.x += jx; E.y += jy; C.jx = jx * RUS.w; C.jy = jy * RUS.w; C.shake = Math.max(0, C.shake - dt * 2.5); } // with the power-up on a jolt moves lens and look point together
     C.flash = Math.max(0, C.flash - dt * 2.2); C.roll = lerp(C.roll, inp.jx * 0.07 - v.x * 0.004 - WR.side * 0.24, e(5));
-    const tf = (C.wide ? LENS.slow + clamp((sp - 40) * LENS.k, 0, LENS.fast - LENS.slow) : 68 + clamp((sp - 18) * 0.6, 0, 28)) + (P.dashT > 0 ? C.wide ? 3 : 6 : 0) + RUS.w * 5 + (C.wide ? 0 : CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12)) + C.flash * 5 + (SK.slow > 0 ? -20 : 0); C.fov = lerp(C.fov, tf, e(4));
+    const tf = (C.wide ? LENS.slow + clamp((sp - 40) * LENS.k, 0, LENS.fast - LENS.slow) : 68 + clamp((sp - 18) * 0.6, 0, 28)) + (P.dashT > 0 ? C.wide ? 3 : 6 : 0) + RUS.w * 5 + (C.wide ? 0 : CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12)) + C.flash * 5 + (SK.slow > 0 ? -20 : P.slowT > 0 ? -12 : 0); C.fov = lerp(C.fov, tf, e(4));
   };
   return C;
 }

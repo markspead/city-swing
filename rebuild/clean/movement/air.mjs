@@ -48,6 +48,7 @@ export function air(m) {
       if (P.sling && (!inp.skill || P.slingT > 1)) { const k = Math.min(P.slingT, SLING.full) / SLING.full; ahead(); m.toWorld(); v.add(dir, (SLING.tap + k * (SLING.add - SLING.tap)) * m.power()); v.y = Math.max(v.y, 4 + k * 10); m.toRoad(); BO.dive = Math.max(BO.dive, 1.5 * k); BO.t = 0; P.meter -= SKILL.sling; P.sling = false; P.dashT = 0.5; P.inv = Math.max(P.inv, 0.3); m.say('skill', S); m.powerMove('SLINGSHOT'); } }
     if (S === 'phase' && inp.skillPress && !(P.phase > 0)) { if (P.meter >= SKILL.phase) m.phaseGo(); else m.say('deny'); }
     if (S === 'leap' && inp.skillPress && !(P.leap > 0)) { if (P.meter >= SKILL.leap) m.leapGo(); else m.say('deny'); }
+    if (inp.skillPress && (S === 'slam' && !P.slam || S === 'bounce' && !(P.bounce > 0) || S === 'slow' && !(P.slowT > 0))) { if (P.meter >= SKILL[S]) m[S + 'Go'](); else m.say('deny'); }
     inp.skillPress = false; inp.skillRelease = false;
   };
 }

@@ -1,6 +1,6 @@
 // Momentum. While he chains, the air takes almost nothing; stop chaining and it takes it back. A long dive is the comeback. And the speed power-up.
 import { clamp, lerp } from './math.mjs'; import { SPD, DIVE, RUSH, ROLL, POW, WIDE, CLEAN } from './settings.mjs';
-const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash', 'SKI LANDING': 'ski', PHASE: 'phase', 'SUPER JUMP': 'leap' };
+const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash', 'SKI LANDING': 'ski', PHASE: 'phase', 'SUPER JUMP': 'leap', SLAM: 'slam', BOUNCE: 'bounce', 'SLOW TIME': 'slow' };
 export const deepOf = drop => { const q = clamp((drop - DIVE.from) / (DIVE.full - DIVE.from), 0, 1); return q * q * (3 - 2 * q); };
 export function speed(m) {
   const { P, W, CH, SK, BO, RUS, ROL, GR, WR, CW, AR } = m;

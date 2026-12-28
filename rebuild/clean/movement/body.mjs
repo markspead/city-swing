@@ -14,7 +14,7 @@ export function body(m) {
     const s2 = v.len(), vmax = lerp(SPD.cap, RUSH.cap, RUS.w); if (s2 > vmax && !(P.leap > 0)) v.scale(vmax / s2); const r = BODY.r; P.kickT -= dt;
     for (let i = W.lo; i < W.hi; i++) { const s = S[i], turned = W.bent && W.enter(s, p, v); const over = touch(s, dt, r); if (turned) W.leave(s, p, v); if (over) return; }
     leanOn(); ropeHolds();
-    { const low = W.ground(p.x, p.z) + (P.rope || SL.off < 0.4 && v.y > 0 ? SLIDE.foot - 0.1 : BODY.stand); if (p.y < low && !(W.ski && !P.rope && m.onSnow(p.x, p.z))) { p.y = low; m.die('FELL'); } }
+    { const low = W.ground(p.x, p.z) + (P.rope || SL.off < 0.4 && v.y > 0 ? SLIDE.foot - 0.1 : BODY.stand); if (p.y < low && !(W.ski && !P.rope && m.onSnow(p.x, p.z))) { p.y = low; if (!m.thrown(-v.y)) m.die('FELL'); } }
   }
   function touch(s, dt, r) { // one box. On a bend the world hands him over as the box sees him, so a turned box is met exactly
     const v = P.v, p = P.p; { if (Math.abs(p.z - s.z) > s.hz + r || Math.abs(p.x - s.x) > s.hx + r) return; const sy = s.y + W.lift(s, p.z); if (Math.abs(p.y - sy) > s.hy + r) return;
@@ -23,7 +23,7 @@ export function body(m) {
       else { nx /= dd; ny /= dd; nz /= dd; const pen = r - dd; p.x += nx * pen; p.y += ny * pen; p.z += nz * pen; }
       const vn = v.x * nx + v.y * ny + v.z * nz, thin = s.side === 0 && s.hy < 1.6;
       if (vn < 0 && thin && Math.abs(nz) > 0.6) { if (p.y > sy) { p.y = sy + s.hy + r; v.y = Math.max(v.y, 5); } else { p.y = sy - s.hy - r; v.y = Math.min(v.y, 0); } p.z = Math.max(p.z, s.z - s.hz + 0.05); return; } // beams and bridges: he glances over or under and keeps his speed
-      if (trainHit(s, p.y, sy + s.hy)) return true; if (s.boing) { if (vn < 0) { v.x += nx * -vn; v.y += ny * -vn; v.z += nz * -vn; } m.bounce(s, nx, ny); return; } if (vn >= 0) return;
+      if (trainHit(s, p.y, sy + s.hy)) return true; if (s.boing) { if (vn < 0) { v.x += nx * -vn; v.y += ny * -vn; v.z += nz * -vn; } m.bounce(s, nx, ny); return; } if (vn >= 0) return; if (P.bounce > 0 && (-vn > 6 || ny > 0.6) && Math.abs(nx) < 0.7 && m.thrown(ny > 0.6 ? -v.y : 0)) return;
       const headOn = nz < -0.6 && !thin, ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = sy + s.hy - p.y;
       if (headOn && ex < 1.1 && Math.abs(p.x - s.x) > s.hx - 1.1) { const sg = p.x < s.x ? -1 : 1; p.x = s.x + sg * (s.hx + r + 0.05); v.x = sg * Math.max(Math.abs(v.x), 5); return; } // the very edge of a face slides him round it
       if (headOn && ey < 1.2) { p.y = sy + s.hy + r + 0.05; v.y = Math.max(v.y, 5); return; } if (headOn && s.cliff && -vn > 6) { m.scramble(s); return; }
@@ -47,7 +47,7 @@ export function body(m) {
     for (const f of W.fast) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const q = m.topSpeed() + 15; if (v.z < q && P.inv <= 0) v.z += Math.min(40, (q - v.z) * 2.4) * dt; break; }
     if (W.hill) m.hillPull(dt); m.roofPress(dt); if (!P.rope) { if (SL.on && SL.roof) RP.coy = 0; SL.on = false; SL.off += dt; if (SL.off > 0.25) SL.t = 0; }
     if (W.wind) m.windStep(dt); if (air) m.toRoad(); m.edgeEase(dt); m.wallRun(dt); m.keepIn();
-    GR.on = false; AR.on = air && !WR.side && !P.rope; move(dt); AR.on = false; m.roofStep(dt); if (W.ski && P.alive) m.skiStep(dt); m.sinkStep(dt); m.leapStep(dt); if (W.goal && p.z >= W.goal.z && m.mode === 'play') { m.mode = 'clearing'; m.release(false); m.say('finish', P.time); }
+    GR.on = false; AR.on = air && !WR.side && !P.rope; move(dt); AR.on = false; m.roofStep(dt); if (W.ski && P.alive) m.skiStep(dt); m.sinkStep(dt); m.leapStep(dt); m.slamStep(); if (W.goal && p.z >= W.goal.z && m.mode === 'play') { m.mode = 'clearing'; m.release(false); m.say('finish', P.time); }
     GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   };
   // chimneys that fall across the way

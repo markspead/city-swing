@@ -4,7 +4,7 @@ import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; impo
 export const MODES = ['ready', 'play', 'dying', 'clearing', 'over', 'paused', 'menu'];
 export function createMovement(world, start) {
   const W = world.window ? world : roadView(world, start.place), listen = start.listen;
-  const P = { p: new Vec(), v: new Vec(), rope: null, ropeL: 0, taut: false, swingT: 0, pinT: 0, pinX: 0, pinY: 0, pinZ: 0, meter: 60, skill: start.skill || 'dash', jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, dashT: 0, autoHold: true, perfect: 0, kickT: 0, picks: 0, phase: 0, stuck: 0, leap: 0, leapV: 0 };
+  const P = { p: new Vec(), v: new Vec(), rope: null, ropeL: 0, taut: false, swingT: 0, pinT: 0, pinX: 0, pinY: 0, pinZ: 0, meter: 60, skill: start.skill || 'dash', jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, dashT: 0, autoHold: true, perfect: 0, kickT: 0, picks: 0, phase: 0, stuck: 0, leap: 0, leapV: 0, leapUp: 0, climbs: false, slam: 0, slamY: 0, slamV: 0, bounce: 0, slowT: 0 };
   const m = { P, W, mode: 'ready', hard: !!start.hard, inp: { jx: 0, jy: 0, grab: false, skill: false, skillPress: false, skillRelease: false, side: 0 }, wait: start.wait ?? 0.35, acc: 0, prev: new Vec(),
     CH: { v: 0, best: 0 }, SK: { n: 0, fill: 0, ready: false, through: 0, slow: 0, smashes: 0, lastS: null, preZ: 0 }, HH: { on: false, left: 0, t: -9, n: 0, saved: 0 }, WD: { t: 0, n: 0, run: 0, held: false, lock: 0, pz: 0 },
     BO: { drop: 0, top: -1e9, deep: 0, bank: SPD.bank, fall: 0, dive: 0, left: 0, rate: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }, RUS: { taken: false, t: 0, w: 0, n: 0, a: new Vec() }, ROL: { t: 0, n: 0, z: 0 }, CW: { v: 0, w: 0 },
@@ -30,7 +30,7 @@ export function createMovement(world, start) {
     const inp = m.inp; inp.jx = i.x; inp.jy = i.y; inp.grab = !!i.grab; inp.skill = !!i.skill; inp.skillPress = !!i.press; inp.skillRelease = !!i.let; inp.side = i.side || 0;
     if (m.mode === 'ready') { m.wait -= rdt; W.window(P.p.z, m); if (m.wait <= 0) { m.mode = 'play'; m.say('go'); } return; }
     if (m.mode !== 'play') return;
-    let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } const dt = m.dt = rdt * ts;
+    let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } if (P.slowT > 0) ts *= m.slowed(rdt); if (P.bounce > 0) P.bounce -= rdt; const dt = m.dt = rdt * ts;
     m.powers(); m.hide(); m.sideAsk(rdt); if (P.sling) P.slingT += rdt;
     if (P.phase > 0) P.target = null; else if (!P.rope) { P.target = m.plan(); if (WR.side) P.target = null; if (RP.coy > 0 || RP.lock && inp.grab || m.SN.on) P.grabLock = Math.max(P.grabLock, 0.001); } // on a wall GRAB means kick off, on a roof it means jump
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) m.attach(P.target); if (inp.grab) P.autoHold = false; if (P.autoHold && P.rope && P.p.z > P.rope.pz + 1 && P.v.y > 1) P.autoHold = false; if (!inp.grab && P.rope && !P.autoHold) m.release(true);

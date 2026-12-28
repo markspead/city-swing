@@ -3210,7 +3210,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 40, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 41, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3613,11 +3613,13 @@ function setProto(i, quiet) { const m0 = MAPS[PR.map || 'street']; PR = felt(PRO
    Each clean move raises your top speed (up to 10 steps, only a crash takes it away) and fills one tenth of the smash. Sloppy ones cost three tenths.
    Ten earns ONE smash: he lights up, and the next tower or gate you hit breaks. Then it's empty and you earn the next. It can't be stored. */
 const SK = { through: 0, flash: 0, hum: null, humG: null, preZ: 0, lastS: null, drop: 0, n: 0, fill: 0, ready: false, slow: 0, ring: 0, smashes: 0, gold: false, bank: 0, spin: 0, glow: 0 };
-const CLEAN = [17, 52]; // degrees above level, on the way up
+/* degrees above level, on the way up. The quicker he swings round (his speed over the rope's length), the sooner he's through them: 0.06 to 0.25 s on a short
+   rope after a long dive. So from there the window opens on both sides, and half as far for speed alone. It goes by the quickest moment of this swing, so it never closes on you again */
+const CLEAN = [17, 52], WIDE = { from: 50, full: 110, slow: 2, quick: 4.5, low: 11, high: 68 }, CLEANW = { v: 0, w: 0 }, cleanQ = () => fastOn() ? Math.max(0.5 * clamp((CLEANW.v - WIDE.from) / (WIDE.full - WIDE.from), 0, 1), clamp((CLEANW.w - WIDE.slow) / (WIDE.quick - WIDE.slow), 0, 1)) : 0, cleanLo = () => lerp(CLEAN[0], WIDE.low, cleanQ()), cleanHi = () => lerp(CLEAN[1], WIDE.high, cleanQ());
 const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const topSpeed = () => 38 + CH.v * 4.2;
 const swingAngle = () => Math.atan2(P.v.y, P.v.z) * 57.3;
-const inWindow = () => !!P.rope && P.swingT > 0.2 && P.v.z > 0 && swingAngle() >= CLEAN[0] && swingAngle() <= CLEAN[1];
+const inWindow = () => !!P.rope && P.swingT > 0.2 && P.v.z > 0 && swingAngle() >= cleanLo() && swingAngle() <= cleanHi();
 function link(why) {
   if (!PR.combo) return; CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); SK.n++; SK.flash = 1; P.meter = Math.min(100, P.meter + 4);
   if (!SK.ready) { SK.fill++; const f = 392 * Math.pow(2, NOTES[SK.fill] / 12); tone(f, 0.16, 'triangle', 0.16); tone(f * 1.5, 0.12, 'sine', 0.07, 0, 0.05); if (SK.fill >= 10) return charged(); }
@@ -3750,7 +3752,7 @@ function kickFor(why) {
 }
 const chainLink = link; link = function link(why) { chainLink(why); if (!fastOn()) return; const k = kickFor(why); boost(k); if (k > 1) { const q = clamp(k / 14, 0.15, 1); noise(0.22, 700 + q * 900, 2600 + q * 3600, 0.08 + q * 0.2, 'bandpass'); SK.flash = Math.max(SK.flash, 0.6 + q); } };
 function speedStep(dt, air) { // before everything else in a step
-  if (!fastOn()) return; const v = P.v; BO.bank = Math.min(SPD.bank, BO.bank + SPD.refill * (1 + CH.v * SPD.flow) * dt); { const y = P.p.y + roadY(P.p.z), wy = air ? v.y : v.y + hillV(); if (P.rope || GR.on || WR.side || wy > 0) BO.top = y; BO.top = Math.max(BO.top, y); BO.drop = BO.top - y; } BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
+  if (!fastOn()) return; const v = P.v; if (P.rope) { CLEANW.v = Math.max(CLEANW.v, v.length()); CLEANW.w = Math.max(CLEANW.w, v.length() / Math.max(8, P.ropeL)); } else CLEANW.v = CLEANW.w = 0; BO.bank = Math.min(SPD.bank, BO.bank + SPD.refill * (1 + CH.v * SPD.flow) * dt); { const y = P.p.y + roadY(P.p.z), wy = air ? v.y : v.y + hillV(); if (P.rope || GR.on || WR.side || wy > 0) BO.top = y; BO.top = Math.max(BO.top, y); BO.drop = BO.top - y; } BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
   if (BO.t > SPD.keep && CH.v > 0) { BO.t -= SPD.step; CH.v--; SK.n = Math.min(SK.n, CH.v); if (!CH.v) BO.last = BO.prev = ''; } // no move for a while: the chain runs down one by one
   if (ROL.t > 0 && !GR.on && GR.air > 0.05) ROL.t = 0;
   if (BO.left <= 0) return; const dv = Math.min(BO.left, BO.rate * dt), sp = v.length(); BO.left -= dv; if (BO.left < 0.01) BO.left = 0;

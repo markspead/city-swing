@@ -2122,16 +2122,16 @@ function deny() { sfx.deny(); const b = $('skillB'); b.animate([{ transform: 'tr
 function skillInput() {
   const S = P.skill;
   if (S === 'dash' && inp.skillPress) {
-    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); P.v.addScaledVector(V3, 22); if (P.v.y < 3) P.v.y = 3; P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill();  }
+    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); toWorld(); P.v.addScaledVector(V3, 22); if (P.v.y < 3) P.v.y = 3; toRoad(); P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill();  }
     else deny();
   }
   if (S === 'jump' && inp.skillPress) {
-    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); P.v.y = Math.max(P.v.y, 0) + 17; P.v.z += 3; P.dashT = 0.3; sfx.skill();  }
+    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); toWorld(); P.v.y = Math.max(P.v.y, 0) + 17; P.v.z += 3; toRoad(); P.dashT = 0.3; sfx.skill();  }
     else deny();
   }
   if (S === 'glide') {
     if (inp.skillPress && (P.meter < 3)) deny();
-    P.glide = inp.skill && P.meter > 0;
+    if (!inp.skill) AIR.spent = false; else if (P.glide && P.meter < 0.5) AIR.spent = true; P.glide = inp.skill && P.meter > 0 && !(PR.soar && AIR.spent);
     if (P.glide && P.rope) release(true);
   }
   if (S === 'sling') {
@@ -2379,17 +2379,17 @@ function stepPlayer(dt) {
   const diving = free && !P.glide && inp.jy > 0.35, spreading = free && !P.glide && inp.jy < -0.35;
   if (P.glide) g *= 0.2; else if (diving) g *= 1 + 0.9 * inp.jy; else if (spreading) g *= 0.5;
   if (P.sling) { g *= 0.15; v.multiplyScalar(Math.exp(-3 * dt)); }
-  v.y -= g * dt;
+  if (AIR.on) toWorld(); v.y -= g * dt;
   if (!P.rope) v.x += -inp.jx * (P.glide ? 40 : 36) * dt;
   v.x *= Math.exp(-(inp.jx ? 0.6 : 1.5) * dt);
   if (diving) v.z += 6 * inp.jy * dt;
-  if (spreading) { if (v.y < -8) v.y = lerp(v.y, -8, 1 - Math.exp(-5 * dt)); v.z -= 2 * dt; }
+  if (spreading) { const sf = slowFall(dt); if (v.y < -sf) v.y = lerp(v.y, -sf, 1 - Math.exp(-5 * dt)); v.z -= 2 * dt; }
   if (P.glide) { if (v.y < -3) v.y = lerp(v.y, -3, 1 - Math.exp(-7 * dt)); if (v.z < 36) v.z += 12 * dt; P.meter -= 20 * dt; if (P.meter <= 0) { P.meter = 0; P.glide = false; } }
   steerClear(dt);
   const sp = v.length();
   v.multiplyScalar(Math.exp(-0.0055 * sp * dt));
   if (P.rope) swingStep(dt);
-  else p.addScaledVector(v, dt);
+  else if (AIR.on) airMove(dt); else p.addScaledVector(v, dt);
   const s2 = v.length(); if (s2 > 85) v.multiplyScalar(85 / s2);
   // buildings: side and top contact slides you along; only a head-on hit into a front face counts as a hit
   const r = ART.hs ? 0.5 : 0.7; // the character is drawn smaller, so the body is a little smaller too
@@ -3160,7 +3160,7 @@ const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movemen
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
 // done: Mark has approved it. It's off the list, the code stays for the levels (still opens with #id in the address)
 const PROTOS = [
-  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
+  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, soar: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
   { done: 1, id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { done: 1, id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { done: 1, id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3171,11 +3171,11 @@ const PROTOS = [
 ];
 const LISTED = PROTOS.filter(q => !q.done); let PR = OLD;
 release = fling => {
-  const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; const up = P.v.y; oldRelease(fling); if (PR.arc && fling && P.v.y > up && up > 0) { const low = P.p.y < 18 ? (18 - P.p.y) * 0.45 : 0, x = Math.max(0, P.v.y - up - low); P.v.y -= x; P.v.z += x * 0.5; } /* the throw goes into forward speed, your climb is exactly what it was on the rope */ if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
+  const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; const up = P.v.y, hv = hillV(); oldRelease(fling); if (PR.arc && fling && P.v.y > up && up > 0) { const low = P.p.y < 18 ? (18 - P.p.y) * 0.45 : 0, x = Math.max(0, P.v.y - up - low); P.v.y -= x; P.v.z += x * 0.5; P.v.y += hv - hillV(); } /* the throw goes into forward speed, your climb is exactly what it was on the rope */ if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
   if (PR.chain) { CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); if (CH.v > 1) pop('x' + CH.v, '#f0c64e'); tone(500 + CH.v * 70, 0.12, 'triangle', 0.12, 0, 0.05); }
 };
 stepPlayer = dt => {
-  const v = P.v, p = P.p, h0 = P.hits;
+  const v = P.v, p = P.p, h0 = P.hits, air = PR.soar && !P.rope && !WR.side && !GR.on && !P.sling; if (air) toWorld(); else AIR.t = 0;
   SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
   if (PR.chain) { // top speed climbs with the chain
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
@@ -3185,8 +3185,8 @@ stepPlayer = dt => {
   if (PR.combo) for (const f of FASTS) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const m = topSpeed() + 15; if (v.z < m && P.inv <= 0) v.z += Math.min(40, (m - v.z) * 2.4) * dt; break; }
   if (PR.map === 'plunge' || PR.hill) hillPull(dt);
   const lid = PR.top || 34; if (PR.wall && !PR.arc && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
-  if (PR.run) { wallRun(dt); keepIn(); }
-  GR.on = false; oldStep(dt); if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
+  if (air) toRoad(); if (PR.run) { wallRun(dt); keepIn(); }
+  GR.on = false; AIR.on = !!air && !WR.side && !P.rope; oldStep(dt); AIR.on = false; if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
 /* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (27), the air doesn't eat your
@@ -3194,8 +3194,16 @@ stepPlayer = dt => {
 const HANG = 0.5, HANGV = 12; // how much of gravity goes away right at the top, and how close to it (in m/s up or down) that starts
 function arcStep(dt) {
   if (P.rope || WR.side || GR.on || P.glide || P.sling) return; const v = P.v; if (v.y > 0) v.y *= Math.exp(0.0055 * v.length() * dt);
-  if (inp.jy > 0.35) return; const k = Math.max(0, 1 - Math.abs(v.y) / HANGV); v.y += G * HANG * k * k * (3 - 2 * k) * dt;
+  if (inp.jy > 0.35 || inp.jy < -0.35) return; /* slow fall has its own */ const k = Math.max(0, 1 - Math.abs(v.y) / HANGV); v.y += G * HANG * k * k * (3 - 2 * k) * dt;
 }
+/* in the air the road doesn't count. Heights are kept from the road up, so on a hill his up-and-down speed is only true next to the road. Between grabs it's turned into
+   real up-and-down speed, everything acts on that (gravity, glide, slow fall, jumps), and then it's turned back. The road drops away, he doesn't. */
+const AIR = { on: false, t: 0 }, HP3 = {};
+const hillV = () => PR.soar ? pathAt(P.p.z, HP3).sl * P.v.z : 0;
+const toWorld = () => { P.v.y += hillV(); }, toRoad = () => { P.v.y -= hillV(); };
+function airMove(dt) { const p = P.p, h = pathAt(p.z, HP3).y; p.addScaledVector(P.v, dt); p.y -= pathAt(p.z, HP3).y - h; toRoad(); }
+// slow fall holds 8 m/s for 2.5 seconds, then your arms give out. A grab, a wall or a roof rests them. Without this you could hang over a whole hill
+const slowFall = dt => { if (!AIR.on) return 8; AIR.t += dt; const k = clamp((AIR.t - 2.5) / 2, 0, 1); return 8 + 34 * k * k; };
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
 const HP = {}, HQ2 = {};
 function hillPull(dt) {

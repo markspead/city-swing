@@ -97,7 +97,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #rate{flex:1;font:600 13px var(--B);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
 #svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
-.rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#keysL,#mPad,#mMs{display:none}.pc :is(#mPad,#mMs){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
+.rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#keysL,#mPad,#mMs,#mInv{display:none}.pc :is(#mPad,#mMs,#mInv){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
 .pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}.pc:not(.pads) #skillW{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 /* menus */
 .screen{position:fixed;inset:0;display:none;padding:calc(16px + var(--st)) calc(22px + var(--sr)) calc(16px + var(--sb)) calc(22px + var(--sl));overflow:auto;touch-action:pan-y}
@@ -206,9 +206,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
-  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
+  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Push away to dive, pull back to brake</span><span><kbd>Left click</kbd>Hold to grab, let go to fly</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Middle click or Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
+  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Middle click or Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -302,7 +302,7 @@ function mergeSave(s) {
   for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
   for (const k in s.endless || {}) save.endless[k] = Math.max(save.endless[k] || 0, s.endless[k] || 0);
   for (const k in s.ways || {}) { const w = (save.ways = save.ways || {})[k] = save.ways[k] || {}; for (const n in s.ways[k]) if (!(w[n] <= s.ways[k][n])) w[n] = s.ways[k][n]; }
-  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card', 'feel', 'ms']) if (k in s) save[k] = s[k];
+  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card', 'feel', 'ms', 'inv']) if (k in s) save[k] = s[k];
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2296,8 +2296,8 @@ function swingStep(dt) {
   // zip in first if the rope is longer than a safe swing allows
   if (P.ropeL > s.Lz) P.ropeL = Math.max(s.Lz, P.ropeL - s.zip * dt);
   // the stick steers: it pushes you sideways and slides the pivot a little within reach of the real point
-  s.px = clamp(s.px - inp.jx * (PR.steer ? 13 : 8) * dt, Math.min(s.x, p.x) - 6, Math.max(s.x, p.x) + 6);
-  v.x += -inp.jx * ropeSteer() * dt;
+  s.px = clamp(s.px - inp.jx * (PR.steer ? 10 : 8) * dt, Math.min(s.x, p.x) - 6, Math.max(s.x, p.x) + 6);
+  v.x += ropeSteer(dt);
   // a light hand on easy levels: ease you off a block face coming straight at you. It never overrides the stick.
   if (as > 0.05) {
     const hz = hazardAhead(1.0);
@@ -2602,10 +2602,10 @@ function stepHero(dt, t) {
   for (const k of JK) { jV[k] += (K * (tg[k] - jA[k]) - Cd * jV[k]) * h; jA[k] += jV[k] * h; }
   // squash and stretch
   sqV += (170 * (1 - sqA) - 9 * sqV) * h; sqA += sqV * h;
-  heroTick -= dt;
+  heroTick -= dt; if (smoothTurn()) hero.quaternion.copy(HQs); // the limbs move on twos, but which way he's facing follows your hand
   if (heroTick <= 0 || name !== heroLast) {
     heroTick += 1 / HERO_FPS; if (heroTick < 0) heroTick = 1 / HERO_FPS; heroLast = name;
-    hero.quaternion.copy(HQs); heroBody.rotation.set(flipA, 0, DODGE.t > 0 ? -DODGE.dir * (1 - DODGE.t / 0.32) * TAU : 0);
+    if (!smoothTurn()) hero.quaternion.copy(HQs); heroBody.rotation.set(flipA, 0, DODGE.t > 0 ? -DODGE.dir * (1 - DODGE.t / 0.32) * TAU : 0);
     J.armL.rotation.set(jA.aLx, 0, jA.aLz); J.armR.rotation.set(jA.aRx, 0, jA.aRz);
     J.elbowL.rotation.x = Math.min(0, jA.eL); J.elbowR.rotation.x = Math.min(0, jA.eR);
     J.legL.rotation.set(jA.lLx, 0, jA.lLz); J.legR.rotation.set(jA.lRx, 0, jA.lRz);
@@ -2932,7 +2932,7 @@ function update(rdt) {
     if (!inp.grab && P.rope && !P.autoHold) release(true);
     if (!P.glide && !P.sling) P.meter = Math.min(100, P.meter + 6.5 * dt);
     acc += dt; let n = 0;
-    while (acc >= STEP && n < 8) { stepPlayer(STEP); acc -= STEP; n++; if (mode !== 'play') break; }
+    while (acc >= STEP && n < 8) { DRW.a.copy(P.p); stepPlayer(STEP); acc -= STEP; n++; if (mode !== 'play') break; }
     if (n === 8) acc = 0;
     P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt;
     projStep(dt);
@@ -2960,11 +2960,11 @@ function update(rdt) {
   if (P.rope && P.rope.src && P.rope.src.gone && rope.vis === 1) { P.rope.src = null; P.rope.x = P.rope.px; P.rope.y = P.rope.py; P.rope.z = P.rope.pz; rope.a.set(P.rope.x, P.rope.y, P.rope.z); }
   safe(shedding, dt, fz);
   safe(stepDebris, dt, fz); safe(updateDynA);
-  safe(stepHero, rdt, gameT); safe(stepCamera, rdt);
+  drawBetween(); safe(stepHero, rdt, gameT); safe(stepCamera, rdt);
   groundMat.uniforms.uSh.value.set(P.p.x, P.p.z, P.p.y); ground.position.set(0, 0, fz + 270); { const f = pathAt(fz, PA); field.position.set(f.x, lowY - (lowY < -0.5 || MAP !== MAPS.street ? 8 : 0.35), f.z); pipeMesh.position.z = Math.floor((fz - 40) / 14) * 14; groundMat.uniforms.uTime.value = gameT; }
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
-  safe(updateHud, rdt);
+  P.p.copy(DRW.b); safe(updateHud, rdt);
   farGoalStep(); safe(windShow, rdt); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
@@ -3134,12 +3134,13 @@ document.addEventListener('pointerlockchange', () => { if (locked()) { MS.no = 0
 document.addEventListener('mousemove', e => {
   if (!mouseOn() || !inRun() || KB.type !== 'mouse') return; MS.on = true;
   if (!locked()) { MS.free = true; const w = innerWidth, h = innerHeight; MS.cx = clamp((e.clientX - w / 2) / (w * 0.27), -1, 1); MS.cy = clamp((h / 2 - e.clientY) / (h * 0.4), -1, 1); return; }
-  const r = MSP[msIdx()].r; let dx = clamp(e.movementX, -200, 200) / r, dy = -clamp(e.movementY, -200, 200) / (r * 1.25); if (Math.abs(dy) < Math.abs(dx) * 0.6) dy *= 0.25; // a sweep to the side isn't meant as a dive
+  const r = MSP[msIdx()].r; let dx = clamp(e.movementX, -200, 200) / r, dy = -clamp(e.movementY, -200, 200) / (r * 1.6); if (Math.abs(dy) < Math.abs(dx) * 0.6) dy *= 0.25; // a sweep to the side isn't meant as a dive
   if (dx * MS.x < 0) dx *= 2; if (dy * MS.y < 0) dy *= 2; MS.x = clamp(MS.x + dx, -1.15, 1.15); MS.y = clamp(MS.y + dy, -1.15, 1.15);
 });
+const flip = () => save.inv === 0 ? 1 : -1; // Mark's way round: push away and you slow your fall, pull back and you dive
 function mouseStep(dt) {
-  if (!MS.on || !mouseOn() || joyId !== null) return; if (MS.free && !locked()) { inp.jx = msOut(MS.cx, 0.08); inp.jy = msOut(MS.cy, 0.12); return; }
-  const back = v => { const a = Math.abs(v) * Math.exp(-1.3 * dt) - 0.22 * dt; return a > 0 ? Math.sign(v) * a : 0; }; MS.x = back(MS.x); MS.y = back(MS.y); inp.jx = msOut(MS.x, 0.05); inp.jy = msOut(MS.y, 0.12);
+  if (!MS.on || !mouseOn() || joyId !== null) return; if (MS.free && !locked()) { inp.jx = msOut(MS.cx, 0.08); inp.jy = msOut(MS.cy, 0.12) * flip(); return; }
+  const back = v => { const a = Math.abs(v) * Math.exp(-1.3 * dt) - 0.22 * dt; return a > 0 ? Math.sign(v) * a : 0; }; MS.x = back(MS.x); MS.y = back(MS.y); inp.jx = msOut(MS.x, 0.05); inp.jy = msOut(MS.y, 0.12) * flip();
 }
 addEventListener('click', () => { if (KB.type === 'mouse') hold(); }); // whatever you clicked to start or go on, the run gets the pointer
 const restartRun = () => { startStreet(); overT = 0.35; };
@@ -3171,7 +3172,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) liftA
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('pc') && mode === 'play') pauseGame(); }); // Esc leaves full screen first, so it pauses too
 $('mPad').onclick = () => { save.pad = save.pad ? 0 : 1; persist(); setPC(true); };
 setPC(matchMedia('(hover: hover) and (pointer: fine)').matches);
-$('mMs').onclick = () => { save.ms = (msIdx() + 1) % MSP.length; persist(); msName(); }; const msName = () => { $('mMs').textContent = 'Mouse: ' + MSP[msIdx()].n; }; msName();
+$('mMs').onclick = () => { save.ms = (msIdx() + 1) % MSP.length; persist(); msName(); }; const msName = () => { $('mMs').textContent = 'Mouse: ' + MSP[msIdx()].n; $('mInv').textContent = 'Invert mouse: ' + (save.inv === 0 ? 'off' : 'on'); }; msName();
+$('mInv').onclick = () => { save.inv = save.inv === 0 ? 1 : 0; persist(); msName(); };
 $('pAgain').onclick = () => { restartRun(); show(''); };
 const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused') letGo(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
@@ -3282,6 +3284,8 @@ stepPlayer = dt => {
   GR.on = false; AIR.on = !!air && !WR.side && !P.rope; oldStep(dt); AIR.on = false; if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
+const DRW = { a: new THREE.Vector3(), b: new THREE.Vector3() }, smoothTurn = () => PR !== OLD && !PR.old;
+function drawBetween() { DRW.b.copy(P.p); if (mode !== 'play' || DRW.a.distanceToSquared(P.p) > 9) { DRW.a.copy(P.p); return; } P.p.lerpVectors(DRW.a, DRW.b, clamp(acc / STEP, 0, 1)); } // update() puts the real place back after drawing
 /* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (FEELS), the air doesn't eat your
    climb, and it bends over the top without a kick. There's no ceiling any more: up there it's simply too far to the next thing to grab. Holding the stick down still dives */
 const HANGV = 12; // how close to the top (in m/s up or down) the hang starts
@@ -3301,15 +3305,17 @@ function airMove(dt) { const p = P.p, h = pathAt(p.z, HP3).y; p.addScaledVector(
    you do on purpose should, only mistakes. Enough to line up a grab or a landing. A grab, a wall or a roof gives it back. Soaring is what the glide skill is for */
 const BRK = { hold: 0.7, fade: 0.5, cap: 18, ease: 0.35 }, brakeLeft = () => clamp(1 - (AIR.t - BRK.hold) / BRK.fade, 0, 1);
 const slowFall = dt => { if (!AIR.on || PR.old) return 8; AIR.t += dt; const k = 1 - brakeLeft(); return BRK.cap + 60 * k * k; };
-/* steering in the air (PR.steer). The old build pushes at 36 m/s2, so sideways speed builds slowly and lingers. Here the stick asks for a sideways speed and he gets there at once:
-   quickly when you push, quicker when you let go, quickest when you turn round. A wall kick or a bounce that already throws him faster that way is left alone. On the rope: a harder push */
-const STEER = { base: 15, k: 0.24, max: 32, push: 9, back: 13, stop: 7 };
+/* steering in the air (PR.steer). The old build pushes at 36 m/s2, so sideways speed builds slowly and lingers. Here the stick asks for a sideways speed and he heads for it: quicker
+   when you turn round or let go than when you push. The push itself is eased in and out (ST.a follows what's wanted), so nothing snaps. A wall kick or a bounce that already throws him
+   faster that way is left alone. On the rope it's just a harder push, eased the same way */
+const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12 }, ST = { a: 0 };
 function airSteer(dt) {
-  const v = P.v, s = -inp.jx, a = Math.abs(s); if (!a) { if (WR.cool <= 0) v.x *= Math.exp(-STEER.stop * dt); return; }
-  const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; if (same && Math.abs(v.x) > Math.abs(to)) { v.x += (to - v.x) * (1 - Math.exp(-2 * dt)); return; }
-  v.x += (to - v.x) * (1 - Math.exp(-(v.x * s < 0 ? STEER.back : STEER.push) * dt));
+  const v = P.v, s = -inp.jx, a = Math.abs(s); let want;
+  if (!a) want = WR.cool > 0 ? 0 : -v.x * STEER.stop;
+  else { const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : v.x * s < 0 ? STEER.back : STEER.push); }
+  ST.a += (want - ST.a) * (1 - Math.exp(-STEER.ease * dt)); v.x += ST.a * dt;
 }
-const ropeSteer = () => !PR.steer ? 24 : inp.jx * P.v.x > 0 ? 72 : 44;
+function ropeSteer(dt) { if (!PR.steer) return -inp.jx * 24 * dt; ST.a += (-inp.jx * (inp.jx * P.v.x > 0 ? 50 : 35) - ST.a) * (1 - Math.exp(-STEER.ease * dt)); return ST.a * dt; }
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
 const HP = {}, HQ2 = {};
 function hillPull(dt) {
@@ -3651,7 +3657,7 @@ function boot(data) {
 }
 scene.traverse(o => { o.frustumCulled = false; });
 artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
-window.__cs = { FEELS, setFeel, get FL() { return FL; }, get GV() { return GV; }, AIR, PROTOS, OLD, SK, WR, GR, WD, windAt, scramble, LEDGE, LZ, floorUnder, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { hero, FEELS, setFeel, get FL() { return FL; }, get GV() { return GV; }, AIR, PROTOS, OLD, SK, WR, GR, WD, windAt, scramble, LEDGE, LZ, floorUnder, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>

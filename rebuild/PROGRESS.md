@@ -1,6 +1,6 @@
 # Progress
 
-**To play:** open `rebuild/play/index.html` (double click, no server). Build it again with `node rebuild/build.mjs`. All checks at once: `node rebuild/tests/all.mjs` (about 10 seconds). A test player flying in a real browser: `node rebuild/tests/see.mjs district`.
+**To play:** open `rebuild/play/index.html` (double click, no server). Build it again with `node rebuild/build.mjs`. All checks at once: `node rebuild/tests/all.mjs` (about 40 seconds). A test player flying in a real browser: `node rebuild/tests/see.mjs district`.
 
 | Step | State |
 |---|---|
@@ -9,9 +9,39 @@
 | 2. The world, one stretch | built and playable, gate passed except the points listed below |
 | 3. Cardboard on that stretch | first version playable, inside the budget |
 | 4. Open district and five places | all in: district, cliff, plunge, storm drain, tunnel, rooftops |
-| 5. Desert canyon, 6. The game | desert is data only; all nine areas playable in Cardboard and chained in endless. Styles, levels and outfits next |
+| 5. Desert canyon, 6. The game | nine areas in Cardboard, chained in endless; the finished menus are in. Next: the other four styles, then levels, then outfits |
 
 Newest entry on top.
+
+## Step 6, second part: the menus and interface
+
+**Done**
+- The game is called Whipline and opens on the finished main menu. Every menu, the start card, everything on screen in a run, pause, the fall and the finish are the ones from `interface/`. The stand-in menu is gone.
+- A press goes to the interface first. Only load, again, leave, pause and resume change a run.
+- The time ring, the flash, and the words TRAIN, SMASH and FULL SPEED are the game's own and stay. Chain, power, charge, shaken and medals are only shown by the interface.
+- The runner in the menus is the game's own figure, in all the poses asked for.
+- The save has the interface's form. The old build's best for the open district, its endless distances, skill, sound, mouse and invert come along; the old save itself is only read. Times of the old story levels stay behind, because those were other places. Save codes work, also those of the old build.
+- 30 levels can be opened so far, each place once. The others are shown closed until the levels step.
+- Medals come from test players: 24 good and 24 beginner flights a place (`tests/medals.mjs` writes them).
+
+**Checks**
+- `interface/tests/screens.mjs`: `FINE`. `tests/interface.mjs`, frozen and `clean`: `THE SAME: 81 runs`, 3769 presses, largest difference 0.
+- `tests/way.mjs thumb`, `mouse` and `keyboard`: main menu, level, pause, fall, restart, finish, back, endless with another power, without a reload. Real presses in a real browser, all three good. For the fall and the finish the test puts him near the ground or the goal.
+- `tests/save.mjs`: old saves, codes, worse times and damaged saves.
+- `tests/all.mjs`: all good. In the browser at most 25 draws and 51,000 triangles, middle picture 1 ms.
+
+**Chosen where it was open**
+- A run waits at the start until grab is pressed.
+- The rope is plain string now, or the one picked in the menu. The red and white twine was in it by mistake and is out.
+- Levels are flown with the dash. Endless has all four powers.
+- The mark for your best run on the way strip goes at an even pace; it isn't the recorded run.
+- The save code opens a small plain page with a text field, because the interface has none.
+
+**Not done or not tested**
+- A real phone, a real hand, and how anything sounds.
+- Only the original outfit and the Cardboard style are in the lists, because only those are built. Repainting the outfit's colours has no effect yet.
+- `Music` has a slider and no music. Achievements are only a page.
+- The name on the home screen of a phone is still the live game's, because that file belongs to the live game.
 
 ## Steps 4, 5 and the first part of 6: nine areas in Cardboard, chained
 

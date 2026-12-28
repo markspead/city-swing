@@ -1,4 +1,4 @@
-// Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is baker's twine, and he is a jointed wooden figure.
+// Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
 import { makeStyle } from './base.mjs'; import { GRAIN, kit } from './cardboard-art.mjs';
 export function cardboard(K) {
   const { THREE } = K, tex = new THREE.Texture(), img = new Image(); img.onload = () => { tex.needsUpdate = true; }; img.src = GRAIN; tex.image = img; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4; const KIT = kit(THREE);
@@ -32,7 +32,6 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
       piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ vec2 q=abs(n.y)>0.6?o.xz:abs(n.x)>0.6?o.zy:o.xy; return c*(1.0+(texture2D(uG,q*0.7).r-0.5)*0.45*(1.0-g)); }`,
       sky: `vec3 paper(vec3 c, vec2 g){ return c*(1.0+(texture2D(uG,g*3.0).r-0.5)*0.10+(texture2D(uG,g*0.33).r-0.5)*0.05); }`
     },
-    rope: `vec3 strand(vec2 u, float far){ float s=fract(u.x*3.0+u.y*1.5), k=floor(mod(u.x*3.0+u.y*1.5,3.0)), d=abs(s-0.5)*2.0; vec3 c=mix(k<0.5?vec3(0.80,0.13,0.10):vec3(0.97,0.92,0.80),vec3(0.92,0.62,0.55),far); return c*mix(1.0-0.45*smoothstep(0.55,1.0,d),0.86,far); }`,
     fixed: { post: '#e0b983', train: '#c7a13a', load: '#d9962c' },
     shapes: ({ Cut, C, lathe, mx, bar }) => ({
       point: new Cut().add(lathe([[0.001, 0.5], [0.34, 0.5], [0.42, 0.55], [0.42, 0.63], [0.34, 0.7], [0.2, 0.82], [0.185, 1.18], [0.25, 1.38], [0.44, 1.49], [0.52, 1.56], [0.53, 1.66], [0.49, 1.74], [0.3, 1.8], [0.001, 1.82]].map(q => [q[0] * 1.5, (q[1] - 1.2) * 1.5]), 14), C('#e02c20'), mx([0, 0, 0], [-2.2, 0, 0]), 1).geo,

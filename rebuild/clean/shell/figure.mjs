@@ -1,0 +1,14 @@
+// The runner as he stands or hangs in the menus: the same joints and the same parts as in the game, drawn into a small picture of his own.
+import { createHero } from './hero.mjs';
+const POSES = { // joints as [x, z] turns: arms, elbows, legs, knees
+  stand: t => ({ aL: [0.08, 0.22], aR: [0.08, -0.22], eL: -0.25, eR: -0.25, lL: [0, 0.07], lR: [0, -0.07], kL: 0.05, kR: 0.05, y: Math.sin(t * 2) * 0.008 }), hang: t => ({ aL: [0.35 + Math.sin(t * 1.3) * 0.1, 0.5], aR: [-3.05, -0.06], eL: -0.5, eR: -0.05, lL: [-0.35 + Math.sin(t * 1.7) * 0.08, 0.06], lR: [0.12, -0.06], kL: 0.7, kR: 0.35 }), flip: () => ({ aL: [-1, 0.35], aR: [-1, -0.35], eL: -1.9, eR: -1.9, lL: [-1.7, 0], lR: [-1.6, 0], kL: 2.3, kR: 2.2 }),
+  'win-cheer': t => ({ aL: [-2.8, 0.45], aR: [-2.8, -0.45], eL: -0.3 - Math.abs(Math.sin(t * 5)) * 0.3, eR: -0.3 - Math.abs(Math.sin(t * 5)) * 0.3, lL: [0, 0.16], lR: [0, -0.16], kL: 0.1, kR: 0.1, y: Math.abs(Math.sin(t * 5)) * 0.1 }), 'win-point': t => ({ aL: [0.2, 0.5], aR: [-2.7, -0.35], eL: -1.6, eR: -0.02, lL: [0, 0.14], lR: [0, -0.1], kL: 0.05, kR: 0.12, y: Math.sin(t * 2) * 0.01 }), 'win-bow': t => ({ aL: [0.6, 0.5], aR: [-0.9, -0.1], eL: -0.3, eR: -1.4, lL: [-0.1, 0.06], lR: [0.2, -0.06], kL: 0.1, kR: 0.1, tx: 0.55 + Math.sin(t * 2) * 0.15 })
+};
+export function createFigure(THREE, size = 640) {
+  const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1.6, 1.6, 1.6, -1.6, 0.1, 20), H = createHero(THREE), { J } = H, V = new THREE.Vector3(); canvas.width = canvas.height = size; R.setSize(size, size, false); R.setClearColor(0, 0); scene.add(H.root); let t = 0; const F = {};
+  F.dress = style => { for (const j of Object.values(J)) for (const c of [...j.children]) if (c.isMesh) j.remove(c); style.hero(J); style.inside(0); style.glowHero(0); };
+  F.draw = (q, dt) => { t += dt; const g = (POSES[q.pose] || POSES.stand)(t); J.armL.rotation.set(g.aL[0], 0, g.aL[1]); J.armR.rotation.set(g.aR[0], 0, g.aR[1]); J.elbowL.rotation.x = g.eL; J.elbowR.rotation.x = g.eR; J.legL.rotation.set(g.lL[0], 0, g.lL[1]); J.legR.rotation.set(g.lR[0], 0, g.lR[1]); J.kneeL.rotation.x = g.kL; J.kneeR.rotation.x = g.kR; J.torso.rotation.set(g.tx || 0, 0, 0); J.head.rotation.set(q.pose === 'hang' ? -0.15 : 0, 0, 0);
+    H.root.rotation.set(0, 0, 0); H.root.position.set(0, g.y || 0, 0); H.body.rotation.set(0, (q.yaw || (q.pose === 'hang' ? 0.5 : 0)) + (q.spin || 0) * 9, 0); cam.position.set(0, 0, 8); cam.lookAt(0, 0, 0); H.root.updateMatrixWorld(true); R.render(scene, cam);
+    const m = q.s / (q.pose === 'hang' || q.pose === 'flip' ? 2.45 : 1.95), w = 3.2 * m; let ax = 0, ay = 1; if (q.pose === 'hang' || q.pose === 'flip') { J.hand.getWorldPosition(V); ax = V.x; ay = V.y; } return { img: canvas, x: q.x - (ax + 1.6) * m, y: q.y - (1.6 - ay) * m, w, h: w }; };
+  return F;
+}

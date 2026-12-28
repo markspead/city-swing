@@ -9,9 +9,37 @@
 | 2. The world, one stretch | built and playable, gate passed except the points listed below |
 | 3. Cardboard on that stretch | first version playable, inside the budget |
 | 4. Open district and five places | all in: district, cliff, plunge, storm drain, tunnel, rooftops |
-| 5. Desert canyon, 6. The game | nine areas in all five styles, chained in endless, with the finished menus. Next: 15 levels an area, then outfits |
+| 5. Desert canyon, 6. The game | nine areas in all five styles, chained in endless, finished menus, 15 levels in each area, two achievements, the developer's ghost. Outfits wait for their files |
 
 Newest entry on top.
+
+## Step 6, fourth part: 135 levels, and the first of the rewards
+
+**Done**
+- 15 levels in each of the nine areas. 30 are the places as they were, 105 are new: a place with its own edges, colours and ground, laid out round one idea. There are 25 ideas (`clean/areas/ideas.mjs`), among them red walls on the straight line, swinging loads, rising wind, a slalom, thin pillars, two floors, downhill, crumbling roofs. Which level is what is one short table, `clean/areas/level-data.mjs`.
+- Each level has its own skill: jump where there is something to jump on, glide in the wind, sling where the pins are far apart, dash in the rest. The levels called "fast" have the speed power-up right after the start.
+- Medals for all 135 come from test players on the final maps, power-up included.
+- Levels open by the interface's rule: the first three of an area, then up to two past the last one finished. To try any level at once, open the page with `?open=1` behind the address.
+- Two achievements: gold in a dash level without any dash or side dash, and beating 11.80 s in the open district.
+- The developer's ghost: a see-through runner on the recorded way. Settings, "Race the developer (Open district)", off to begin with. While it is on, the ghost mark on the way strip is his too. The interface got one line for the switch.
+
+**Checks**
+- `tests/all.mjs`: 103 good, movement `THE SAME: 81 runs, largest difference 0`. `all.mjs levels1` and `levels2`: 159 and 156 good. For every new level that means at least 160 m of room, nothing to fly through, and no building that comes too late to avoid.
+- Open district after all of it: `dev-ghost` 11.80 s, `hands-12` 12.07 s, largest difference 0.
+- 24 good and 24 beginner flights a level. In 119 of 135 levels every good flight arrives. In the other 16 some don't; the weakest are the open district (15 of 24, frozen), the trench (19) and trench needles (20).
+- Beginners arrive least in the open district (9 of 24), tower wind (14), the trench (15) and stream drop (16).
+- `tests/way.mjs` by thumb, mouse and keyboard, 12 new levels flown in a browser, `interface/tests/screens.mjs`: all good.
+
+**Chosen where it was open**
+- A wall down the middle is in pieces with openings. In one piece it left 95 m of room, and the rule is 160.
+- Ideas that didn't work in a place were swapped for another one, no check was loosened.
+- The ghost follows recorded positions, not inputs: browsers round differently, and the inputs would drift into another run.
+
+**Not done or not tested**
+- **Nobody has played these levels.** They are found by search and flown by test players. Whether each one is fun, and whether its idea is felt, needs hands.
+- The test players hardly use jump, glide and sling, so medals in those levels are probably too easy for someone who does.
+- Outfits: `style-kit/outfits/` isn't on the branch yet, so there is only the original runner. The hidden place in the open district waits too, because the neon runner it opens has no figure yet.
+- A phone, a real hand, sound.
 
 ## Step 6, third part: Concrete, Stone giants, Lamplit, Space habitat
 

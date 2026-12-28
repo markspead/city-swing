@@ -215,7 +215,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mHard">Hard mode: off</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Power</span><span><kbd>A and D</kbd>Dash to the side</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>W, S, Space, E</kbd>Also work. Without the mouse, WASD steers</span></div>
+  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Power</span><span><kbd>A and D</kbd>Dash to the side</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>Space, E</kbd>Grab and power, too</span><span><kbd>Arrow keys</kbd>Steer without a mouse</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -3123,7 +3123,7 @@ $('pauseB').addEventListener('click', () => pauseGame());
    Only fills in the same stick and buttons the thumbs use, so movement never knows the difference. Keys that are down are remembered by themselves, so pausing or
    falling with a key held doesn't leave it stuck or dead. */
 const KB = { used: false, x: 0, y: 0, down: new Set(), idle: 0, type: '' };
-const GRABK = ['Space', 'KeyJ', 'M0'], SKILLK = ['KeyE', 'KeyK', 'ShiftLeft', 'ShiftRight', 'M2'], MOVEK = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+const GRABK = ['Space', 'KeyJ', 'M0'], SKILLK = ['KeyE', 'KeyK', 'ShiftLeft', 'ShiftRight', 'M2'], MOVEK = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
 const held = L => L.some(k => KB.down.has(k)), root = document.documentElement, padsOn = () => !root.classList.contains('pc') || root.classList.contains('pads');
 const inRun = () => mode === 'play' || mode === 'ready' || mode === 'dying' || mode === 'clearing';
 // a touch means phone: controls on screen, exactly as they were. A key or a mouse means PC: controls hidden, unless you ask to see them
@@ -3140,8 +3140,9 @@ function lift(k) {
 function liftAll() { for (const k of [...KB.down]) lift(k); }
 // a key is all or nothing, a thumb isn't: the stick slides out in 0.09 s and back a bit faster, and corners reach no further than on the round stick
 function keyStep(dt) {
-  mouseStep(dt); if (!KB.used) return; const D = KB.down, on = (a, b) => D.has(a) || D.has(b) ? 1 : 0;
-  let tx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), ty = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'); if (tx && ty && !PR.oldCam) { tx *= 0.71; ty *= 0.71; }
+  mouseStep(dt); if (!KB.used) return; const on = k => KB.down.has(k) ? 1 : 0;
+  let tx = on('ArrowRight') - on('ArrowLeft'), ty = on('ArrowUp') - on('ArrowDown'); // the arrows only: W, A, S and D never steer, so nothing under the left hand can take the mouse's place
+  if (tx && ty && !PR.oldCam) { tx *= 0.71; ty *= 0.71; }
   const go = (v, t) => { if (PR.oldCam) return t; /* the old build: a key is there at once */ const r = (t === 0 || t * v < 0 ? 16 : 11) * dt; return v < t ? Math.min(t, v + r) : Math.max(t, v - r); }, was = KB.x || KB.y;
   KB.x = go(KB.x, tx); KB.y = go(KB.y, ty); if (joyId === null && (KB.x || KB.y || was && !MS.on)) { inp.jx = KB.x; inp.jy = KB.y; }
   if (inRun()) { if (held(GRABK)) inp.grab = true; if (held(SKILLK)) inp.skill = true; }
@@ -3178,9 +3179,9 @@ addEventListener('keydown', e => {
   if (e.key === 'Meta') { liftAll(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; // browser shortcuts stay the browser's
   const k = e.code, move = MOVEK.includes(k) || GRABK.includes(k), mine = move || SKILLK.includes(k), run = inRun(), btn = document.activeElement && document.activeElement.tagName === 'BUTTON';
   if (run ? mine || k === 'Tab' || k === 'KeyR' : k === 'Space' && !btn) e.preventDefault();
-  if (!mine && !['Escape', 'KeyP', 'KeyR', 'Enter'].includes(k)) return;
+  const side = k === 'KeyA' ? -1 : k === 'KeyD' ? 1 : 0; if (!mine && !side && !['Escape', 'KeyP', 'KeyR', 'Enter'].includes(k)) return;
   if (!root.classList.contains('pc')) setPC(true); audioInit();
-  if ((k === 'KeyA' || k === 'KeyD') && sideKeys()) { if (!e.repeat && mode === 'play') inp.side = k === 'KeyD' ? 1 : -1; return; }
+  if (side) { if (run) e.preventDefault(); if (!e.repeat && mode === 'play' && fastOn()) inp.side = side; return; }
   if (mine) { if (!KB.down.has(k) && (move || !e.repeat)) press(k); return; }
   if (e.repeat) return;
   if (k === 'Escape' && performance.now() - MS.off < 400) return; // the same Esc that gave the pointer back
@@ -3209,7 +3210,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 39, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 40, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3305,7 +3306,6 @@ const oldDodge = stepDodge; stepDodge = function stepDodge(dt) {
   noise(0.2, 3400, 700, 0.34, 'bandpass'); tone(620, 0.14, 'triangle', 0.16, 240); for (let i = 0; i < 3; i++) puff(P.p.x - SD.dir * (0.6 + i * 0.9), P.p.y - 0.1 * i, P.p.z + P.v.z * 0.02 * i, 0.6 - i * 0.12, 1, 0.4); shake = Math.max(shake, 0.12);
 };
 function sideStep(dt) { if (!sideOn()) return; if (WR.side || !P.alive) { SD.t = 9; return; } const a = sideV(SD.t); SD.t += dt; const dv = (sideV(SD.t) - a) * SD.dir; P.v.x += dv; if (P.rope) P.rope.px += SD.dir * sideV(SD.t) * dt * 0.8; }
-const sideKeys = () => fastOn() && mouseOn() && MS.on; // the mouse steers, so A and D are free for this. Playing on keys alone, they still steer
 const sideB = document.createElement('button'); sideB.id = 'sideB'; sideB.className = 'btn'; sideB.setAttribute('aria-label', 'Side dash'); sideB.innerHTML = '<svg viewBox="0 0 40 24"><path d="M12 3 3 12l9 9M28 3l9 9-9 9M15 12h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 hud.appendChild(sideB); let sideId = null;
 sideB.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioInit(); if (mode === 'play') inp.side = 2; sideId = e.pointerId; sideB.classList.add('down'); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === sideId) { sideId = null; sideB.classList.remove('down'); } });

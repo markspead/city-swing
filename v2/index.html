@@ -198,7 +198,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="screen on" id="menu"><div class="panel in">
   <div class="ph"><h2>Prototypes</h2><button class="back" id="mVer">Versions</button></div>
   <button class="mb big" id="pResume" style="display:none">Resume</button>
-  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Wall chain</b><span class="t">Run a wall, kick off, swing, let go clean. It all builds one streak. At 10 you smash through things.</span></button><button class="card" data-pr="1"><span class="n">B</span><b>The plunge</b><span class="t">Wall chain down streets that drop out from under you.</span></button><button class="card" data-pr="2"><span class="n">C</span><b>Storm drain</b><span class="t">Wall chain where the ground can’t kill you. Surf the bottom, ride up the banks, launch off.</span></button><button class="card" data-pr="3"><span class="n">D</span><b>Tunnel run</b><span class="t">Wall chain in the dark, walls right beside you. Red gates, pick a side.</span></button><button class="card" data-pr="4"><span class="n">E</span><b>Rooftops</b><span class="t">Wall chain over the roofs. Run them, fly off the edge, swing the gaps.</span></button><button class="card" data-pr="5"><span class="n">F</span><b>Speed chain</b><span class="t">Your pick from the first batch, as it was.</span></button><button class="card" data-pr="6"><span class="n">G</span><b>Wall run</b><span class="t">Your pick from the first batch, now with tired legs.</span></button></div>
+  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Wall chain</b><span class="t">Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.</span></button><button class="card" data-pr="1"><span class="n">B</span><b>The plunge</b><span class="t">Wall chain down streets that drop out from under you.</span></button><button class="card" data-pr="2"><span class="n">C</span><b>Storm drain</b><span class="t">Wall chain where the ground can’t kill you. Surf the bottom, ride up the banks, launch off.</span></button><button class="card" data-pr="3"><span class="n">D</span><b>Tunnel run</b><span class="t">Wall chain in the dark, walls right beside you. Red gates, pick a side.</span></button><button class="card" data-pr="4"><span class="n">E</span><b>Rooftops</b><span class="t">Wall chain over the roofs. Run them, fly off the edge, swing the gaps.</span></button><button class="card" data-pr="5"><span class="n">F</span><b>Speed chain</b><span class="t">Your pick from the first batch, as it was.</span></button><button class="card" data-pr="6"><span class="n">G</span><b>Wall run</b><span class="t">Your pick from the first batch, now with tired legs.</span></button></div>
   <div class="row" id="skRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button></div>
 </div></div>
@@ -1382,14 +1382,24 @@ const STREET = [
 ];
 // other shapes of street. Same tuple, plus an eighth value: metres the street climbs (+) or drops (-) over that part
 const MAPS = { street: STREET,
-  plunge: [['Run up', 130, 0, 14, 70, 110, ''], ['First drop', 200, 26, 14, 70, 110, '', -95], ['Flat out', 130, -30, 14, 70, 110, ''], ['Climb', 170, 24, 13, 70, 110, '', 42], ['Over the top', 230, -44, 14, 70, 110, '', -130], ['Bottom', 140, 30, 16, 70, 110, 'towers1'], ['Steps', 120, 0, 13, 70, 110, '', -34], ['Steps', 120, 0, 13, 70, 110, '', -34], ['Steps', 120, 20, 13, 70, 110, '', -34], ['Long climb', 240, -60, 14, 70, 110, '', 70]],
+  plunge: [['Run up', 130, 0, 14, 70, 110, ''], ['First drop', 200, 26, 14, 70, 110, '', -95], ['Flat out', 190, -36, 20, 70, 110, 'split'], ['Climb', 170, 24, 13, 70, 110, '', 42], ['Over the top', 230, -44, 14, 70, 110, '', -130], ['Bottom', 140, 30, 16, 70, 110, 'towers1'], ['Steps', 120, 0, 13, 70, 110, '', -34], ['Steps', 120, 0, 13, 70, 110, '', -34], ['Steps', 120, 20, 13, 70, 110, '', -34], ['Long climb', 240, -60, 14, 70, 110, '', 70]],
   drain: [['Storm drain', 220, 0, 19, 40, 66, 'pipe'], ['Left bank', 240, 70, 19, 40, 66, 'pipe', -12], ['Right bank', 240, -96, 19, 40, 66, 'pipe'], ['Under the bridges', 230, 30, 19, 40, 66, 'pipebridge', -14], ['Snake', 190, -70, 19, 40, 66, 'pipe'], ['Snake', 190, 84, 19, 40, 66, 'pipe', 8], ['Pillars', 230, 0, 19, 40, 66, 'pipepillar']],
   tunnel: [['Way in', 110, 0, 12, 70, 104, ''], ['Tunnel', 260, 48, 9.5, 0, 0, 'tube', -20], ['Daylight', 90, 0, 13, 70, 104, ''], ['Deep tunnel', 330, -84, 9, 0, 0, 'tubegate', -46], ['Daylight', 90, 12, 13, 70, 104, ''], ['Corkscrew', 300, 150, 9.5, 0, 0, 'tube', 30], ['Daylight', 110, -40, 13, 70, 104, '']],
-  roofs: [['Rooftops', 240, 0, 27, 60, 96, 'roof'], ['Rooftops', 250, 44, 27, 60, 96, 'roof'], ['Low roofs', 240, -60, 27, 60, 96, 'roof', -20], ['Street gap', 130, 0, 14, 66, 104, ''], ['Rooftops', 260, 38, 27, 60, 96, 'roof', 14]] };
-let MAP = MAPS.street, secs = [], secI = 0;
+  roofs: [['Rooftops', 240, 0, 27, 60, 96, 'roof'], ['Rooftops', 250, 44, 27, 60, 96, 'roof'], ['Low roofs', 240, -60, 27, 60, 96, 'roof', -20], ['Street gap', 200, 0, 20, 66, 104, 'split'], ['Rooftops', 260, 38, 27, 60, 96, 'roof', 14]] };
+const RED = C('#d2492f'), REDL = C('#ffb199');
+// anything this red breaks if you've earned a smash. Nothing else is this colour
+function breakable(L, x, z, w, d, h, y0 = 0) { const b = addB(L, x, z, w, d, h, { y0, side: 0, col: RED.clone() }); b.smash = true; for (let y = y0 + 7; y < y0 + h - 2; y += 9) dec(L, x, y, z, w + 0.24, 0.9, d + 0.24, REDL, b); return b; }
+// the shortcut: a straight, fast lane through the middle of the block, with a red gate in its mouth. Everyone else goes round, on either side
+function shortcut(L, z0, len, R) {
+  const c1 = palB(R), n = Math.round(len / 24), d = len / n; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const h = 54 + R() * 14; addB(L, s * 6.6, z0 + (i + 0.5) * d, 3.2, d, h, { side: 0, col: i % 2 ? c1.clone().multiplyScalar(0.9) : c1 }); dec(L, s * 6.6, h + 0.25, z0 + (i + 0.5) * d, 3.7, 0.5, d, TRIM, null); }
+  breakable(L, 0, z0 + 2, 10, 3, 58); for (let z = z0 + 16; z < z0 + len - 4; z += 13) { dec(L, 0, 0.12, z, 5, 0.1, 5, REDL, null, [0, 0.785, 0]); for (const s of [1, -1]) dec(L, s * 4.95, 24, z, 0.12, 1.6, 8, REDL, null); }
+  for (let z = z0 + 24; z < z0 + len; z += 26) { const y = 45; dec(L, 0, y + 0.5, z, 10, 0.2, 0.2, METAL, null); anchorPush(L, null, { x: 0, y, z, sx: 0, sy: y, sz: z, ex: 0.5, ey: 0.5, ez: 0.5 }); pickup(L, 0, 30, z - 8); }
+  LANES.push({ z0, z1: z0 + len });
+}
+let LANES = [], MAP = MAPS.street, secs = [], secI = 0;
 const PATHS = []; // what each part is, worked out ahead so the far skyline can keep clear of the street
 function planStreet(z) { while (pathEnd() < z) { const i = PATHS.length, d = MAP[i % MAP.length], flip = Math.floor(i / MAP.length) % 2 ? -1 : 1; const z0 = pathEnd(); pathAdd(d[1], d[2] * flip, d[7] || 0); PATHS.push({ z0, z1: z0 + d[1], d }); } }
-function streetReset() { PX.length = PZ.length = PH.length = PK.length = PY.length = 1; PATHS.length = 0; pathAdd(-20 - PZ0, 0); planStreet(2600); }
+function streetReset() { PX.length = PZ.length = PH.length = PK.length = PY.length = 1; LANES = []; PATHS.length = 0; pathAdd(-20 - PZ0, 0); planStreet(2600); }
 const CP = {}, CQ = new THREE.Vector3();
 // is there room for a box this far from the centre line without folding over a bend or landing on another part of the street?
 function roomAt(x, z, r) {
@@ -1438,13 +1448,13 @@ function genStreet() {
     if (low || n++ % 3 === 2) wireKnob(list, z, y, hw, side * Math.min(5, hw * 0.3)); else armKnob(list, z, y, hw, side, Math.min(hw - 3, hw * 0.62)); side = -side;
   }
   if (first) { const a = armKnob(list, z0 + 18, 44, hw, 1, hw * 0.9); a.start = true; }
-  if (kind === 'towers') [[70, 5], [180, -5]].forEach(([dz, x]) => { const w = 9, h = 100, b = addB(list, x, z0 + dz, w, 9, h, { side: 0 }); dec(list, x, h + 0.3, z0 + dz, w + 0.6, 0.6, 9.6, TRIM, b); for (const s of [1, -1]) dec(list, x + s * (w / 2 + 0.05), h / 2, z0 + dz, 0.12, h - 6, 2.6, GLASSD, b); });
-  if (kind === 'towers1') { const w = 8, z = z0 + 74, b = addB(list, 4, z, w, 8, 100, { side: 0 }); dec(list, 4, 100.3, z, w + 0.6, 0.6, 8.6, TRIM, b); }
+  if (kind === 'towers') [[70, 5], [180, -5]].forEach(([dz, x]) => { const w = 9, h = 100, b = breakable(list, x, z0 + dz, w, 9, h); });
+  if (kind === 'towers1') { const w = 8, z = z0 + 74, b = breakable(list, 4, z, w, 8, 100); }
   if (kind === 'pipebridge') [[50, 15], [115, 20], [180, 15]].forEach(([dz, y]) => { addB(list, 0, z0 + dz, 2 * hw + 4, 8, 3, { y0: y, side: 0, col: DECK.clone() }); });
-  if (kind === 'pipepillar') [[40, -5], [110, 5], [180, -4]].forEach(([dz, x]) => { addB(list, x, z0 + dz, 4, 5, 34, { side: 0, col: DECK.clone() }); addB(list, 0, z0 + dz, 2 * hw + 4, 9, 2.6, { y0: 34, side: 0, col: DECK.clone() }); });
+  if (kind === 'pipepillar') [[40, -5], [110, 5], [180, -4]].forEach(([dz, x]) => { breakable(list, x, z0 + dz, 4, 5, 34); addB(list, 0, z0 + dz, 2 * hw + 4, 9, 2.6, { y0: 34, side: 0, col: DECK.clone() }); });
   if (roof) { let z = z0 + 8; while (z < z0 + L - 24) { const d = Math.min(38 + R() * 22, z0 + L - 6 - z), h = 23 + R() * 7, x = (R() - 0.5) * 9, col = palB(R); addB(list, x, z + d / 2, 19, d, h, { side: 0, col }).roof = true; dec(list, x, h - 0.7, z + d / 2, 19.7, 0.8, d + 0.7, TRIM.clone().lerp(col, 0.4), null); for (const s of [1, -1]) if (R() < 0.7) { const bz = z + d * (0.3 + R() * 0.4); addB(list, x + s * 6.8, bz, 4, 5, h + 3.4, { side: 0, col: CONC2.clone() }); } z += d + 13 + R() * 7; } }
-  if (kind === 'tubegate') [[90, 1], [180, -1], [265, 1]].forEach(([dz, s]) => { addB(list, s * (hw - 3.6), z0 + dz, 7.4, 3, 36, { side: 0, col: C('#c4553d') }); });
-  if (hasSplit) { let z = splitA; while (z < splitB - 6) { const d = Math.min(16 + R() * 8, splitB - z); const h = 58 + R() * 30; addB(list, 0, z + d / 2, 9, d - 0.4, h, { side: 0 }); dec(list, 0, h + 0.25, z + d / 2, 9.5, 0.5, d, TRIM, null); z += d; } }
+  if (kind === 'tubegate') [[90, 1], [180, -1], [265, 1]].forEach(([dz, s]) => { breakable(list, s * (hw - 3.6), z0 + dz, 7.4, 3, 36); });
+  if (hasSplit) shortcut(list, splitA, splitB - splitA, R);
   if (kind === 'bridges') [[50, 18, 3.2], [120, 46, 3.2], [190, 22, 3.2]].forEach(([dz, y, t]) => { const b = addB(list, 0, z0 + dz, 2 * hw + 4, 7, t, { y0: y, side: 0, col: DECK.clone() }); for (const s of [-1, 1]) dec(list, 0, y + t + 0.6, z0 + dz + s * 3.2, 2 * hw + 2, 0.16, 0.16, METAL, null); });
   if (kind === 'fall') { const s = secI % 2 ? 1 : -1, fz = z0 + 102, keep = b => !(b.side === s && Math.abs(b.z - fz) < b.hz + 7); list.S = list.S.filter(keep); list.D = list.D.filter(o => !(Math.sign(o.x) === s && Math.abs(o.z - fz) < 24 && Math.abs(o.x) > hw - 2)); list.F.push({ x: s * (hw + 5.5), z: fz, w: 11, h: 2 * hw + 26, d: 12, side: s, trig: 95, col: palB(R) }); }
   for (let z = z0 + 30; z < z0 + L; z += 70 + R() * 30) pickup(list, (R() - 0.5) * hw * 0.7, 24 + R() * 10, z);
@@ -2085,7 +2095,7 @@ function hazardAhead(T, pref) {
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.z - s.hz > p.z + v.z * T + 2) break;
-    if (s.z - s.hz < p.z || (s.side === 0 && s.hy < 1.6)) continue;
+    if (s.z - s.hz < p.z || (s.side === 0 && s.hy < 1.6) || (s.smash && SK.ready)) continue;
     if (s.side) { const inner = s.x - s.side * s.hx; if ((s.side > 0 && inner >= cr - 0.6) || (s.side < 0 && inner <= cl + 0.6)) continue; } // just more of the same wall
     if (p.y > s.y + s.hy + 0.5 || p.y < s.y - s.hy - 1) continue;
     const t = (s.z - s.hz - p.z) / v.z, xp = p.x + v.x * Math.min(t, T) * 0.8; // where you'll be by the time you reach it
@@ -2107,7 +2117,7 @@ function steerClear(dt) {
   const p = P.p, v = P.v, T = 0.55, dtf = dt * (0.15 + 0.85 * assistAt(p.z)); // helps less on harder levels
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
-    if (s.side === 0 && s.hy < 1.6) continue;
+    if (s.side === 0 && s.hy < 1.6 || s.smash && SK.ready) continue; // charged: nothing eases you off a red one
     if (p.y > s.y + s.hy + 1 || p.y < s.y - s.hy - 1) continue;
     const zf = p.z + Math.max(v.z, 0) * T;
     if (zf < s.z - s.hz - 1 || p.z > s.z + s.hz + 1) continue;
@@ -2262,7 +2272,7 @@ function stepCamera(dt) {
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004 - (PR.run ? WR.side * 0.24 : 0), 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
-  const tf = 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0) + (PR.combo ? CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12) + SK.flash * 5 - SK.drop * 10 : 0);
+  const tf = 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0) + (PR.combo ? CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12) + SK.flash * 5 + (SK.slow > 0 ? -20 : SK.glow > 0 ? 12 * SK.glow : 0) - SK.drop * 10 : 0);
   fov = lerp(fov, tf, 1 - Math.exp(-4 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   bendCam(camLook);
@@ -2661,7 +2671,7 @@ function update(rdt) {
   }
   // play / dying
   let ts = timeScale;
-  if (mode === 'play' && P.sling) ts = 0.32;
+  if (mode === 'play' && P.sling) ts = 0.32; const slowed = SK.slow > 0; if (slowed) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; }
   const dt = rdt * ts;
   if (mode === 'play') {
     skillInput(); stepDodge(rdt);
@@ -2706,7 +2716,7 @@ function update(rdt) {
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
   safe(updateHud, rdt);
-  rate(rdt, dt); if (window.__cs && window.__cs.bot) botStep();
+  rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
 function groundCurve(fz) {
@@ -2909,7 +2919,7 @@ const CH = { v: 0, best: 0, wall: 0, wallT: 0 }; // speed chain
 const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movement, kept for checking the port
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1 };
 const PROTOS = [
-  { id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go clean. It all builds one streak. At 10 you smash through things.', ...BASE },
+  { id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
   { id: 'tunnel', name: 'Tunnel run', line: 'Wall chain in the dark, walls right beside you. Red gates, pick a side.', ...BASE, wall: 20, under: 14, rmax: 48, ceil: 4, top: 20, map: 'tunnel' },
@@ -2919,9 +2929,8 @@ const PROTOS = [
 ];
 let PR = OLD;
 release = fling => {
-  const n = P.perfect; if (!P.rope) return; oldRelease(fling); if (P.perfect <= n) return;
+  const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; oldRelease(fling); if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
   if (PR.chain) { CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); if (CH.v > 1) pop('x' + CH.v, '#f0c64e'); tone(500 + CH.v * 70, 0.12, 'triangle', 0.12, 0, 0.05); }
-  link('NICE');
 };
 stepPlayer = dt => {
   const v = P.v, p = P.p, h0 = P.hits;
@@ -2930,7 +2939,7 @@ stepPlayer = dt => {
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
   }
   if (PR.map === 'plunge') hillPull(dt);
-  const lid = PR.top || 34; if (PR.wall && p.y > lid && !P.rope) v.y -= Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1)) * dt; // keeps you down among the buildings instead of floating over them
+  const lid = PR.top || 34; if (PR.wall && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
   if (PR.run) { wallRun(dt); keepIn(); }
   GR.on = false; oldStep(dt); if (PR.pipe) drainStep(dt); if (PR.roof) roofStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
@@ -2947,14 +2956,14 @@ const oldDie = die; die = () => { if (PR.pipe) return; oldDie(); };
 function drainStep(dt) {
   const p = P.p, v = P.v, x = p.x, h = pipeY(x) + 0.75; if (p.y > h) return; const a = Math.min(12, Math.abs(x) - 4), g = a > 0 ? Math.sign(x) * Math.min(3, a / Math.sqrt(169 - a * a)) : 0, l = Math.hypot(g, 1), nx = -g / l, ny = 1 / l, pen = (h - p.y) / l;
   p.x += nx * pen; p.y += ny * pen; const vn = v.x * nx + v.y * ny; if (vn < 0) { v.x -= vn * nx; v.y -= vn * ny; }
-  if (P.rope) return; GR.on = true; GR.pose = 'surf'; { const m = topSpeed() + 8; if (v.z < m && P.inv <= 0) v.z += Math.min(34, (m - v.z) * 3) * dt; } if (Math.abs(p.x) > 10.5 && !GR.high) { GR.high = 1; link('HIGH LINE'); } if (Math.abs(p.x) < 5) GR.high = 0; groundGrab(17);
+  if (P.rope) return; GR.on = true; GR.pose = 'surf'; { const m = topSpeed() + 8; if (v.z < m && P.inv <= 0) v.z += Math.min(34, (m - v.z) * 3) * dt; } if (Math.abs(p.x) > 14 && Math.sign(p.x) !== SK.bank) { SK.bank = Math.sign(p.x); link('HIGH BANK'); } groundGrab(17);
 }
 // on your feet, GRAB with nothing in reach is a jump
 function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up; GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
 function roofStep(dt) {
   const p = P.p, v = P.v; if (P.rope || v.y > 7.5) return;
-  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); if (GR.air > 0.7) link('LANDED'); }
-    p.y = t - 0.03; v.y = 0; GR.on = true; GR.pose = 'sprint'; P.jumps = 2; { const m = topSpeed() + 4; if (v.z < m && P.inv <= 0) v.z += Math.min(30, (m - v.z) * 3) * dt; } groundGrab(17); return; }
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
+    p.y = t - 0.03; v.y = 0; GR.on = true; GR.pose = 'sprint'; GR.edge = s.z + s.hz; P.jumps = 2; { const m = topSpeed() + 4; if (v.z < m && P.inv <= 0) v.z += Math.min(30, (m - v.z) * 3) * dt; } groundGrab(17); return; }
 }
 /* wall run: touch a wall and you run along it, legs going, speeding up. Your legs tire. Fresh, you hold your height; tired, your feet slip and you slide down;
    spent, you drop off. Only swinging brings them back, so wall to wall gets you nowhere. GRAB kicks you off, and the best kick is right before you start to slip. */
@@ -2977,54 +2986,65 @@ function wallRun(dt) {
     return;
   }
   WR.t += dt; WR.tired += dt / LEGS; WR.d += v.z * dt; const sd = WR.side, f = wallFace(sd, p.z + v.z * dt + 0.3, p.y), k = WR.tired, slip = clamp((k - SLIP) / (1 - SLIP), 0, 1); if (!inp.grab) WR.held = false;
-  if (PR.combo && WR.t > WR.link && WR.link < 1) { WR.link = 9; link('WALL RUN'); }
   const off = (hop, up) => { WR.side = 0; WR.cool = 0.28; v.x = -sd * hop; v.y = Math.max(v.y, up); P.dashT = 0; };
   // footsteps you can hear: quick and high when fresh, then dragging and rough
   if ((WR.step -= dt) <= 0) { WR.step = slip ? 0.05 : 0.105; if (slip) noise(0.09, 900 - slip * 500, 300, 0.12 + slip * 0.16, 'bandpass'); else { tone(210 + k * 260, 0.05, 'triangle', 0.13, 120); if (k > SWEET[0]) tone(1250, 0.04, 'sine', 0.05); } }
   if (slip && (WR.chip -= dt) <= 0) { WR.chip = 0.05; const q = f === null ? p.x : f; spawnDebris(q - sd * 0.4, p.y - 0.9, p.z - 1.4, -sd * (2 + FX() * 5), 1 + FX() * 3, v.z * 0.45, 0.32 + FX() * 0.2); } // bits of wall coming off under your feet
   if (inp.grab && !WR.held && WR.t > 0.16) {
-    const best = k >= SWEET[0] && k < SWEET[1]; WR.tired += 0.22; if (slip) { off(9, 7); P.grabLock = 0.2; sfx.fling(); pop('LATE', '#d4463b'); return; } // your legs are gone: a weak push
+    const best = k >= SWEET[0] && k < SWEET[1]; WR.tired += 0.22; if (slip) { off(9, 7); P.grabLock = 0.2; sfx.fling(); if (PR.combo) sloppy('LATE KICK'); else pop('LATE', '#d4463b'); return; } // your legs are gone: a weak push
     off(13, best ? 17 : 13); P.grabLock = 0.16; v.z += best ? 13 : 4; P.perfect++; P.meter = Math.min(100, P.meter + 8); P.flip = 0.0001; sfx.fling();
-    if (PR.combo) { link(best ? 'PERFECT KICK' : 'KICK'); if (best) link('PERFECT KICK'); } else { pop(best ? 'PERFECT KICK' : 'KICK', '#f0c64e'); if (best) sfx.nice(); } return;
+    if (PR.combo) { if (best) link('PERFECT KICK'); } else { pop(best ? 'PERFECT KICK' : 'KICK', '#f0c64e'); if (best) sfx.nice(); } return;
   }
-  if (k >= 1) { WR.side = 0; WR.cool = 0.5; v.x = -sd * 4; v.y = Math.min(v.y, -9); v.z *= 0.86; tone(300, 0.4, 'sawtooth', 0.12, 80); pop('SLIPPED', '#d4463b'); return; }
+  if (k >= 1) { WR.side = 0; WR.cool = 0.5; v.x = -sd * 4; v.y = Math.min(v.y, -9); v.z *= 0.86; tone(300, 0.4, 'sawtooth', 0.12, 80); pop('SLIPPED', '#d4463b'); sloppy('SLIPPED'); return; }
   if (f === null) { if (wallFace(sd, p.z + 1.6, p.y) !== null) { v.y += G * dt; return; } off(0, slip ? 3 : 7); WR.cool = 0.1; WR.tired -= slip ? 0 : 0.08; return; } if (inp.jx * sd > 0.5 && WR.t > 0.12) { off(9, slip ? 2 : 9); return; }
   p.x = f - sd * 0.52; v.x = 0; v.y += G * dt; v.y += ((slip ? -5 - slip * 20 : 2.5 - k * 3 + inp.jy * 8) - v.y) * Math.min(1, 4 * dt); const m = PR.combo ? topSpeed() + 9 : 62; if (!slip && v.z < m) v.z += 22 * dt; else if (slip) v.z *= Math.exp(-0.5 * dt);
 }
+const lipAttach = attach; attach = t => { const lip = PR.roof && GR.on && GR.edge - P.p.z < 0.2 * Math.max(P.v.z, 30); lipAttach(t); if (lip) link('OFF THE LIP'); };
 const oldPick = pickTarget; pickTarget = () => { oldPick(); if (PR.run && WR.side && !P.rope) P.target = null; }; // while you're on a wall, GRAB means kick off
 const oldPose = poseTargets; poseTargets = (name, t) => { if (name === 'surf') { const w = Math.sin(t * 5) * 0.08; setT({ aLx: -0.2, aLz: 1.35 + w, eL: -0.3, aRx: -0.2, aRz: -1.2 + w, eR: -0.35, lLx: -0.95, lLz: 0.25, kL: 1.25, lRx: -0.15, lRz: -0.25, kR: 1.0, tx: 0.35, tz: -inp.jx * 0.45 }); return; }
   if (name !== 'sprint' && !(PR.run && WR.side)) return oldPose(name, t); const sl = PR.run && WR.side ? clamp((WR.tired - SLIP) / (1 - SLIP), 0, 1) : 0; if (sl > 0) { const j = Math.sin(t * 31); setT({ aLx: -2.3 + j * 0.5, aLz: 0.9, eL: -0.6, aRx: -2.0 - j * 0.5, aRz: -0.9, eR: -0.6, lLx: -0.9 + j * 0.45, kL: 0.5, lRx: 0.35 - j * 0.45, kR: 0.3, tx: -0.35 - sl * 0.3 }); return; } // feet going, arms out, leaning back
   const a = Math.sin(t * 17), b = Math.sin(t * 17 + Math.PI); setT({ aLx: a * 1.1, aLz: 0.2, eL: -1.2, aRx: b * 1.1, aRz: -0.2, eR: -1.2, lLx: b * 1.15 - 0.35, kL: 0.9 + a * 0.7, lRx: a * 1.15 - 0.35, kR: 0.9 + b * 0.7, tx: 0.3 }); };
-function setProto(i, quiet) { const m0 = MAPS[PR.map || 'street']; PR = PROTOS[(i + PROTOS.length) % PROTOS.length]; CH.v = 0; SK.drop = 0; WR.side = 0; WR.cool = 0; WR.tired = 0; save.proto = PR.id; persist(); if (P.rope && P.alive) { P.rope = null; ropeRelease(); } $('swapN').textContent = PR.name; GR.on = false; streakBar(); if (!quiet) { if (MAPS[PR.map || 'street'] !== m0) startStreet(); pop(PR.name, '#ffffff', true); hint(PR.line, 5); } }
+function setProto(i, quiet) { const m0 = MAPS[PR.map || 'street']; PR = PROTOS[(i + PROTOS.length) % PROTOS.length]; CH.v = 0; SK.drop = 0; WR.side = 0; WR.cool = 0; WR.tired = 0; save.proto = PR.id; persist(); if (P.rope && P.alive) { P.rope = null; ropeRelease(); } $('swapN').textContent = PR.name; GR.on = false; Object.assign(SK, { n: 0, fill: 0, ready: false, slow: 0, ring: 0, bank: 0 }); streakBar(); if (!quiet) { if (MAPS[PR.map || 'street'] !== m0) startStreet(); pop(PR.name, '#ffffff', true); hint(PR.line, 5); } }
 
-/* ---------- the streak ----------
-   One count, 0 to 10, fed by every clean move: letting go on the way up, running a wall, kicking off it, landing a roof, riding high in the drain.
-   It raises your top speed, and you can see it (trails, glowing shoes, wider view, the row of bars) and hear it (each link is a note higher, and the wind and hum rise).
-   At 10 you're unstoppable: you go straight through the next thing in your way. Crash below that and it's gone, but you keep moving. */
-const SK = { flash: 0, hum: null, humG: null, lastN: 0, preZ: 0, lastS: null, drop: 0 };
+/* ---------- the streak and the smash ----------
+   A clean move is one you had to time: letting go inside the window on the way up (the rope turns gold), kicking off a wall just before your feet go,
+   riding high on alternate banks of the drain, grabbing right at the lip of a roof. Easy versions still work, they just don't count.
+   Each clean move raises your top speed (up to 10 steps, only a crash takes it away) and fills one tenth of the smash. Sloppy ones cost three tenths.
+   Ten earns ONE smash: he lights up, and the next tower or gate you hit breaks. Then it's empty and you earn the next. It can't be stored. */
+const SK = { flash: 0, hum: null, humG: null, preZ: 0, lastS: null, drop: 0, n: 0, fill: 0, ready: false, slow: 0, ring: 0, smashes: 0, gold: false, bank: 0, spin: 0, glow: 0 };
+const CLEAN = [17, 52]; // degrees above level, on the way up
 const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-const topSpeed = () => 34 + CH.v * 4.3;
+const topSpeed = () => 38 + CH.v * 4.2;
+const swingAngle = () => Math.atan2(P.v.y, P.v.z) * 57.3;
+const inWindow = () => !!P.rope && P.swingT > 0.2 && P.v.z > 0 && swingAngle() >= CLEAN[0] && swingAngle() <= CLEAN[1];
 function link(why) {
-  if (!PR.combo) return; const was = CH.v; CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); SK.flash = 1; P.meter = Math.min(100, P.meter + 4);
-  const f = 392 * Math.pow(2, NOTES[CH.v] / 12); tone(f, 0.16, 'triangle', 0.16); tone(f * 1.5, 0.12, 'sine', 0.07, 0, 0.05);
-  if (CH.v === 10 && was < 10) { pop('UNSTOPPABLE', '#e9609c', true); shake = Math.max(shake, 0.35); [784, 988, 1175, 1568].forEach((q, i) => tone(q, 0.3, 'square', 0.06, 0, i * 0.06)); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} } else pop(why + (CH.v > 1 ? '  x' + CH.v : ''), '#f0c64e'); streakBar();
+  if (!PR.combo) return; CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); SK.n++; SK.flash = 1; P.meter = Math.min(100, P.meter + 4);
+  if (!SK.ready) { SK.fill++; const f = 392 * Math.pow(2, NOTES[SK.fill] / 12); tone(f, 0.16, 'triangle', 0.16); tone(f * 1.5, 0.12, 'sine', 0.07, 0, 0.05); if (SK.fill >= 10) return charged(); }
+  else tone(1175, 0.1, 'triangle', 0.08);
+  pop(why + (SK.n > 1 ? '  x' + SK.n : ''), '#f0c64e'); streakBar();
 }
+function charged() { SK.ready = true; SK.ring = 1; pop('SMASH READY', '#e9609c', true); shake = Math.max(shake, 0.45); [392, 523, 659, 784, 1046].forEach((q, i) => tone(q, 0.35, 'square', 0.07, 0, i * 0.05)); noise(0.6, 300, 4200, 0.25, 'bandpass'); if (navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch (e) {} streakBar(); }
+function sloppy(why) { if (!PR.combo || SK.ready || !SK.fill) return; SK.fill = Math.max(0, SK.fill - 3); pop(why, '#d4463b'); tone(190, 0.14, 'sawtooth', 0.09, 120); streakBar(); }
 function loseStreak() { // it stings, then you're off again
-  const n = CH.v; CH.v = 0; SK.drop = 1; streakBar(); if (n < 2) return; pop('x' + n + ' LOST', '#d4463b', true); tone(520, 0.55, 'sawtooth', 0.16, 70); noise(0.5, 2600, 120, 0.35); shake = Math.max(shake, 0.6 + n * 0.05);
+  const n = SK.n, had = SK.ready; CH.v = 0; SK.n = 0; SK.fill = 0; SK.ready = false; SK.drop = 1; streakBar(); if (n < 2) return; pop(had ? 'SMASH LOST' : 'x' + n + ' LOST', '#d4463b', true); tone(520, 0.55, 'sawtooth', 0.16, 70); noise(0.5, 2600, 120, 0.35); shake = Math.max(shake, 0.6 + Math.min(n, 10) * 0.05);
 }
-function streakBar() { const b = $('streak'); b.style.display = PR.combo ? 'flex' : 'none'; b.classList.toggle('max', CH.v >= 10); [...b.children].forEach((e, i) => e.classList.toggle('on', i < CH.v)); }
-// straight through it
+function streakBar() { const b = $('streak'); b.style.display = PR.combo ? 'flex' : 'none'; b.classList.toggle('max', SK.ready); [...b.children].forEach((e, i) => e.classList.toggle('on', i < SK.fill)); }
+// straight through it: time catches, the thing comes apart, then you're thrown out the far side
 function smash(s) {
-  const z = s.z, w = s.hx * 2, h = Math.min(s.hy * 2, 70), y0 = s.y - s.hy; for (let i = 0; i < 10; i++) { const d = spawnDebris(s.x + (FX() - 0.5) * w, clamp(P.p.y + (FX() - 0.4) * 16, y0 + 1, y0 + h), z + 2, (FX() - 0.5) * 26, 6 + FX() * 14, P.v.z * (0.7 + FX() * 0.7), 2.2, s.col); d.w.multiplyScalar(2); }
-  for (let i = 0; i < 8; i++) spawnDebris(s.x + (FX() - 0.5) * w, y0 + h * FX(), z, (FX() - 0.5) * 12, 2, 8 + FX() * 18, 3, s.col);
-  for (const o of s.dec) { o.y = -900; } for (const a of s.anc) a.gone = true; s.y = -900; rangesDirty = true;
-  CH.v = 6; SK.flash = 1; streakBar(); shake = 1.1; flashA = 0; P.inv = 0.5; sfx.crash(); sfx.hit(); pop('SMASH', '#e9609c', true); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+  const z = s.z, w = s.hx * 2, y0 = s.y - s.hy, h = Math.min(s.hy * 2, 90), vz = Math.max(P.v.z, 40), col = s.col;
+  for (let i = 0; i < 26; i++) { const a = FX() * TAU, k = 6 + FX() * 22, d = spawnDebris(s.x + Math.cos(a) * w * 0.35, clamp(P.p.y + Math.sin(a) * 5, y0 + 1, y0 + h), z + s.hz + 1, Math.cos(a) * k, Math.sin(a) * k + 4, vz * (0.75 + FX() * 0.9), 1.2 + FX() * 2, col); d.w.multiplyScalar(3); }
+  for (let i = 0; i < 5; i++) { const sh = { x: w * (0.5 + FX() * 0.4), y: h / 7, z: s.hz * 1.6 }, y = y0 + h * (0.35 + i * 0.13); if (Math.abs(y - P.p.y) < 7) continue; const d = spawnDebris(s.x, y, z, (FX() - 0.5) * 9, 1, 5 + FX() * 9, 1, col, sh); d.q.setFromEuler(new THREE.Euler(FX() * 0.3, 0, FX() * 0.3)); } // the top comes down behind you
+  for (const o of s.dec) o.y = -900; for (const a of s.anc) a.gone = true; s.y = -900; s.gone = true; rangesDirty = true;
+  SK.ready = false; SK.fill = 0; SK.smashes++; SK.flash = 1; SK.ring = 1; SK.slow = 0.34; SK.glow = 1; shake = 1.5; flashA = 0; P.inv = 0.8; P.v.z = vz + 16; P.v.y = Math.max(P.v.y, 4); P.flip = 0.0001; streakBar();
+  sfx.crash(); noise(0.7, 5200, 500, 0.45, 'highpass'); tone(70, 1.1, 'sine', 0.7, 28); for (let i = 0; i < 7; i++) tone(1400 + FX() * 2600, 0.09 + FX() * 0.12, 'triangle', 0.07, 0, 0.05 + i * 0.045);
+  pop('SMASH', '#e9609c', true); if (navigator.vibrate) try { navigator.vibrate([90, 30, 40]); } catch (e) {}
 }
 const oldHit = hit; hit = (n, big) => {
   if (!PR.combo) return oldHit(n, big); const s = SK.lastS; SK.lastS = null;
   if (!s) { sfx.clank(); P.inv = 0.4; return; } // loose falling pieces only knock you
-  if (CH.v >= 10 && s.side === 0 && s.hx < 6 && s.hz < 6) { P.v.z = Math.max(P.v.z, SK.preZ * 0.94); smash(s); return; }
+  if (SK.ready && s.smash) { P.v.z = Math.max(P.v.z, SK.preZ); smash(s); return; }
   oldHit(n, big); P.grabLock = 0.25; P.v.z = Math.max(P.v.z, -4); loseStreak();
+  if (s.side === 0) { const w = s.hx + (Math.abs(s.x) < 1 && s.hx < 6 ? 4.2 : 0) + 2, L = laneLim(P.p.z - 2, P.p.z + 12), a = s.x - w - L.l, b = L.r - s.x - w, go = Math.min(a, b) < 3 ? (a > b ? -1 : 1) : Math.sign(P.p.x - s.x) || 1; P.v.x = go * 19; } // bounced toward the way round, so you don't hit it twice
 };
 /* trails from both hands, drawn on the bend. Longer, wider and hotter with the streak */
 const TRN = 26, trailG = new THREE.BufferGeometry(), trailP = new Float32Array(TRN * 4 * 3), trailC = new Float32Array(TRN * 4 * 3), trailQ = [], trailHot = ['#ffffff', '#ffe08a', '#ffb22e', '#ff6a2b', '#ff3d8b'].map(c => new THREE.Color(c));
@@ -3032,24 +3052,35 @@ const TRN = 26, trailG = new THREE.BufferGeometry(), trailP = new Float32Array(T
 const trailM = new THREE.Mesh(trailG, bendBasic(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }))); trailM.visible = false; trailM.frustumCulled = false; scene.add(trailM);
 const tL = new THREE.Vector3(), tR = new THREE.Vector3(), tCol = new THREE.Color();
 function trailStep(dt) {
-  const on = !!PR.combo && CH.v > 0 && P.alive && !save.fp; trailM.visible = on; if (!on) { trailQ.length = 0; return; }
+  const lv = SK.ready ? 10 : Math.min(8, CH.v), on = !!PR.combo && CH.v > 0 && P.alive && !save.fp; trailM.visible = on; if (!on) { trailQ.length = 0; return; }
   J.elbowL.getWorldPosition(tL); J.elbowR.getWorldPosition(tR); trailQ.unshift([tL.x, tL.y, tL.z, tR.x, tR.y, tR.z]); if (trailQ.length > TRN) trailQ.length = TRN;
-  let n = 1; while (n < trailQ.length && n < (4 + CH.v * 2.2 | 0) && trailQ[n][2] > camPos.z + 2.4) n++; const k = CH.v / 10 * 3.99, c = tCol.copy(trailHot[k | 0]).lerp(trailHot[(k | 0) + 1], k % 1), w = 0.03 + CH.v * 0.013;
+  let n = 1; while (n < trailQ.length && n < (4 + lv * 2.2 | 0) && trailQ[n][2] > camPos.z + 2.4) n++; const k = lv / 10 * 3.99, c = tCol.copy(trailHot[k | 0]).lerp(trailHot[(k | 0) + 1], k % 1), w = 0.03 + lv * 0.013 + (SK.ready ? 0.07 : 0);
   for (let r = 0; r < 2; r++) for (let i = 0; i < TRN; i++) { const q = trailQ[Math.min(i, n - 1)], t = Math.min(1, i / (n - 1 || 1)), o = (r * TRN * 2 + i * 2) * 3, ww = w * (1 - t); for (let e = 0; e < 2; e++) { trailP[o + e * 3] = q[r * 3]; trailP[o + e * 3 + 1] = q[r * 3 + 1] + (e ? ww : -ww); trailP[o + e * 3 + 2] = q[r * 3 + 2]; trailC[o + e * 3] = c.r; trailC[o + e * 3 + 1] = c.g; trailC[o + e * 3 + 2] = c.b; } }
   trailG.attributes.position.needsUpdate = trailG.attributes.color.needsUpdate = true;
 }
+const BODY = [['shoeL', 'shoeR', 'soleL', 'soleR'], ['shinL', 'shinR', 'sockL', 'sockR'], ['thighL', 'thighR'], ['shorts'], ['stripe'], ['shirt'], ['sleeveL', 'sleeveR'], ['upperL', 'upperR', 'foreL', 'foreR'], ['handL', 'handR', 'gizmo', 'gizmoL'], ['neck', 'face', 'hair', 'hairB']];
+const HOT = new THREE.Color('#ff2f86'); lineChar.uniforms.uInk = { value: U.ink.value.clone() };
+const auraM = bendBasic(new THREE.MeshBasicMaterial({ color: 0xff5fa2, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })), auraG = new THREE.TorusGeometry(1.0, 0.03, 5, 30, 5.0), auraA = new THREE.Mesh(auraG, auraM), auraB = new THREE.Mesh(auraG, auraM);
+const waveM = bendBasic(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })), wave = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40), waveM);
+for (const m of [auraA, auraB, wave]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
 function streakFeel(dt) { // once a picture: glow, wind, hum
   const c = PR.combo ? CH.v / 10 : 0; SK.flash = Math.max(0, SK.flash - dt * 3); SK.drop = Math.max(0, SK.drop - dt * 1.2);
-  for (const n of ['shoeL', 'shoeR', 'gizmoL']) heroParts[n].material.uniforms.uEmis.value = (n === 'gizmoL' ? 0.9 : 0) + c * 1.1 + SK.flash * 0.6 + (PR.run && WR.side && n !== 'gizmoL' && WR.tired > SWEET[0] && WR.tired < SWEET[1] ? 2 : 0); // shoes light up when it's time to kick
-  linesEl.style.filter = c > 0.95 ? 'sepia(1) saturate(6) hue-rotate(-60deg)' : '';
+  SK.spin += dt; if (SK.slow <= 0) SK.glow = Math.max(0, SK.glow - dt * 0.9);
+  if (SK.smashes) for (const d of debris) if (d.live && d.p.z < P.p.z - 1 && d.p.distanceToSquared(camPos) < 81 * Math.max(1, d.r * d.r / 6)) d.live = false; // no block may fill the screen
+  SK.ring = Math.max(0, SK.ring - dt * 1.6); const kick = PR.run && WR.side && WR.tired > SWEET[0] && WR.tired < SWEET[1], pulse = 0.75 + 0.25 * Math.sin(SK.spin * 11), up = PR.combo ? SK.fill : 0, hot = PR.combo && (SK.ready || SK.glow > 0.35);
+  BODY.forEach((g, i) => { for (const n of g) if (heroParts[n]) heroParts[n].material.uniforms.uEmis.value = (n === 'gizmoL' ? 0.9 : 0) + (hot ? 0.9 * pulse : i < up ? 0.42 : 0) + SK.flash * (i < up ? 0.5 : 0) + (i === 0 && kick ? 2.2 : 0); }); // fills from the feet up
+  lineChar.uniforms.uInk.value.copy(hot ? HOT : U.ink.value); lineChar.uniforms.uT.value = hot ? 0.05 + 0.03 * pulse : 0.018;
+  auraA.visible = auraB.visible = hot && hero.visible; if (hot) { const y = P.p.y + 0.1, q = 0.95 + 0.12 * Math.sin(SK.spin * 9); for (const [m, a] of [[auraA, 1], [auraB, -1]]) { m.position.set(P.p.x, y, P.p.z); m.rotation.set(1.57 + Math.sin(SK.spin * 3 * a) * 0.7, Math.cos(SK.spin * 2.6 * a) * 0.7, SK.spin * 6 * a); m.scale.setScalar(q); } }
+  wave.visible = SK.ring > 0 && !!PR.combo; if (wave.visible) { const k = 1 - SK.ring; wave.position.set(P.p.x, P.p.y, P.p.z + (SK.slow > 0 ? 2 : 0)); wave.scale.setScalar(0.8 + k * k * 16); waveM.opacity = SK.ring * 0.8; }
+  const gold = !!PR.combo && inWindow(); if (gold !== SK.gold) { SK.gold = gold; RS.m.material.uniforms.uColor.value.set(gold ? '#ffd23c' : '#6cc4e0'); RS.m.material.uniforms.uEmis.value = gold ? 1.1 : 0.55; if (gold) tone(1568, 0.05, 'sine', 0.05); } // let go now
   if (AC && windG && save.sound) { const t = AC.currentTime, play = mode === 'play', k = PR.combo && play ? clamp((P.v.length() - 18) / 60, 0, 1) : 0; windG.gain.setTargetAtTime(k * k * 0.5, t, 0.1); windG._f.frequency.setTargetAtTime(320 + k * 1500, t, 0.1);
     if (!SK.hum) { SK.hum = AC.createOscillator(); SK.humG = AC.createGain(); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; SK.hum.type = 'sawtooth'; SK.humG.gain.value = 0; SK.hum.connect(f); f.connect(SK.humG); SK.humG.connect(master); SK.hum.start(); }
-    SK.humG.gain.setTargetAtTime(play ? c * c * 0.11 : 0, t, 0.15); SK.hum.frequency.setTargetAtTime(55 * Math.pow(2, NOTES[CH.v] / 24) * (1 + SK.flash * 0.06), t, 0.08); }
+    SK.humG.gain.setTargetAtTime(play ? c * c * 0.11 + (SK.ready ? 0.05 : 0) : 0, t, 0.15); SK.hum.frequency.setTargetAtTime(55 * Math.pow(2, NOTES[CH.v] / 24) * (1 + SK.flash * 0.06), t, 0.08); }
   trailStep(dt);
 }
 /* ---------- a run: no levels, no waiting. Fall and you're back on a rope at the next knob ---------- */
 function setMap() { MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; }
-function startStreet() { setMap(); playKind = 'street'; streetReset(); secI = 0; resetWorld({ endless: false, flow: true, seed: 5, pal: 0, def: { d: 0, rain: 1, assist: 0.5, theme: 'city', chunks: [] } }); P.skill = save.eskill || 'dash'; falls = 0; CH.v = 0; WR.side = 0; WR.tired = 0; streakBar(); beginPlay(); hint(PR.line, 5); }
+function startStreet() { setMap(); playKind = 'street'; streetReset(); secI = 0; resetWorld({ endless: false, flow: true, seed: 5, pal: 0, def: { d: 0, rain: 1, assist: 0.5, theme: 'city', chunks: [] } }); P.skill = save.eskill || 'dash'; falls = 0; CH.v = 0; WR.side = 0; WR.tired = 0; Object.assign(SK, { n: 0, fill: 0, ready: false, slow: 0, ring: 0, bank: 0 }); streakBar(); beginPlay(); hint(PR.line, 5); }
 let falls = 0;
 function backUp() { // hang from the next knob ahead
   const a = anchors.find(a => a.z > P.p.z + 6 && a.y > 20 && !a.gone); const t = P.time, m = P.maxZ, k = P.meter, h = P.hits, n = P.perfect; falls++; loseStreak(); WR.side = 0; WR.tired = 0;

@@ -3207,7 +3207,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 33, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 34, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3443,15 +3443,16 @@ const slowFall = dt => { if (!AIR.on || PR.old) return 8; AIR.t += dt; const k =
 /* steering in the air (PR.steer). The old build pushes at 36 m/s2, so sideways speed builds slowly and lingers. Here the stick asks for a sideways speed and he heads for it: quicker
    when you turn round or let go than when you push. The push itself is eased in and out (ST.a follows what's wanted), so nothing snaps. A wall kick or a bounce that already throws him
    faster that way is left alone. On the rope it's just a harder push, eased the same way */
-const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12 }, ST = { a: 0, to: 0 };
+const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12, quick: 1.1, wide: 0.45 }, ST = { a: 0, to: 0 };
+const quick = () => fastOn() ? STEER.quick : 1; // Mark, on v32: "a very small increase in responsiveness". Past 71 m/s the sideways cap grows with his speed, so he turns as much per metre as he does there
 function airSteer(dt) {
   if (sideOn()) { ST.a = 0; return; }
   const v = P.v, s = -inp.jx, a = Math.abs(s); let want; ST.to = 0;
   if (!a) want = WR.cool > 0 ? 0 : -v.x * STEER.stop;
-  else { const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; ST.to = to; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : v.x * s < 0 ? STEER.back : STEER.push); }
-  ST.a += (want - ST.a) * (1 - Math.exp(-STEER.ease * dt)); v.x += ST.a * dt;
+  else { const q = quick(), to = s * Math.min(fastOn() ? Math.max(STEER.max, v.z * STEER.wide) : STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; ST.to = to; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : (v.x * s < 0 ? STEER.back : STEER.push) * q); }
+  ST.a += (want - ST.a) * (1 - Math.exp(-STEER.ease * quick() * dt)); v.x += ST.a * dt;
 }
-function ropeSteer(dt) { if (!PR.steer) return -inp.jx * 24 * dt; ST.a += (-inp.jx * (inp.jx * P.v.x > 0 ? 50 : 35) - ST.a) * (1 - Math.exp(-STEER.ease * dt)); return ST.a * dt; }
+function ropeSteer(dt) { if (!PR.steer) return -inp.jx * 24 * dt; const q = quick() * (fastOn() ? clamp(P.v.length() / 72, 1, 1.5) : 1); ST.a += (-inp.jx * (inp.jx * P.v.x > 0 ? 50 : 35) * q - ST.a) * (1 - Math.exp(-STEER.ease * quick() * dt)); return ST.a * dt; }
 /* hills and level buildings. Heights are counted from the road, but on a hill a building is drawn level while the road falls away along it. lv is what that adds to a building's height at a
    place z along it, so what you hit, stand on, grab and see past is what's drawn. On flat maps, and where walls follow the road, it's 0 */
 const roadY = z => { const u = clamp(z - PZ0, 0, PY.length - 1.001), i = Math.floor(u); return PY[i] + (PY[i + 1] - PY[i]) * (u - i); }, lvOn = () => UB.uLevel.value > 0, lv = (s, z) => UB.uLevel.value ? roadY(s.z) - roadY(z) : 0;

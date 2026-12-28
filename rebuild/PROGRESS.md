@@ -28,13 +28,14 @@ Newest entry on top.
 **Checks**
 - All of `tests/all.mjs`, `levels1` and `levels2`. 81 recorded runs, largest difference 0.
 - Is something drawn for every box he can hit? Flown along all 33 places in all five styles: yes. This found a style that left out the cliff and the drain's walls; fixed.
-- Ground flicker at 1280x720, share of spots that jump back and forth (limit 1%): district 0.20, canyon 0.90, reef 0.32.
+- Ground flicker at 1280x720, share of spots that jump back and forth (limit 1%): district 0.20, canyon 0.90, reef 0.32, ice halls 0.04, docks 0.08, airships 0.55, gears 0.40. The other places were not measured.
 - Draws in one picture: 58 at most in the city, 18 to 34 elsewhere, 15 more in the pictures where the shadows are made anew. Triangles: 95,000 in the city, up to 141,000 in the shipyard, which is the most of all.
 - Endless: 8 flights of 4 minutes, nobody gets stuck, every area flows into every other.
 
 **Chosen where it was open**
 - Where a set piece came too late, it went. The bone yard lost its skulls, the reef one of its two temples, the clock tower some frames and pendulums.
 - Under a roof every second gate stays, and none stands right behind the mouth.
+- New medal times for every level that changed.
 - Stars that open each outfit: `clean/styles/outfits.mjs`.
 
 **Not done or not tested**

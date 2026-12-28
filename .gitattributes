@@ -1,0 +1,7 @@
+# The rebuild reads and compares these files byte by byte: the same line ends on every computer
+*.html text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.md text eol=lf
+*.gz binary

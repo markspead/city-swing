@@ -96,6 +96,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #swap{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#swap i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#swap:active{background:var(--acc)}#lookB{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#lookB i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#lookB:active{background:var(--acc)}@media (max-width:1000px){#swap i,#lookB i{display:none}#swap,#lookB{padding:0 14px}#rate{overflow:hidden}}
 #rate{flex:1;font:600 13px var(--B);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
+#svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
+#keysL,#mPad{display:none}.pc #mPad{display:flex}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
+.pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}.pc:not(.pads) #skillW{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 /* menus */
 .screen{position:fixed;inset:0;display:none;padding:calc(16px + var(--st)) calc(22px + var(--sr)) calc(16px + var(--sb)) calc(22px + var(--sl));overflow:auto;touch-action:pan-y}
 .screen.on{display:flex}
@@ -201,7 +204,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Open district</b><span class="t">Reach the clock tower. Roofs, walls, bridges, streets: any way you like.</span></button></div>
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
-  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button></div>
+  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mPad"></button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
+  <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
+  <div id="keysL"><span><kbd>A D</kbd>Steer</span><span><kbd>W</kbd>Dive</span><span><kbd>S</kbd>Slow fall</span><span><kbd>Space or left click</kbd>Hold to grab, let go to fly</span><span><kbd>E, Shift or right click</kbd>Skill</span><span><kbd>R</kbd>Start over</span><span><kbd>Esc</kbd>Pause</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -293,7 +298,8 @@ function mergeSave(s) {
   for (const k in s.best || {}) if (!(save.best[k] <= s.best[k])) save.best[k] = s.best[k];
   for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
   for (const k in s.endless || {}) save.endless[k] = Math.max(save.endless[k] || 0, s.endless[k] || 0);
-  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look']) if (k in s) save[k] = s[k];
+  for (const k in s.ways || {}) { const w = (save.ways = save.ways || {})[k] = save.ways[k] || {}; for (const n in s.ways[k]) if (!(w[n] <= s.ways[k][n])) w[n] = s.ways[k][n]; }
+  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card']) if (k in s) save[k] = s[k];
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2888,7 +2894,7 @@ function frame(now) {
 function update(rdt) {
   fpsAcc += rdt; fpsN++; fpsCheckT += rdt;
   if (fpsCheckT > 2.5) { const fps = fpsN / fpsAcc; if (fps < 45 && pixR > 1) { pixR = Math.max(1, pixR - 0.25); renderer.setPixelRatio(pixR); U.px.value = pixR; resize(); } else if (fps < 42 && mode === 'play') lighter(); fpsAcc = 0; fpsN = 0; fpsCheckT = 0; }
-  gameT += rdt;
+  gameT += rdt; keyStep(rdt);
   if (mode === 'menu') {
     menuZ += rdt * 16; const fz = menuZ;
     while (genZ < fz + 620) genNext();
@@ -3059,6 +3065,7 @@ function moveKnob(cx, cy) {
 function resetInput() { inp.jx = inp.jy = 0; inp.grab = inp.skill = inp.skillPress = false; joyId = grabId = skillId = null; joy.classList.remove('on'); joyKnob.style.transform = ''; placeJoy(joyHome.x, joyHome.y); grabB.classList.remove('down'); skillB.classList.remove('down'); for (const k in keys) keys[k] = false; }
 const hud = $('hud');
 hud.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && (e.button || !padsOn())) return;
   audioInit();
   if (e.target === grabB) { grabId = e.pointerId; inp.grab = true; grabB.classList.add('down'); grabB.setPointerCapture?.(e.pointerId); e.preventDefault(); return; }
   if (e.target === skillB || skillB.contains(e.target)) { skillId = e.pointerId; inp.skill = true; inp.skillPress = true; skillB.classList.add('down'); skillB.setPointerCapture?.(e.pointerId); e.preventDefault(); return; }
@@ -3080,22 +3087,62 @@ function endPtr(e) {
 }
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 $('pauseB').addEventListener('click', pauseGame);
-function keyAxis() {
-  if (joyId !== null) return;
-  inp.jx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  inp.jy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+/* ---------- keyboard and mouse ----------
+   Only fills in the same stick and buttons the thumbs use, so movement never knows the difference. Keys that are down are remembered by themselves, so pausing or
+   falling with a key held doesn't leave it stuck or dead. */
+const KB = { used: false, x: 0, y: 0, down: new Set(), idle: 0, type: '' };
+const GRABK = ['Space', 'KeyJ', 'M0'], SKILLK = ['KeyE', 'KeyK', 'ShiftLeft', 'ShiftRight', 'M2'], MOVEK = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+const held = L => L.some(k => KB.down.has(k)), root = document.documentElement, padsOn = () => !root.classList.contains('pc') || root.classList.contains('pads');
+const inRun = () => mode === 'play' || mode === 'ready' || mode === 'dying' || mode === 'clearing';
+// a touch means phone: controls on screen, exactly as they were. A key or a mouse means PC: controls hidden, unless you ask to see them
+function setPC(v) { root.classList.toggle('pc', v); root.classList.toggle('pads', v && !!save.pad); $('mPad').textContent = 'Phone controls: ' + (save.pad ? 'shown' : 'hidden'); }
+function press(k) {
+  KB.used = true; const g = held(GRABK), s = held(SKILLK); KB.down.add(k);
+  if (!inRun()) return; if (!g && held(GRABK)) inp.grab = true; if (!s && held(SKILLK)) { inp.skill = true; inp.skillPress = true; }
 }
+function lift(k) {
+  if (!KB.down.delete(k)) return;
+  if (GRABK.includes(k) && !held(GRABK) && grabId === null) inp.grab = false;
+  if (SKILLK.includes(k) && !held(SKILLK) && skillId === null && inp.skill) { inp.skill = false; inp.skillRelease = true; }
+}
+function liftAll() { for (const k of [...KB.down]) lift(k); }
+// a key is all or nothing, a thumb isn't: the stick slides out in 0.09 s and back a bit faster, and corners reach no further than on the round stick
+function keyStep(dt) {
+  if (!KB.used) return; const D = KB.down, on = (a, b) => D.has(a) || D.has(b) ? 1 : 0;
+  let tx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), ty = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'); if (tx && ty) { tx *= 0.71; ty *= 0.71; }
+  const go = (v, t) => { const r = (t === 0 || t * v < 0 ? 16 : 11) * dt; return v < t ? Math.min(t, v + r) : Math.max(t, v - r); }, was = KB.x || KB.y;
+  KB.x = go(KB.x, tx); KB.y = go(KB.y, ty); if (joyId === null && (was || KB.x || KB.y)) { inp.jx = KB.x; inp.jy = KB.y; }
+  if (inRun()) { if (held(GRABK)) inp.grab = true; if (held(SKILLK)) inp.skill = true; }
+  KB.idle += dt; hud.classList.toggle('still', KB.idle > 1.5 && mode === 'play' && !padsOn());
+}
+const restartRun = () => { startStreet(); overT = 0.35; };
 addEventListener('keydown', e => {
-  if (e.repeat) return; keys[e.code] = true; keyAxis(); audioInit();
-  if (e.code === 'Space' || e.code === 'KeyJ') { inp.grab = true; e.preventDefault(); }
-  if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { inp.skill = true; inp.skillPress = true; }
-  if (e.code === 'Escape' || e.code === 'KeyP') { mode === 'paused' ? resumeGame() : pauseGame(); }
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'Meta') { liftAll(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; // browser shortcuts stay the browser's
+  const k = e.code, move = MOVEK.includes(k) || GRABK.includes(k), mine = move || SKILLK.includes(k), run = inRun(), btn = document.activeElement && document.activeElement.tagName === 'BUTTON';
+  if (run ? mine || k === 'Tab' || k === 'KeyR' : k === 'Space' && !btn) e.preventDefault();
+  if (!mine && !['Escape', 'KeyP', 'KeyR', 'Enter'].includes(k)) return;
+  if (!root.classList.contains('pc')) setPC(true); audioInit();
+  if (mine) { if (!KB.down.has(k) && (move || !e.repeat)) press(k); return; }
+  if (e.repeat) return;
+  if (k === 'Escape' || k === 'KeyP') mode === 'paused' ? resumeGame() : pauseGame();
+  else if (k === 'KeyR') { if (run || mode === 'paused') restartRun(); }
+  else if (!run && !btn) { e.preventDefault(); if (mode === 'paused') resumeGame(); else if (mode === 'menu') startStreet(); }
 });
-addEventListener('keyup', e => {
-  keys[e.code] = false; keyAxis();
-  if (e.code === 'Space' || e.code === 'KeyJ') inp.grab = false;
-  if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { inp.skill = false; inp.skillRelease = true; }
+addEventListener('keyup', e => { if (e.code === 'Space' && inRun()) e.preventDefault(); lift(e.code); });
+addEventListener('pointerdown', e => { KB.type = e.pointerType; const pc = e.pointerType === 'mouse'; if (pc !== root.classList.contains('pc')) setPC(pc); }, true);
+hud.addEventListener('mousedown', e => { // phones send a pretend mouse click after a tap, which must not count
+  if (KB.type !== 'mouse') return; if (e.button === 1) { e.preventDefault(); return; } if (e.target.closest('button')) return;
+  if (e.button === 2 || e.button === 0 && !padsOn()) { e.preventDefault(); audioInit(); press('M' + e.button); }
 });
+addEventListener('mouseup', e => lift('M' + e.button));
+addEventListener('mousemove', () => { KB.idle = 0; });
+hud.addEventListener('contextmenu', e => { if (KB.type === 'mouse') e.preventDefault(); });
+document.addEventListener('click', e => { if (KB.type === 'mouse' && e.detail && document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); }); // so Space can't press the button you clicked last
+document.addEventListener('visibilitychange', () => { if (document.hidden) liftAll(); }); addEventListener('blur', liftAll);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('pc') && mode === 'play') pauseGame(); }); // Esc leaves full screen first, so it pauses too
+$('mPad').onclick = () => { save.pad = save.pad ? 0 : 1; persist(); setPC(true); };
+setPC(matchMedia('(hover: hover) and (pointer: fine)').matches);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', () => { if (mode === 'play') pauseGame(); });
 
@@ -3413,6 +3460,40 @@ function setLook(id) { // fetched once, then it's instant
 }
 function lighter() { if (!LK.on || LK.tier > 1) return; LK.tier++; LK.on.tier(LK.tier); rangesDirty = true; } // a phone that can't keep up loses shadows first, then small dressing
 const nextLook = () => setLook(LOOKS[(LOOKS.findIndex(l => l.id === LK.want) + 1) % LOOKS.length].id);
+/* ---------- save code ----------
+   Your progress as a line of text, for moving it to another device. Carries both saves: the prototypes' and the old version's. A pasted code can come from anywhere, so it's
+   only read as data: known fields, sane numbers, everything else is dropped, and nothing in it is ever shown. Loading keeps whichever result is better. */
+const OLD_KEY = 'city-swing-v1', WAY = /^(High|Middle|Low) (left|right|centre)$/;
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function cleanSave(s) {
+  s = obj(s); const o = { done: {}, best: {}, stars: {}, endless: {}, ways: {} };
+  for (const k of Object.keys(obj(s.done))) if (/^S\d\d?$/.test(k) && s.done[k]) o.done[k] = 1;
+  for (const k of Object.keys(obj(s.best))) if (/^[SD]\d\d?$/.test(k) && num(s.best[k], 5, 36000)) o.best[k] = +s.best[k].toFixed(2);
+  for (const k of Object.keys(obj(s.stars))) if (/^S\d\d?$/.test(k) && num(s.stars[k], 1, 7)) o.stars[k] = s.stars[k] | 0;
+  for (const k of Object.keys(obj(s.endless))) if (own(SKILLS, k) && num(s.endless[k], 1, 1e6)) o.endless[k] = Math.round(s.endless[k]);
+  for (const k of Object.keys(obj(s.ways))) if (/^D\d\d?$/.test(k)) { const w = {}; for (const n of Object.keys(obj(s.ways[k]))) if (WAY.test(n) && num(s.ways[k][n], 5, 36000)) w[n] = +s.ways[k][n].toFixed(2); o.ways[k] = w; }
+  if (Number.isInteger(s.skin) && num(s.skin, 0, SKINS.length - 1)) o.skin = s.skin; if (typeof s.eskill === 'string' && own(SKILLS, s.eskill)) o.eskill = s.eskill;
+  if (LOOKS.some(l => l.id === s.look)) o.look = s.look; return o;
+}
+const check = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const readOld = () => { try { return obj(JSON.parse(localStorage.getItem(OLD_KEY) || 'null')); } catch (e) { return {}; } };
+function saveCode() { const t = btoa(JSON.stringify([cleanSave(save), cleanSave(readOld())])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''); return 'CITYSWING1.' + t + '.' + check(t); }
+function loadCode(txt) { // true if it went in. Nothing changes unless the whole code is good
+  const m = /^CITYSWING1\.([\w-]+)\.([0-9a-z]+)$/.exec(String(txt).slice(0, 40000).replace(/\s/g, '')); if (!m || check(m[1]) !== m[2]) return false;
+  let d; try { d = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return false; } if (!Array.isArray(d)) return false;
+  const a = cleanSave(d[0]), b = cleanSave(d[1]); mergeSave(a); applySkin(save.skin); if (a.look && a.look !== LK.id) setLook(a.look); persist();
+  const o = readOld(), cur = cleanSave(o); // the old version's own save, by the same rule
+  for (const k in b.done) cur.done[k] = 1; for (const k in b.best) if (!(cur.best[k] <= b.best[k])) cur.best[k] = b.best[k]; for (const k in b.stars) cur.stars[k] |= b.stars[k]; for (const k in b.endless) cur.endless[k] = Math.max(cur.endless[k] || 0, b.endless[k]);
+  for (const k of ['skin', 'eskill']) if (k in b) o[k] = b[k]; for (const k of ['done', 'best', 'stars', 'endless']) o[k] = cur[k];
+  try { localStorage.setItem(OLD_KEY, JSON.stringify(o)); } catch (e) { return false; } refreshMenus(); return true;
+}
+const svSay = (t, box, code) => { $('svBox').style.display = 'flex'; $('svM').textContent = t; $('svT').style.display = box ? '' : 'none'; $('svGo').style.display = box && !code ? '' : 'none'; $('svT').value = code || ''; $('svT').readOnly = !!code; };
+$('mCopy').onclick = () => {
+  const code = saveCode(), hand = () => { svSay('Copy this whole code, then load it on the other device.', true, code); $('svT').focus(); $('svT').select(); };
+  try { navigator.clipboard.writeText(code).then(() => svSay('Save code copied. On the other device, open this menu and pick Load save code.'), hand); } catch (e) { hand(); }
+};
+$('mLoad').onclick = () => { svSay('Paste your save code here. Your better results are always kept.', true); $('svT').focus(); };
+$('svGo').onclick = () => { if (loadCode($('svT').value)) svSay('Save loaded. Your better results were kept.'); else $('svM').textContent = 'That code is damaged or not complete. Copy the whole code again. Nothing was changed.'; };
 /* ---------- resize ---------- */
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -3434,7 +3515,7 @@ function boot(data) {
 }
 scene.traverse(o => { o.frustumCulled = false; });
 artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
-window.__cs = { PROTOS, OLD, SK, WR, GR, setLook, useLook, LK, U, camera, renderer, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { PROTOS, OLD, SK, WR, GR, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>

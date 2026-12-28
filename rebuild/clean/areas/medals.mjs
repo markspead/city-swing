@@ -30,7 +30,7 @@ export const MEDALS = {
   'arches-taller': [14.8, 15.5, 18],
   'arches-low': [15.9, 17, 20.5],
   'arches-islands': [15.2, 17, 21.5],
-  'ridge': [21.2, 21.7, 27.5],
+  'alps': [18.5, 22, 32],
   'ridge-climb': [16.3, 17, 19.5],
   'ridge-thread': [16.1, 16.6, 19],
   'ridge-sides': [16.7, 17.5, 20.5],

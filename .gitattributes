@@ -5,3 +5,6 @@
 *.cjs text eol=lf
 *.md text eol=lf
 *.gz binary
+*.webp binary
+*.jpg binary
+*.woff2 binary

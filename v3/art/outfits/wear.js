@@ -31,11 +31,11 @@ void main(){
   #endif
 }`;
   const FS = `
-uniform sampler2D uMap; uniform vec3 uSunD; uniform vec3 uSunC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform float uExp; uniform float uGlow; uniform float uSh;
+uniform sampler2D uMap; uniform vec3 uSunD; uniform vec3 uSunC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform float uExp; uniform float uGlow; uniform float uSh; uniform float uPh;
 varying vec2 vU; varying vec3 vN; varying vec3 vW; varying vec3 vC; varying vec3 vC2; varying float vG; varying float vL; varying float vS;
 vec3 film(vec3 x){ x*=uExp; vec3 v=vec3(dot(x,vec3(.59719,.35458,.04823)),dot(x,vec3(.076,.90834,.01566)),dot(x,vec3(.0284,.13383,.83777))); v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081);
   x=clamp(vec3(dot(v,vec3(1.60475,-.53108,-.07367)),dot(v,vec3(-.10208,1.10813,-.00605)),dot(v,vec3(-.00327,-.07276,1.07602))),0.,1.); return mix(x*12.92,1.055*pow(x,vec3(1./2.4))-.055,step(.0031308,x)); }
-void main(){
+void main(){ if (uPh > 0. && fract((gl_FragCoord.x + gl_FragCoord.y) / uPh) > .42) discard;
   float sh = texture2D(uMap, vec2(vU.x, 1. - vU.y * .5)).r, mk = texture2D(uMap, vec2(vU.x, .5 - vU.y * .5)).r; sh = pow(sh, 2.2) * 2.; mk = pow(mk, 1.6);
   vec3 E = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, E) < 0.) N = -N;
   vec3 alb = mix(vC, vC2, clamp(mk * 1.15, 0., 1.)); float nl = max(0., dot(N, uSunD)), wrap = max(0., dot(N, uSunD) * .7 + .3), fr = 1. - max(0., dot(N, E));
@@ -47,7 +47,7 @@ void main(){
 }`;
   g.CitySwingOutfits = function (THREE, G) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z), root = new THREE.Group(), cache = {}, set0 = {}, lin = h => { const c = new THREE.Color(h); return V(...c.toArray().map(x => x * x * (x * .305306 + .682171) + x * .012523)); };
-    const U = { ...(G.UB || {}), uB: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, uCol: { value: Array.from({ length: 12 }, () => V(1, 1, 1)) }, uCol2: { value: Array.from({ length: 12 }, () => V(1, 1, 1)) }, uFx: { value: new THREE.Vector4() }, uFy: { value: new THREE.Vector4() }, uT: { value: 0 }, uLit: { value: new Array(NB).fill(0) }, uGl: { value: new Array(12).fill(0) }, uEdge: { value: .0022 }, uMap: { value: null }, uGlow: { value: 1 }, uSh: { value: 1 }, uExp: { value: 1.05 },
+    const U = { ...(G.UB || {}), uB: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, uCol: { value: Array.from({ length: 12 }, () => V(1, 1, 1)) }, uCol2: { value: Array.from({ length: 12 }, () => V(1, 1, 1)) }, uFx: { value: new THREE.Vector4() }, uFy: { value: new THREE.Vector4() }, uT: { value: 0 }, uLit: { value: new Array(NB).fill(0) }, uGl: { value: new Array(12).fill(0) }, uEdge: { value: .0022 }, uPh: { value: 0 }, uMap: { value: null }, uGlow: { value: 1 }, uSh: { value: 1 }, uExp: { value: 1.05 },
       uSunD: { value: V(-.55, .74, -.30).normalize() }, uSunC: { value: V(2.5, 2.05, 1.55) }, uSkyC: { value: V(.62, .74, .86) }, uGndC: { value: V(.46, .36, .28) } };
     const BGL = G.BGL || '', D = BGL ? {} : { NOBEND: 1 };
     const mat = new THREE.ShaderMaterial({ uniforms: U, defines: { ...D }, vertexShader: BGL + VS, fragmentShader: FS, side: THREE.DoubleSide });

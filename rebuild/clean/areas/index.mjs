@@ -5,6 +5,8 @@ import { CITY } from './city.mjs'; import { DESERT } from './desert.mjs'; import
 for (const [i, change] of fixes) Object.assign(district.pieces[0].at[i], change);
 // past the goal the top of the cliff closes to its full width, so whoever flies on in endless mode arrives on the next place's ground and not under it
 cliff.pieces.push({ kit: 'put', at: [{ x: -70, z: 1335, w: 42, d: 150, h: 233.9, y0: 0, level: 0, roof: 1, cliff: 1, kind: 'rock', tone: 2 }] });
+// behind the last row the district goes on: nobody gets there
+district.pieces.push({ kit: 'beyond', from: -10, to: 1290, h: [22, 84], w: [22, 42], d: [20, 34], gap: 27, near: 116 });
 export const SECTIONS = { district: { area: 'city', name: 'Open district', ...district }, cliff: { area: 'city', name: 'Wind cliff', ...cliff }, ...CITY, ...DESERT, ...MOUNTAINS, ...JUNGLE, ...ICE, ...SHIPYARD, ...DUNES, ...ATLANTIS, ...STEAM, ...PROOF };
 // the levels stand beside the places, but endless mode never goes through them
 for (const L of Object.values(ROWS)) for (const l of L) if (typeof l !== 'string') SECTIONS[l[0] + '-' + l[1]] = make(SECTIONS[l[0]], l[1], l[2]);

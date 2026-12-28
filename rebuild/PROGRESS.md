@@ -13,6 +13,31 @@
 
 Newest entry on top.
 
+## The finished art: the city
+
+Branch `rebuild-art`. The finished Cardboard look now draws the game, in all six city places. The shader look from before is still there and shows until the files have come, or if they can't be loaded.
+
+**How it fits together**
+- `rebuild/art/<look>/` holds the art as plain scripts, so the page still opens with a double click: `look.js` (the drawing code), `kit-base.js`, one `kit-<area>.js` for each area's own pieces, and `finish-<area>.js` for what was baked (pieces, colour, light).
+- `tools/take-look.mjs` makes `look.js` and the kits from the art's own files, `tools/take-finish.py` packs a baked area. Never change the results by hand. When the art changes in a way the script doesn't know, it stops and says where.
+- The art was drawn for the old game, where a straight world was bent while it was drawn. The script changes that one thing: each piece is put down turned, and at the height of the land, together with the box it belongs to. So everything is still drawn where it can be hit.
+- `clean/styles/finished.mjs` tells the look what stands where. `clean/shell/stage.mjs` hands over to it and only keeps the land, the camera, the figure and the speed lines.
+
+**Sizes**
+- To start: 0.7 MB for the look and its common pieces. The city: 1.8 MB, fetched while he is in the menu. In a phone's memory the city's pictures take about 56 MB.
+
+**Checks**
+- `tests/all.mjs`: all 104 good, `THE SAME: 81 runs, largest difference 0`.
+- Road flicker in the open district at 140 m/s: 0.20% of the looks (limit 1%). It was over the limit at first: the painted lines of the new streets were cut hard, and thin strings threw shadows. Both fixed.
+- 62 to 65 draws and up to 87,000 triangles in the city. **The draws are over the limit of 60** until the figure is replaced: he alone takes about 11 to 20, a finished outfit takes 2. When the shadows are redrawn, every 16 m, that one picture takes about 15 draws more.
+- The built page was started and flown in Node with a software picture (`three.js` and all files as they are). **It hasn't been in a real browser, on a graphics card or on a phone.** `tests/see.mjs` and `tests/way.mjs` need Chrome and are still to be run.
+
+**Chosen where it was open**
+- The open district got rows of boxes behind its edge, like on the approved picture. Nobody can get there. Its layout, and both ghosts, are unchanged.
+- Pins stand on lolly sticks where the game has a pole. The art had them floating.
+- Under a roof the lamp shines through it, so the drain and the tunnel are lit and their pieces throw shadows. The drain has paper water, the tunnel its lit strips.
+- The wind cliff uses the canyon's torn sheets.
+
 ## The camera at top speed and the road flicker, measured
 
 **Camera** (`tests/camera.mjs`, now part of `all.mjs`): the developer's recordings at about 200 pictures a second, and made-up flights at 140 m/s and 180 pictures a second with side dashes left, right and chained, hard steering, and a slam into a wall. For the phone and the wide view.

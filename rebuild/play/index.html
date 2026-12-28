@@ -1224,6 +1224,8 @@ return { STEAM }; })();
 for (const [i, change] of fixes) Object.assign(district.pieces[0].at[i], change);
 // past the goal the top of the cliff closes to its full width, so whoever flies on in endless mode arrives on the next place's ground and not under it
 cliff.pieces.push({ kit: 'put', at: [{ x: -70, z: 1335, w: 42, d: 150, h: 233.9, y0: 0, level: 0, roof: 1, cliff: 1, kind: 'rock', tone: 2 }] });
+// behind the last row the district goes on: nobody gets there
+district.pieces.push({ kit: 'beyond', from: -10, to: 1290, h: [22, 84], w: [22, 42], d: [20, 34], gap: 27, near: 116 });
 const SECTIONS = { district: { area: 'city', name: 'Open district', ...district }, cliff: { area: 'city', name: 'Wind cliff', ...cliff }, ...CITY, ...DESERT, ...MOUNTAINS, ...JUNGLE, ...ICE, ...SHIPYARD, ...DUNES, ...ATLANTIS, ...STEAM, ...PROOF };
 // the levels stand beside the places, but endless mode never goes through them
 for (const L of Object.values(ROWS)) for (const l of L) if (typeof l !== 'string') SECTIONS[l[0] + '-' + l[1]] = make(SECTIONS[l[0]], l[1], l[2]);
@@ -1547,12 +1549,70 @@ vec3 marked(vec3 c, vec2 uv, vec2 wh, float side, float kind, float px){ if(kind
 float rim(vec2 uv, vec2 wh){ return min(min(uv.x,wh.x-uv.x),min(uv.y,wh.y-uv.y)); }
 `;
 return { noise, runner, gear, hoop, NOISE, FORMS }; })();
-/* clean/styles/cardboard.mjs */ const $40 = (() => { const { makeStyle } = $37; const { kit } = $38; const { noise, runner } = $39;
+/* clean/styles/finished.mjs */ const $40 = (() => { 
+// A finished look: the art's own drawing code (rebuild/art/<look>/look.js) with its pieces, fitted to the world as it stands. It draws every box the world has, at the size and place you can hit,
+// dressed as what fits it best. Nothing here changes the world. The files come when they are needed: one for the look, one or two for each area.
+const LANDMARKS = { milk: [14, 62], matchbox: [20, 42], clock: [13, 56], parcels: [19, 17], juice: [14, 46] }; // how wide and high the first box of each is: it says how big the landmark stands here
+// what the art calls each place: that decides its ground, light and air
+const PLACE = { district: 'street', plunge: 'street', drain: 'drain', tunnel: 'tube', rooftops: 'street', cliff: 'opencanyon', canyon: 'opencanyon', gorge: 'gorge', arches: 'arches', ridge: 'ridge', slope: 'slope', cable: 'valley', treetops: 'treetops', river: 'falls', temple: 'inside', halls: 'ice', stream: 'icestream', shaft: 'iceshaft', docks: 'dock', stacks: 'yard', harbor: 'harbor', ribs: 'dunes', sunken: 'sunken', under: 'temple', coral: 'reef', wrecks: 'wrecks', trench: 'trench', airships: 'docks', gears: 'gears', tower: 'clock', proof: 'opencanyon' };
+const NAMES = { ice: 'ice', shipyard: 'shipyard', dunes: 'dunes', atlantis: 'atlantis', steam: 'steam', desert: 'desert', mountains: 'mountains', jungle: 'jungle' };
+function finished(THREE, look, has) { // has: the areas that have a baked finish
+  const box = () => window.WhiplineArt ||= {}, loads = new Map(), F = { live: false, failed: false, base: '../art/' }; let E = null, L = null, dirty = true, sum = '', held = new Map(), solids = [], lastZ = -1e9;
+  const file = name => { let p = loads.get(name); if (!p) loads.set(name, p = new Promise((ok, no) => { if (box()[name]) return ok(box()[name]); const e = document.createElement('script'); e.src = F.base + name + '.js'; e.onload = () => box()[name] ? ok(box()[name]) : no(new Error(name)); e.onerror = () => { loads.delete(name); e.remove(); no(new Error(name)); }; document.head.append(e); })); return p; };
+  const bytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
+  // pictures. three: the light holds three grey pictures side by side, which go into red, green and blue
+  F.picture = async (src, three) => { const im = new Image(); im.src = src; await im.decode(); let t; if (three) { const w = im.width / 3, h = im.height, c = document.createElement('canvas'); c.width = im.width; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, h).data, o = new Uint8Array(w * h * 4); for (let j = 0; j < h; j++) { let a = (h - 1 - j) * w * 4; for (let i = 0; i < w; i++, a += 4) { const k = (j * im.width + i) * 4; o[a] = d[k]; o[a + 1] = d[k + w * 4]; o[a + 2] = d[k + w * 8]; o[a + 3] = 255; } } c.width = 1; t = new THREE.DataTexture(o, w, h); t.magFilter = THREE.LinearFilter; } else t = new THREE.Texture(im); t.needsUpdate = true; return t; };
+  // e: renderer, scene, cam, zero, small (a phone). done is called when something new can be drawn
+  F.begin = async (e, done) => { E = e; F.done = done; if (F.live || F.busy) return; F.busy = true; try {
+      const [create, kit] = await Promise.all([file(look + '/look').catch(() => file(look)), file(look + '/kit-base')]); G.small = e.small; L = create(THREE, Object.assign(G, { renderer: e.renderer, scene: e.scene, camera: e.cam, zero: e.zero, pack: { meta: kit.meta, bin: bytes(kit.bin), paper: kit.paper, css: '' } })); await L.load(); F.L = L; F.root = L.root; F.live = true; dirty = true; F.ropeColor(); E.renderer.compile(L.root, E.cam); if (F.next) area(F.next); done();
+    } catch (err) { F.failed = true; console.warn('The finished look did not load, the plain one stays.', err.message); } F.busy = false; };
+  const G = { UB: { uLevel: { value: 0 } }, BGL: 'uniform float uLevel; vec2 bT; float bendY(float z){ return 0.; } vec3 bendP(vec3 w){ bT=vec2(0.,1.); return w; }\n', sun: 0, picture: (s, k) => F.picture(s, k !== undefined), pathAt() {}, bend(v) { E.W.along(v.x, 0, v.z, q); return v.set(q.x - E.zero.X, v.y + E.W.land(v.z), q.z - E.zero.Z); }, along(x, z) { return spot({ x, z }); }, way(z, o) { E.W.along(o.x, o.y, z, q); o.X = q.x; o.Y = q.y; o.Z = q.z; o.head = q.h; return o; } }, q = {}, seen = { rush: null, wind: null, next: null }, back = new THREE.Vector3(), vel = new THREE.Vector3(), bits = [];
+  // where something stands: its real place, which way it faces, the land under it and how that slopes
+  const spot = o => { const W = E.W; W.along(o.x, 0, o.z, q); o.X = q.x; o.Z = q.z; o.head = q.h; const s = W.at(o.z), g = (x, z) => s.y0 + s.ground(x, z - s.z0); o.Y = g(o.x, o.z); o.gx = (g(o.x + 4, o.z) - g(o.x - 4, o.z)) / 8; o.gz = (g(o.x, o.z + 4) - g(o.x, o.z - 4)) / 8; return o; };
+  const kindOf = s => PLACE[(s.spec.like || s.spec.id || '').split('-')[0]] || 'street';
+  // a box of the world as the look sees it. x and z are counted along the way, y from the land under it
+  function dress(s, sec) { const o = spot({ s, x: s.x, z: s.z, hx: s.hx, hy: s.hy, hz: s.hz, side: s.side }); if (s.X !== undefined && !s.mover) { o.X = s.X; o.Z = s.Z; o.head = s.turn; } o.y = s.Y - o.Y; cut(o); if (s.smash) o.smash = true; if (s.boing) { o.boing = s.boing; if (s.kind === 'air') o.air = 1; else o.market = true; }
+    if (s.look && LANDMARKS[s.look]) { const [w] = LANDMARKS[s.look]; o.lm = s.look; o.lk = s.hx * 2 / w; o.ox = o.oz = 0; } else if (s.look === 'goal' || s.kind === 'goal') o.role = 'part'; o.kind = s.kind; o.tone = s.tone; const k = kindOf(sec); o.place = k; if (/rock|cave|tooth|stone/.test(s.kind) || s.land) o.rock = true; if (s.kind === 'caveroof') o.lid = true; if (k === 'tube' && s.kind === 'cave') { o.rock = false; o.wall = true; } return o; }
+  // what is buried under the land isn't part of the picture on the box: the print starts where the ground does
+  const cut = o => { const top = o.y + o.hy, low = -0.4 - Math.abs(o.gx) * o.hx - Math.abs(o.gz) * o.hz; if (o.y - o.hy < low - 0.8 && top > low + 1) { o.hy = (top - low) / 2; o.y = low + o.hy; } return o; };
+  const listOf = s => { let v = held.get(s); if (v) return v; held.set(s, v = { solids: s.solids.filter(q => !q.late).map(q => q.art = dress(q, s)), back: s.deco.map(d => spot({ x: d.x, z: d.z, y: 0, sx: d.hx * 2, sy: d.hy * 2, sz: d.hz * 2, d })), anchors: s.anchors.map(a => pin(a, s)), secs: null }); for (const b of v.back) { b.y = b.d.Y - b.Y; b.hx = b.sx / 2; b.hy = b.sy / 2; b.hz = b.sz / 2; cut(b); b.sy = b.hy * 2; } v.back.sort((a, b) => a.z - b.z); return v; };
+  function pin(a, sec) { const o = spot({ a, x: a.lx, z: a.lz }), up = a.up - a.Y; o.y = a.Y - o.Y; if (a.on === 'pole') { o.foot = a.foot !== null ? a.foot - o.Y : -1; o.top = a.mast ? up + o.y : o.y - 0.4; } else if (a.wire) { const d = a.up - a.wire[1][1] - o.Y; o.wire = a.wire.map(w => [w[0], w[1] + d]); } else if (a.on === 'arm') { const w = a.owner, e = w ? w.x - Math.sign(w.x - a.lx) * w.hx : Math.sign(a.lx) * 88; if (Math.abs(e - a.lx) < 40) o.from = e; } else if (a.on === 'under' || a.on === 'tooth') o.rock = true; return o; }
+  // the pieces of an area, and its baked finish if it has one; what nobody needs any more goes
+  const parts = new Map(); async function area(id) { if (parts.has(id)) return; parts.set(id, 'loading'); try { if (NAMES[id]) { const k = await file(look + '/kit-' + id); L.addKit(id, { meta: k.meta, bin: bytes(k.bin) }); } if (has.includes(id)) { const b = await file(look + '/finish-' + id); await L.loadBaked({ id, json: b.json, bin: bytes(b.bin), color: b.color, light: b.light }); } parts.set(id, 'here'); dirty = true; if (E.W && E.W.at(lastZ).spec.area === id) L.snap(); E.renderer.compile(L.root, E.cam); if (F.done) F.done(id); } catch (err) { parts.set(id, 'failed'); console.warn('No finished pieces for', id, err.message); } }
+  F.soon = id => { F.next = id; if (F.live) area(id); }; F.waiting = () => F.busy || [...parts.values()].includes('loading');
+  F.world = W => { E.W = W; held.clear(); dirty = true; L.snap(); if (seen.rush) L.rushSet(null); if (seen.wind) L.windSet(null); seen.rush = seen.wind = null; };
+  F.gone = s => { held.delete(s); dirty = true; };
+  F.land = s => L.land(s.z0);
+  F.refresh = () => { dirty = true; };
+  // one picture: p where he is, shown which sections are seen
+  F.frame = (dt, W, p, shown, view) => {
+    const cur = W.at(p.z), ids = new Set(W.secs.map(s => s.spec.area)); for (const id of ids) if (!parts.has(id)) { area(id); break; } if (parts.size > (E.small ? 2 : 4)) for (const [id, st] of parts) if (st === 'here' && !ids.has(id)) { L.dropArea(id); parts.delete(id); dirty = true; break; }
+    G.sun = W.along(0, 0, cur.z0 + cur.long * 0.5, q).h; // the lamp stands still over a section and turns with the way from one to the next
+    let n = 0, mv = []; for (let i = W.lo; i < W.hi; i++) { const s = W.solids[i]; if (s.gone || s.moved || s.sink && s.t) n += i + 1; if ((s.moved || s.sink && s.t || s.mover) && !s.gone) mv.push(s); } let pk = 0; for (const c of W.pickups) { if (c.taken) pk++; if (c.go && !c.taken) mv.push(c); if (c.go) pk += 100; } const sig = n + '/' + pk + '/' + shown.map(s => s.id).join(); if (sig !== sum) { sum = sig; dirty = true; }
+    if (dirty || Math.abs(p.z - lastZ) >= 8) { const V = { solids: [], back: [], anchors: [], pickups: [], props: [], secs: [], z: p.z }; for (const s of shown) { const v = listOf(s); for (const o of v.solids) if (o.z + o.hz > p.z - 40 && o.z < p.z + 760) { const c = o.s; if (!(c.gone || c.moved || c.sink && c.t || c.mover)) V.solids.push(o); } for (const o of v.back) if (o.z > p.z - 40 && o.z < p.z + 560) V.back.push(o); for (const o of v.anchors) { o.gone = !!o.a.gone; if (o.z > p.z - 30 && o.z < p.z + 560) V.anchors.push(o); } V.secs.push({ z0: s.z0, z1: s.z0 + s.long, hw: 88, kind: kindOf(s), ways: s.spec.ways }); }
+      for (const c of W.pickups) if (!c.taken && !c.go && c.lz > p.z - 20 && c.lz < p.z + 270) { const o = spot({ x: c.lx, z: c.lz }); o.y = c.Y - o.Y; V.pickups.push(o); } if (W.goal && !W.at(W.goal.z).solids.some(s => s.kind === 'goal')) { const o = spot({ kind: 'lm_clock', x: W.goal.x, y: 0, z: W.goal.z + 8, s: 1.5, far: 900 }); V.props.push(o); }
+      if (dirty) L.refresh(); dirty = false; L.range(V); lastZ = p.z; }
+    L.moving(mv.filter(s => s.hx).map(s => { const o = s.art || (s.art = dress(s, s.sec)); spot(Object.assign(o, { x: s.x, z: s.z, hx: s.hx, hy: s.hy, hz: s.hz })); o.X = s.X ?? o.X; o.Z = s.Z ?? o.Z; o.head = s.turn ?? o.head; o.y = W.Y(s) - o.Y; return o; }), p.z);
+    for (const s of mv) if (s.mover && s.mover.kind === 'swing') L.string(s.art, s.x, s.art.y + s.hy, s.mover.x, s.mover.top + (s.sec.road ? 0 : s.sec.y0) - s.art.Y);
+    for (const f of W.leaning) if (Math.abs(f.z - p.z) < 700) { const o = f.art ||= { x: f.x, z: f.z, w: f.w, h: f.h, d: f.d, side: f.side }; spot(o); o.ang = f.laid ? Math.PI / 2 : f.ang; o.lies = f.laid ? 5 : 0; o.y = f.y0 + W.up(f.z) - o.Y; L.tower(o); }
+    const R = W.rush && !(view.m.RUS.taken && view.m.rushSeen === W.rush && view.m.RUS.w <= 0) ? W.rush : null; if (R !== seen.rush) { seen.rush = R; if (R) { const o = spot({ x: R.x, z: R.z }); o.y = R.Y - o.Y; o.floor = 0; L.rushSet(o); } else L.rushSet(null); } if (R) L.rushFrame(dt, p.z, !!view.m.RUS.taken);
+    const w = W.wind; if (w !== seen.wind) { seen.wind = w; L.windSet(w ? { rings: W.rings.filter(r => r.sec === cur).map(ring), at: (z, o) => { w.at(z, o); }, z0: w.from, z1: w.to } : null); if (w) for (const r of W.rings) if (r.sec === cur) r.art.r = r; }
+    if (w || view.m.WD.t > 0) { let next = null; for (const r of W.rings) if (r.art) { r.art.hit = r.hit; if (!next && !r.hit && r.z > p.z) next = r.art; } const t = view.m.WD.t; L.windFrame(dt, { next, z: p.z, k: t / 3, left: t, back: view.back(back), vel: view.vel(vel), bank: view.bank || 0 }); }
+    bits.length = 0; for (const b of view.bits) bits.push(b); L.loose(bits);
+    L.U.uGy.value = W.land(p.z); L.frame(dt, { z: p.z, ready: view.ready });
+  };
+  const ring = r => { const o = r.art = { x: r.x, y: r.y, z: r.z, X: r.X, Y: r.Y, Z: r.Z, Y0: E.W.land(r.z), hit: r.hit }, a = {}, b = {}, w = E.W.wind; w.at(r.z - 1, a); G.way(r.z - 1, a); w.at(r.z + 1, b); G.way(r.z + 1, b); const x = b.X - a.X, y = b.Y - a.Y, z = b.Z - a.Z, l = Math.hypot(x, y, z); o.tx = x / l; o.ty = y / l; o.tz = z / l; return o; };
+  const rc = []; F.ropeColor = (a, b) => { if (a) { rc[0] = a; rc[1] = b; } if (L && rc[0]) [L.U.uRa, L.U.uRb].forEach((u, i) => { const c = new THREE.Color(rc[i]); u.value.set(...[c.r, c.g, c.b].map(v => v * v * (v * 0.305306 + 0.682171) + v * 0.012523)); }); };
+  F.rope = (points, gold) => L.ropeLine(points, gold); F.moved = () => { if (L) { dirty = true; L.shadows(); } };
+  return F;
+}
+return { PLACE, finished }; })();
+/* clean/styles/cardboard.mjs */ const $41 = (() => { const { makeStyle } = $37; const { kit } = $38; const { noise, runner } = $39; const { finished } = $40;
 // Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
-  
+   
 function cardboard(K) {
   const { THREE } = K, tex = noise(THREE), KIT = kit(THREE);
-  return makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
+  const style = makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
     glsl: {
       lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.02,0.42,dot(n,normalize(vec3(0.40,0.86,-0.32)))); vec3 a=mix(vec3(0.34,0.27,0.24),vec3(0.42,0.52,0.60),n.y*0.5+0.5)+vec3(0.20,0.11,0.05)*max(0.0,-n.x); a=mix(a,vec3(0.52,0.42,0.33)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.05+vec3(1.62,1.40,1.06)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.5)); }`,
       box: `float bx(vec2 p, vec2 h){ vec2 d=abs(p)-h; return max(d.x,d.y); }
@@ -1592,9 +1652,10 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
     }),
     hero: runner
   });
+  style.art = finished(THREE, 'cardboard', ['city', 'ice', 'shipyard']); const plain = style.ropeColor; style.ropeColor = (a, b) => { plain(a, b); style.art.ropeColor(a, b); }; return style;
 }
 return { cardboard }; })();
-/* clean/styles/concrete.mjs */ const $41 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
+/* clean/styles/concrete.mjs */ const $42 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
 // Concrete. Heavy cast blocks with the marks of the boards they were poured in, rain stains, deep windows and rusty iron, under a wide grey sky.
  
 const concrete = K => makeStyle(K, { id: 'concrete', name: 'Concrete', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
@@ -1613,7 +1674,7 @@ const concrete = K => makeStyle(K, { id: 'concrete', name: 'Concrete', uniforms:
   }, fixed: { post: '#7d766d', load: '#b8862f' }, postColor: '#7d766d', pointColor: '#e8331f',
   shapes: T => { const { THREE, Cut, C, mx, bar } = T, R = C('#e8331f'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.95, 0.27, 8, 20), R).add(bar(0.5, 0.9, 0.5), C('#f3ead8'), mx([0, 1.2, 0])).geo, wheel: gear(T, '#8d8579', '#7c4a30'), ring: hoop(T, '#e9e2d4', '#c5562f'), goal: new Cut().add(bar(5, 14, 5), C('#cfc6b6'), mx([0, 7, 0])).add(bar(6.4, 1.2, 6.4), C('#b8321c'), mx([0, 11, 0])).add(new THREE.CylinderGeometry(3.4, 3.4, 1.2, 24), C('#f2b632'), mx([0, 17.2, 0], [Math.PI / 2, 0, 0])).geo }; }, hero: runner });
 return { concrete }; })();
-/* clean/styles/giants.mjs */ const $42 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
+/* clean/styles/giants.mjs */ const $43 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
 // Stone giants. A world someone huge has carved: mossy blocks with beaded borders and sleeping faces, gold set into the stone, giants on the horizon, low warm sun.
  
 const giants = K => makeStyle(K, { id: 'giants', name: 'Stone giants', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
@@ -1637,7 +1698,7 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
   shapes: T => { const { THREE, Cut, C, mx, bar } = T, G = C('#ffb51f'), P = C('#f2481a'), S = C('#c9c3a0'), E = C('#4a4d38'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.98, 0.30, 7, 12), P).add(new THREE.OctahedronGeometry(0.55), C('#ffd04a')).geo, wheel: gear(T, '#a9a383', '#c99a34', 10), ring: hoop(T, '#ffc64a', '#8f9c74', 12),
     goal: new Cut().add(bar(12, 3, 9), S, mx([0, 1.5, 0])).add(bar(8.5, 11, 7), S, mx([0, 8.5, 0])).add(bar(9.6, 2, 8), G, mx([0, 15, 0])).add(bar(1.6, 4.2, 1.4), S, mx([0, 8, 3.9])).add(bar(2.2, 0.8, 0.5), E, mx([-2.3, 10, 3.6])).add(bar(2.2, 0.8, 0.5), E, mx([2.3, 10, 3.6])).add(bar(3.6, 0.7, 0.5), E, mx([0, 4.9, 3.6])).add(bar(1.6, 4.2, 1.4), S, mx([0, 8, -3.9])).add(bar(2.2, 0.8, 0.5), E, mx([-2.3, 10, -3.6])).add(bar(2.2, 0.8, 0.5), E, mx([2.3, 10, -3.6])).add(bar(3.6, 0.7, 0.5), E, mx([0, 4.9, -3.6])).geo }; }, hero: runner });
 return { giants }; })();
-/* clean/styles/lamplit.mjs */ const $43 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
+/* clean/styles/lamplit.mjs */ const $44 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
 // Lamplit. The same places after dark: moonlight from above, lamplight from the streets, windows with someone home, lanterns to grab.
  
 const lamplit = K => makeStyle(K, { id: 'lamplit', name: 'Lamplit', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
@@ -1659,7 +1720,7 @@ const lamplit = K => makeStyle(K, { id: 'lamplit', name: 'Lamplit', uniforms: { 
   shapes: T => { const { THREE, Cut, C, mx, bar } = T, L = C('#ffc24d'), D = C('#7a3d12'), cap = new THREE.CylinderGeometry(0.35, 0.95, 0.5, 8); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.CylinderGeometry(0.78, 0.62, 1.35, 8), L).add(cap, D, mx([0, 0.9, 0])).add(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 8), D, mx([0, -0.75, 0])).add(new THREE.TorusGeometry(0.34, 0.09, 6, 12), D, mx([0, 1.4, 0])).geo, wheel: gear(T, '#8f7340', '#d9a24a'), ring: hoop(T, '#ffd27a', '#2f7f8c'),
     goal: new Cut().add(new THREE.CylinderGeometry(2.4, 3.8, 12, 12), C('#d8cbb0'), mx([0, 6, 0])).add(new THREE.CylinderGeometry(3.0, 3.15, 2.4, 12), C('#b4631b'), mx([0, 5.4, 0])).add(new THREE.CylinderGeometry(3.6, 3.6, 0.6, 12), C('#3a4a50'), mx([0, 12.3, 0])).add(new THREE.CylinderGeometry(2.0, 2.0, 3.4, 12), C('#ffdc7a'), mx([0, 14.2, 0])).add(new THREE.ConeGeometry(2.9, 2.6, 12), C('#b4631b'), mx([0, 17.2, 0])).geo }; }, hero: runner });
 return { lamplit }; })();
-/* clean/styles/habitat.mjs */ const $44 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
+/* clean/styles/habitat.mjs */ const $45 = (() => { const { makeStyle } = $37; const { FORMS, NOISE, gear, hoop, noise, runner } = $39;
 // Space habitat. The same places built inside a turning station: white panels, orange marks, lit strips, planted decks, and the land curving up over your head.
  
 const habitat = K => makeStyle(K, { id: 'habitat', name: 'Space habitat', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
@@ -1684,12 +1745,12 @@ const habitat = K => makeStyle(K, { id: 'habitat', name: 'Space habitat', unifor
   shapes: T => { const { THREE, Cut, C, mx, bar } = T, O = C('#ff6a14'), W = C('#f7fbff'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.98, 0.25, 8, 6), O).add(new THREE.IcosahedronGeometry(0.46, 1), W).geo, wheel: gear(T, '#dfe7ec', '#e8590f', 8), ring: hoop(T, '#ffffff', '#ff7a1f', 18),
     goal: new Cut().add(new THREE.CylinderGeometry(3.6, 4.6, 2, 8), C('#c7d3de'), mx([0, 1, 0])).add(new THREE.CylinderGeometry(1.4, 2.0, 12, 8), W, mx([0, 8, 0])).add(new THREE.TorusGeometry(4.2, 0.5, 8, 24), O, mx([0, 12, 0], [Math.PI / 2, 0, 0])).add(bar(8.4, 0.4, 0.4), W, mx([0, 12, 0])).add(bar(0.4, 0.4, 8.4), W, mx([0, 12, 0])).add(new THREE.IcosahedronGeometry(1.9, 1), C('#ffd23f'), mx([0, 16, 0])).geo }; }, hero: runner });
 return { habitat }; })();
-/* clean/styles/index.mjs */ const $45 = (() => { const { grey } = $37; const { cardboard } = $40; const { concrete } = $41; const { giants } = $42; const { lamplit } = $43; const { habitat } = $44;
+/* clean/styles/index.mjs */ const $46 = (() => { const { grey } = $37; const { cardboard } = $41; const { concrete } = $42; const { giants } = $43; const { lamplit } = $44; const { habitat } = $45;
 // All styles there are. Each is made when it is first picked.
      
 const STYLES = { cardboard: { name: 'Cardboard', make: cardboard }, concrete: { name: 'Concrete', make: concrete }, giants: { name: 'Stone giants', make: giants }, lamplit: { name: 'Lamplit', make: lamplit }, habitat: { name: 'Space habitat', make: habitat }, grey: { name: 'Grey boxes', make: grey } };
 return { STYLES }; })();
-/* clean/rewards/save.mjs */ const $46 = (() => { 
+/* clean/rewards/save.mjs */ const $47 = (() => { 
 // What he has reached, kept in one place on this device, in the form the interface reads. Versioned. The old build's save is read and never written; a worse time never replaces a better one.
 const KEY = 'city-swing-2', OLD = 'city-swing-lab', V = 2, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, SKILLS = ['dash', 'jump', 'glide', 'sling'], LEVEL = /^[a-z]{2,10}([1-9]|1[0-5])$/;
 // only known fields and sane numbers get in, wherever they come from
@@ -1707,7 +1768,7 @@ function createSave(store, medals) {
     load(txt, q) { const m = /^(WHIPLINE1|CITYSWING1)\.([\w-]+)\.([0-9a-z]+)$/.exec(String(txt).slice(0, 80000).replace(/\s/g, '')); if (!m || sum(m[2]) !== m[3]) return false; let d; try { d = JSON.parse(atob(m[2].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return false; } join(q, m[1] === 'WHIPLINE1' ? clean(d) : fromOld(Array.isArray(d) ? { fix: 1, ...obj(d[0]) } : {}, medals)); keep(q); return true; } }; // true if it went in. Codes of the build before this one work too
 }
 return { fromOld, createSave }; })();
-/* clean/shell/camera.mjs */ const $47 = (() => { 
+/* clean/shell/camera.mjs */ const $48 = (() => { 
 // The camera of the frozen game, build 44, with one change: when something stands between him and the lens it never comes closer than 4.5 m. It goes up or aside instead, over a quarter of a second.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6, ahead: 8, near: 4.5 };
@@ -1737,7 +1798,7 @@ function createCamera(chance = Math.random) {
   return C;
 }
 return { LENS, createCamera }; })();
-/* clean/shell/controls.mjs */ const $48 = (() => { 
+/* clean/shell/controls.mjs */ const $49 = (() => { 
 // Thumbs, keys and mouse fill in one small record: x, y, grab, skill, press, let, side. The movement never knows which it was.
 // On a PC the mouse steers, always. A and D only dash to the side. W and S do nothing. The arrows steer for someone without a mouse.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -1773,7 +1834,7 @@ function createControls(page, on) { // on: running(), pause(), touch() (first pr
   return C;
 }
 return { createControls }; })();
-/* clean/shell/sound.mjs */ const $49 = (() => { 
+/* clean/shell/sound.mjs */ const $50 = (() => { 
 // Every sound is made here, from tones and noise. Nothing to load.
 function createSound() {
   let A = null, out = null, wind = null, noiseB = null; const S = { on: true, loud: 0.5 };
@@ -1786,7 +1847,7 @@ function createSound() {
   S.play = (what, ...a) => { if (P[what]) P[what](...a); }; S.volume = v => { S.on = v > 0; S.loud = v * v * 0.78; if (out) out.gain.value = S.loud; }; S.sleep = () => { if (wind) wind.g.gain.setTargetAtTime(0, A.currentTime, 0.05); }; return S;
 }
 return { createSound }; })();
-/* clean/shell/hero.mjs */ const $50 = (() => { 
+/* clean/shell/hero.mjs */ const $51 = (() => { 
 // The figure: joints, and the poses he takes. What hangs on the joints is the style's business.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, KEYS = ['aLx', 'aLz', 'eL', 'aRx', 'aRz', 'eR', 'lLx', 'lLz', 'kL', 'lRx', 'lRz', 'kR', 'tx', 'tz', 'hx', 'hy'];
 function createHero(THREE) {
@@ -1812,7 +1873,7 @@ function createHero(THREE) {
   return H;
 }
 return { createHero }; })();
-/* clean/shell/rope.mjs */ const $51 = (() => { 
+/* clean/shell/rope.mjs */ const $52 = (() => { 
 // The rope you see. The swing itself is exact; this is the line drawn between hand and point: thrown out with a wave running down it, a belly while it's slack, straight as it takes his weight, loose when he lets go.
 function createRope(THREE, n = 14) {
   const V = () => new THREE.Vector3(), P = Array.from({ length: n + 1 }, V), O = Array.from({ length: n + 1 }, V), D = Array.from({ length: n + 1 }, V), a = V(), b = V(), c = V(), T = V(), end = V(), R = { points: D, on: 0, shot: 0, back: 0, end }; let len = 0, was = 0, taut = 0, tw = 0, landed = false;
@@ -1829,32 +1890,33 @@ function createRope(THREE, n = 14) {
   return R;
 }
 return { createRope }; })();
-/* clean/shell/stage.mjs */ const $52 = (() => { 
+/* clean/shell/stage.mjs */ const $53 = (() => { 
 // Puts the world on the screen: one batch per section for each kind of thing, one shared batch for whatever moves. Nothing here decides anything; it only shows what the world and the movement say.
 // Everything is placed around a zero point that moves along with him (the start of the section he is in), so numbers stay small however far he gets.
 const WIDTH = 192, SUN = [0.40, 0.86, -0.32]; // the land's shade picture is this wide, one dot a metre; the sun stands still relative to the way
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 function createStage(THREE, renderer, looks) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(72, 1, 0.3, 1400), zero = { X: 0, Z: 0, id: -1 }, q = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(0, 0, 1), A = new THREE.Vector3(), B = new THREE.Vector3(), col = new THREE.Color(), views = new Map(), jobs = [];
-  const G = { scene, cam, zero, draws: 0, tris: 0, views, jobs }; let st = null, W = null, hero = null, pools = null, bits = [], out = null, inn = 0, seen = null, low = 0;
+  const G = { scene, cam, zero, draws: 0, tris: 0, views, jobs }; let art = null, st = null, W = null, hero = null, pools = null, bits = [], out = null, inn = 0, seen = null, low = 0;
   scene.matrixAutoUpdate = false;
   const inst = (slot, n, extra) => { const m = new THREE.InstancedMesh(extra ? slot.geo.clone() : slot.geo, slot.mat, n); m.frustumCulled = false; m.count = 0; return m; };
   const put = (m, i, x, y, z, turn, sx, sy, sz) => { Q.setFromAxisAngle(UP, turn); m.setMatrixAt(i, M.compose(P.set(x, y, z), Q, S.set(sx, sy, sz))); };
   const between = (m, i, a, b, t) => { B.subVectors(b, a); const l = B.length() || 0.01; Q.setFromUnitVectors(UP, B.multiplyScalar(1 / l)); m.setMatrixAt(i, M.compose(P.addVectors(a, b).multiplyScalar(0.5), Q, S.set(t, l, t))); };
   // the air a section is seen through: inside a cave it is dark, outside it is the day's haze, and that changes slowly from one area to the next
   const air = (m, dark) => { m.onBeforeRender = (r, s, c, g, mat) => { const U = st.U; U.uFogA.value.copy(dark ? dark : out.a); U.uFogB.value.copy(dark ? dark : out.b); U.uDark.value = dark ? 1 : 0; mat.uniformsNeedUpdate = true; }; };
-  G.setStyle = (style, h) => { for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; if (st) { scene.remove(st.sky, st.rope); if (pools) for (const p of Object.values(pools)) scene.remove(p); } st = style; hero = h; const s = style.slots, own = m => { scene.add(m); air(m, null); return m; };
+  G.setStyle = (style, h) => { if (art) scene.remove(art.root); art = null; for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; if (st) { scene.remove(st.sky, st.rope); if (pools) for (const p of Object.values(pools)) scene.remove(p); } st = style; hero = h; const s = style.slots, own = m => { scene.add(m); air(m, null); return m; };
     scene.add(style.sky, style.rope); style.sky.onBeforeRender = () => { const U = st.U; U.uFogA.value.copy(out.a); U.uFogB.value.copy(out.b); U.uDark.value = 0; style.sky.material.uniformsNeedUpdate = true; };
     pools = { moving: own(boxes(90)), near: own(inst(s.point, 26)), wheel: own(inst(s.wheel, 40)), far: own(inst(s.pointFar || { geo: new THREE.OctahedronGeometry(1.2), mat: s.point.mat }, 160)), spool: own(inst(s.spool, 24)), ring: own(inst(s.ring, 24)), bits: own(inst(s.post, 90)), lines: new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false }), 120), bolt: own(new THREE.Mesh(s.bolt.geo, s.bolt.mat)), beam: new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 90, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#a6f02a', transparent: true, opacity: 0.4, depthWrite: false })), goal: own(new THREE.Mesh(s.goal.geo, s.goal.mat)), goalBeam: new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 140, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ffc23a', transparent: true, opacity: 0.35, depthWrite: false })), lamps: new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a1a' })) };
     { const g = pools.far.geometry; if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3), k = new THREE.Color(style.pointColor || '#e02c20'); for (let i = 0; i < n; i++) c.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('aG', new THREE.BufferAttribute(new Float32Array(n), 1)); } }
     style.slots.goal.geo.computeBoundingBox(); low = style.slots.goal.geo.boundingBox.min.y;
     for (let i = 0; i < 40; i++) pools.wheel.setColorAt(i, col.set('#fff')); // one material, drawn with and without a colour of its own, would get the wrong program
-    for (const m of [pools.lines, pools.beam, pools.goalBeam, pools.lamps]) { m.frustumCulled = false; scene.add(m); } for (const m of [pools.bolt, pools.goal]) m.frustumCulled = false; pools.lamps.visible = false; if (W) for (const s of W.secs) add(s); };
+    for (const m of [pools.lines, pools.beam, pools.goalBeam, pools.lamps]) { m.frustumCulled = false; scene.add(m); } for (const m of [pools.bolt, pools.goal]) m.frustumCulled = false; pools.lamps.visible = false; if (style.art) { const on = () => { if (st !== style) return; if (!art) { art = style.art; scene.add(art.root); if (W) { art.world(W); for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; for (const s of W.secs) add(s); G.work(1e9); } } }; if (style.art.live) on(); else style.art.begin({ renderer, scene, cam, zero, small: G.small }, on); } if (W) for (const s of W.secs) add(s); };
   function boxes(n) { const m = inst(st.slots.box, n, true), a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); m.geometry.setAttribute('aI', a); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); return m; }
   const paint = (m, i, s, look, inside, foot) => { m.geometry.attributes.aI.setXYZW(i, s.dye ??= (Math.abs(Math.sin(s.x * 12.9898 + (s.oz ??= s.z) * 78.233 + s.hx) * 43758.5453) % 1), st.kind(s), foot, inside ? 1 : 0); st.color(s, look, col); m.instanceColor.setXYZ(i, col.r, col.g, col.b); };
   const lookOf = s => st.area(looks[s.spec.area] || looks.city);
   // --- a section, made a little at a time ---
   function* make(v) {
+    if (art) { yield* land(v, v.sec, () => { const m = art.land(v.sec); m.uniforms.uShade = { value: null }; return m; }, null); v.ready = true; return; } // the finished look dresses the boxes itself and only needs the ground
     const s = v.sec, look = lookOf(s), dark = s.inside ? v.dark : null, L = s.solids.filter(q => !q.late).concat(s.deco), g = v.group, m = boxes(L.length + (s.inside ? 12 : 0)); v.boxes = m; v.list = L; let n = 0;
     for (const o of L) { const y = o.Y; put(m, n, o.X - s.X, y, o.Z - s.Z, o.turn, o.hx * 2, o.hy * 2, o.hz * 2); paint(m, n, o, look, s.inside, y - o.hy - W.ground(o.x, clamp(o.z, s.z0, s.z0 + s.long))); o.row = n++; if (n % 60 === 0) yield; }
     if (s.inside) for (const e of [0, 1]) for (const [x, y, w, h] of [[176, 60, 156, 260], [-176, 60, 156, 260], [0, 165, 210, 130]]) { W.along(x, s.y0 + (e ? s.exit : 0) + y, s.z0 + (e ? s.long - 24 : 8), q); const o = { x, z: q.z + e, hx: w / 2, kind: 'rock', tone: e + (x > 0 ? 1 : 0) }; put(m, n, q.x - s.X, q.y, q.z - s.Z, q.h, w, h, 14); paint(m, n, o, look, false, 0); n++; } // the hill the cave is in, around both mouths
@@ -1865,35 +1927,38 @@ function createStage(THREE, renderer, looks) {
         for (let i = z0; i <= z1; i++) { const t0 = clamp((i - z - o.hz) / kz, a, b), t1 = clamp((i - z + o.hz) / kz, a, b); if (t1 < a || t0 > t1) continue; const x0 = clamp(Math.round(o.x - o.hx + Math.min(t0 * kx, t1 * kx) + WIDTH / 2), 0, WIDTH), x1 = clamp(Math.round(o.x + o.hx + Math.max(t0 * kx, t1 * kx) + WIDTH / 2), 0, WIDTH); if (x1 > x0) D.fill(40, i * WIDTH + x0, i * WIDTH + x1); } if (++k % 8 === 0) yield; }
       const E = new Uint8Array(D.length); for (let i = 0; i < Z; i++) { const a = Math.max(0, i - 1) * WIDTH, b = i * WIDTH, c = Math.min(Z - 1, i + 1) * WIDTH; for (let j = 0; j < WIDTH; j++) { const l = Math.max(0, j - 1), r = Math.min(WIDTH - 1, j + 1); E[b + j] = (D[a + j] + D[c + j] + D[b + l] + D[b + r] + D[b + j] * 2) / 6; } if (i % 40 === 0) yield; } D.set(E); yield; }
     const tex = new THREE.DataTexture(D, WIDTH, Z, THREE.RedFormat); tex.unpackAlignment = 1; tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; v.tex = tex; yield;
-    // land: whole rows, in real places. On the inside of a bend a row stops before the rows would cross
-    { const nx = s.nx, nz = s.nz, p = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), ix = new Uint16Array((nx - 1) * (nz - 1) * 6); let w = 0; const side = 512 / (nx - 1), H = z => { const e = W.along(0, 0, clamp(z, s.z0, s.z0 + s.long), q); return e.h; };
-      for (let i = 0; i < nz; i++) { const u = Math.min(s.long, i * 8), z = s.z0 + u, bend = (H(z + 4) - H(z - 4)) / 8, r = Math.abs(bend) > 1e-5 ? 0.92 / Math.abs(bend) : 1e9; for (let j = 0; j < nx; j++) { let x = -256 + j * side; const y = s.y0 + s.map[i * nx + j]; if (x * bend < 0 && Math.abs(x) > r) x = Math.sign(x) * r; W.along(x, y, z, q); const o = i * nx + j; p[o * 3] = q.x - s.X; p[o * 3 + 1] = y; p[o * 3 + 2] = q.z - s.Z; uv[o * 2] = x; uv[o * 2 + 1] = u; } if (i % 16 === 0) yield; }
-      for (let i = 0; i < nz - 1; i++) for (let j = 0; j < nx - 1; j++) { const a = i * nx + j, b = a + nx; ix.set([a, b, a + 1, b, b + 1, a + 1], w); w += 6; } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(ix, 1)); yield; geo.computeVertexNormals();
-      const mat = st.slots.land(); mat.uniforms.uShade.value = tex; mat.uniforms.uLong.value = Z; mat.uniforms.uC.value.set(look.land); mat.uniforms.uLine.value.set(look.line); mat.uniforms.uIn.value = s.inside ? 1 : 0; mat.uniforms.uWater.value = (s.spec.land || {}).water || 0; mat.uniforms.uWaterC.value.set(look.water || '#3f93a6'); const l = new THREE.Mesh(geo, mat); l.frustumCulled = false; v.land = l; g.add(l); air(l, dark); yield; }
+    yield* land(v, s, () => { const mat = st.slots.land(); mat.uniforms.uShade.value = tex; mat.uniforms.uLong.value = Z; mat.uniforms.uC.value.set(look.land); mat.uniforms.uLine.value.set(look.line); mat.uniforms.uIn.value = s.inside ? 1 : 0; mat.uniforms.uWater.value = (s.spec.land || {}).water || 0; mat.uniforms.uWaterC.value.set(look.water || '#3f93a6'); return mat; }, dark);
     // posts and wires that hold the points
     const posts = [], pt = (x, y, z) => { W.along(x, y, z, q); return new THREE.Vector3(q.x - s.X, q.y, q.z - s.Z); }; for (const a of s.anchors) { const y = a.Y, x = a.lx, z = a.lz, up = a.up; if (a.on === 'pole') { const f = a.foot !== null ? a.foot : W.ground(x, z) - 1; posts.push([pt(x, f, z), pt(x, a.mast ? up : y - 0.5, z), a.mast ? 1.1 : 0.8]); } else if (a.wire) { const d = up - a.wire[1][1]; for (let i = 0; i < a.wire.length - 1; i++) posts.push([pt(a.wire[i][0], a.wire[i][1] + d, z), pt(a.wire[i + 1][0], a.wire[i + 1][1] + d, z), 0.22]); for (const e of [0, a.wire.length - 1]) if (Math.abs(a.wire[e][0]) < 86 && s.road) posts.push([pt(a.wire[e][0], W.ground(a.wire[e][0], z) - 1, z), pt(a.wire[e][0], a.wire[e][1] + d, z), 0.8]); } else if (a.on === 'arm') { const o = a.owner, e = o ? o.x - Math.sign(o.x - x) * o.hx : Math.sign(x) * 88; if (Math.abs(e - x) < 40) posts.push([pt(x, y + 0.6, z), pt(e, y + 0.6, z), 0.7]); } }
     if (posts.length) { const w = inst(st.slots.post, posts.length), c = new THREE.Color(st.postColor || '#e0b983'); posts.forEach(([a, b, t], i) => { between(w, i, a, b, t); w.setColorAt(i, c); }); w.count = posts.length; g.add(w); air(w, dark); v.posts = w; }
     v.ready = true;
   }
+  function* land(v, s, material, dark) {
+    // land: whole rows, in real places. On the inside of a bend a row stops before the rows would cross
+    const nx = s.nx, nz = s.nz, p = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), ix = new Uint16Array((nx - 1) * (nz - 1) * 6); let w = 0; const side = 512 / (nx - 1), H = z => { const e = W.along(0, 0, clamp(z, s.z0, s.z0 + s.long), q); return e.h; };
+      for (let i = 0; i < nz; i++) { const u = Math.min(s.long, i * 8), z = s.z0 + u, bend = (H(z + 4) - H(z - 4)) / 8, r = Math.abs(bend) > 1e-5 ? 0.92 / Math.abs(bend) : 1e9; for (let j = 0; j < nx; j++) { let x = -256 + j * side; const y = s.y0 + s.map[i * nx + j]; if (x * bend < 0 && Math.abs(x) > r) x = Math.sign(x) * r; W.along(x, y, z, q); const o = i * nx + j; p[o * 3] = q.x - s.X; p[o * 3 + 1] = y; p[o * 3 + 2] = q.z - s.Z; uv[o * 2] = x; uv[o * 2 + 1] = u; } if (i % 16 === 0) yield; }
+      for (let i = 0; i < nz - 1; i++) for (let j = 0; j < nx - 1; j++) { const a = i * nx + j, b = a + nx; ix.set([a, b, a + 1, b, b + 1, a + 1], w); w += 6; } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(ix, 1)); yield; geo.computeVertexNormals();
+      const mat = material(); const l = new THREE.Mesh(geo, mat); l.frustumCulled = false; v.land = l; v.group.add(l); if (!art) air(l, dark); yield;
+  }
   function add(s) { if (views.has(s.id)) drop(views.get(s.id)); const l = lookOf(s), d = new THREE.Color(l.rock[0]).multiplyScalar(0.16), v = { sec: s, group: new THREE.Group(), ready: false, dark: d }; views.set(s.id, v); v.group.visible = false; scene.add(v.group); v.job = make(v); jobs.push(v); }
   function drop(v) { scene.remove(v.group); for (const m of v.group.children) { if (m.isInstancedMesh) m.dispose(); if (m === v.land || m === v.boxes) m.geometry.dispose(); if (m === v.land) m.material.dispose(); } if (v.tex) v.tex.dispose(); const i = jobs.indexOf(v); if (i >= 0) jobs.splice(i, 1); }
   G.clear = () => { W = null; for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; bits = []; zero.id = -1; };
-  G.setWorld = w => { G.clear(); W = w; out = null; for (const s of W.secs) add(s); G.work(1e9); warm(); };
+  G.setWorld = w => { G.clear(); W = w; out = null; if (st && st.art && st.art.live) st.art.world(W); for (const s of W.secs) add(s); G.work(1e9); warm(); };
   function warm() { // every kind of thing is drawn once, out of sight, so nothing has to be prepared while he flies
     lookNow(0); const all = [...Object.values(pools), st.rope, ...views.values()].map(m => m.group || m), was = all.map(m => m.visible); M.makeScale(0, 0, 0); for (const m of Object.values(pools)) { if (m.isInstancedMesh) { m.setMatrixAt(0, M); if (!m.instanceColor && m !== pools.near && m !== pools.far && m !== pools.spool && m !== pools.wheel && m !== pools.ring) m.setColorAt(0, col.set('#fff')); m.count = 1; } } for (const m of all) m.visible = true; renderer.render(scene, cam); all.forEach((m, i) => { m.visible = was[i]; }); for (const m of Object.values(pools)) if (m.isInstancedMesh) m.count = 0; }
-  G.heard = (what, s) => { if (what === 'section' && W) add(s); if (what === 'gone') { const v = views.get(s.id); if (v) { drop(v); views.delete(s.id); } } };
+  G.heard = (what, s) => { if (what === 'section' && W) add(s); if (what === 'gone') { if (art) art.gone(s); const v = views.get(s.id); if (v) { drop(v); views.delete(s.id); } } };
   G.work = ms => { const t = performance.now(); while (jobs.length && performance.now() - t < ms) if (jobs[0].job.next().done) jobs.shift(); };
   G.at = (x, y, z, o) => { W.real(x, y, z, q); return o.set(q.x - zero.X, q.y, q.z - zero.Z); }; // from his axes to the screen's
   G.burst = (s, v) => { const n = 34; for (let i = 0; i < n; i++) { const f = () => Math.random() * 2 - 1; bits.push({ p: new THREE.Vector3(s.X + f() * s.hx * 0.7, s.Y + f() * s.hy * 0.8, s.Z + f() * 3), v: new THREE.Vector3(f() * 26, f() * 16 + 8, f() * 14 + v * 0.7), a: new THREE.Vector3(f(), f(), f()).normalize(), w: f() * 9, r: 0, t: 1.6, s: 0.8 + Math.random() * 2.6 }); } while (bits.length > 90) bits.shift(); };
   const lookNow = z => { const s = W.at(z), i = W.secs.indexOf(s), n = W.secs[i + 1], e = s.z0 + s.long - z, k = n && !n.inside ? clamp(1 - (e + 40) / 220, 0, 1) : 0, a = st.look(lookOf(s)), b = k ? st.look(lookOf(n)) : a; const t = out || (out = { a: new THREE.Color(), b: new THREE.Color() }); t.a.lerpColors(a.a, b.a, k); t.b.lerpColors(a.b, b.b, k); const U = st.U; U.uTop.value.lerpColors(a.top, b.top, k); U.uMid.value.lerpColors(a.mid, b.mid, k); U.uFar.value.copy(a.far); U.uFarB.value.copy(b.far); U.uShape.value = a.shape; U.uShapeB.value = b.shape; U.uMixS.value = k; U.uHeight.value = clamp(W.land(z) - W.secs[0].y0, -40, 60); };
   // --- every picture ---
   G.draw = (dt, t, m, p, C, H, rope) => { // p: where he is drawn, in his axes
-    const cur = W.at(p.z), U = st.U; if (seen !== p.z) { lookNow(p.z); seen = p.z; } if (zero.id !== cur.id) { zero.id = cur.id; zero.X = cur.X; zero.Z = cur.Z; for (const v of views.values()) v.group.position.set(v.sec.X - zero.X, 0, v.sec.Z - zero.Z); }
+    const cur = W.at(p.z), U = st.U; if (seen !== p.z) { lookNow(p.z); seen = p.z; } if (zero.id !== cur.id && (zero.id < 0 || Math.abs(cur.X - zero.X) + Math.abs(cur.Z - zero.Z) > 3000)) { zero.id = cur.id; if (art) art.moved(); zero.X = cur.X; zero.Z = cur.Z; for (const v of views.values()) v.group.position.set(v.sec.X - zero.X, 0, v.sec.Z - zero.Z); }
     U.uTime.value = t; st.tick(U, dt, t); inn = lerp(inn, cur.inside ? 1 : 0, 1 - Math.exp(-6 * dt));
     for (const v of views.values()) { v.group.position.set(v.sec.X - zero.X, 0, v.sec.Z - zero.Z); const s = v.sec, d = s.z0 - p.z, near = cur.inside || s.inside ? 210 : 760; v.group.visible = s === cur || (d > 0 ? d < near : s.z0 + s.long > p.z - 34); v.shown = v.group.visible; }
     // what moves
     const mv = pools.moving; let n = 0; const one = (s, o) => { if (n >= 90 || s.gone) return; const y = W.Y(s) + (s.sink && s.t ? Math.sin(t * 60) * 0.12 * (s.t < 0.35 ? 1 : 0) : 0); put(mv, n, s.X - zero.X, y, s.Z - zero.Z, s.turn, s.hx * 2, s.hy * 2, s.hz * 2); paint(mv, n, s, lookOf(s.sec), s.sec.inside, 6); n++; };
-    pools.lamps.visible = false; for (let i = W.lo; i < W.hi; i++) { const s = W.solids[i]; if ((s.moved || s.gone) && s.row !== undefined && !s.hid) { const v = views.get(s.sec.id); if (v && v.ready) { s.hid = true; M.makeScale(0, 0, 0); v.boxes.setMatrixAt(s.row, M); v.boxes.instanceMatrix.needsUpdate = true; } } if (s.moved && !s.gone) one(s); if (s.mover && s.mover.kind === 'train' && s.on && !s.mover.i && s.t0 < 7 && Math.sin(t * 16) > -0.2) { const l = pools.lamps, k = clamp((s.z - p.z) / 120, 0.6, 2.2); W.along(s.mover.dir * 60, W.Y(s) + 9, s.z - 4, q); l.position.set(q.x - zero.X, q.y, q.z - zero.Z); l.scale.setScalar(1.6 * k); l.visible = true; } }
+    pools.lamps.visible = false; for (let i = W.lo; i < W.hi; i++) { const s = W.solids[i]; if ((s.moved || s.gone) && s.row !== undefined && !s.hid) { const v = views.get(s.sec.id); if (v && v.ready && v.boxes) { s.hid = true; M.makeScale(0, 0, 0); v.boxes.setMatrixAt(s.row, M); v.boxes.instanceMatrix.needsUpdate = true; } } if (s.moved && !s.gone) one(s); if (s.mover && s.mover.kind === 'train' && s.on && !s.mover.i && s.t0 < 7 && Math.sin(t * 16) > -0.2) { const l = pools.lamps, k = clamp((s.z - p.z) / 120, 0.6, 2.2); W.along(s.mover.dir * 60, W.Y(s) + 9, s.z - 4, q); l.position.set(q.x - zero.X, q.y, q.z - zero.Z); l.scale.setScalar(1.6 * k); l.visible = true; } }
     for (const f of W.leaning) if (f.state < 2 && Math.abs(f.z - p.z) < 700 || f.state === 2 && !f.laid) { if (n >= 90) break; W.along(f.x - f.side * f.w / 2, f.y0 + W.up(f.z), f.z, q); Q.setFromAxisAngle(UP, q.h); T.setFromAxisAngle(AX, f.side * f.ang); Q.multiply(T); A.set(f.side * f.w / 2, f.h / 2, 0).applyQuaternion(Q); mv.setMatrixAt(n, M.compose(P.set(q.x - zero.X + A.x, q.y + A.y, q.z - zero.Z + A.z), Q, S.set(f.w, f.h, f.d))); paint(mv, n, f.look ||= { x: f.x, z: f.z, hx: f.w / 2, kind: 'pillar', tone: 1 }, lookOf(f.sec), f.sec.inside, 6); n++; }
     mv.count = n; mv.instanceMatrix.needsUpdate = mv.geometry.attributes.aI.needsUpdate = mv.instanceColor.needsUpdate = true;
     // points to grab: the nearest ones cut out in full, the rest plain
@@ -1913,12 +1978,13 @@ function createStage(THREE, renderer, looks) {
     // him, and his shadow on the land
     G.at(p.x, p.y, p.z, A); H.root.position.copy(A); H.root.position.y += H.lift || 0; H.root.quaternion.setFromAxisAngle(UP, (W.roads ? W.along(0, 0, p.z, q).h : W.frame.h)).multiply(H.q); H.root.visible = !C.first; U.uHim.value.set(A.x, A.y, A.z, 0); st.inside(inn);
     const on = rope.on > 0; st.rope.visible = on; if (on) { for (let i = 0; i < rope.points.length; i++) (rel[i] ||= new THREE.Vector3()).copy(rope.points[i]).sub(shift.set(zero.X, 0, zero.Z)); st.drawRope(rel, cam.position); }
+    st.sky.visible = !art; if (art) { for (const m of [pools.moving, pools.near, pools.far, pools.wheel, pools.spool, pools.ring, pools.goal]) m.visible = false; st.rope.visible = false; shown.length = 0; for (const v of views.values()) if (v.shown) shown.push(v.sec); shown.sort((a, b) => a.z0 - b.z0); art.rope(on ? rel : null, m.SL && m.SL.on); for (const b of bits) { (b.q ||= new THREE.Quaternion()).setFromAxisAngle(b.a, b.r); const k = b.k = b.s * Math.min(1, b.t * 2); b.at = (b.at || new THREE.Vector3()).set(b.p.x - zero.X, b.p.y, b.p.z - zero.Z); b.art ||= { p: b.at, q: b.q, s: new THREE.Vector3(), red: Math.random() < 0.7 }; b.art.s.set(k, k * 0.7, k * 0.2); } pools.bits.visible = pools.bolt.visible = pools.beam.visible = false; art.frame(dt, W, p, shown, { ready: m.SK.ready, m, bits: bits.map(b => b.art), back: v => v.setFromMatrixPosition(H.J.torso.matrixWorld), vel: v => G.at(m.P.v.x + p.x, p.y + m.P.v.y, p.z + m.P.v.z, v).sub(A) }); }
     renderer.info.autoReset = true; renderer.render(scene, cam); G.draws = renderer.info.render.calls; G.tris = renderer.info.render.triangles;
   };
-  const rel = [], shift = new THREE.Vector3(); return G;
+  const shown = [], rel = [], shift = new THREE.Vector3(); return G;
 }
 return { WIDTH, SUN, createStage }; })();
-/* clean/shell/figure.mjs */ const $53 = (() => { const { createHero } = $50;
+/* clean/shell/figure.mjs */ const $54 = (() => { const { createHero } = $51;
 // The runner as he stands or hangs in the menus: the same joints and the same parts as in the game, drawn into a small picture of his own.
 
 const POSES = { // joints as [x, z] turns: arms, elbows, legs, knees
@@ -1934,7 +2000,7 @@ function createFigure(THREE, size = 640) {
   return F;
 }
 return { createFigure }; })();
-/* clean/shell/face.mjs */ const $54 = (() => { const { createFigure } = $53;
+/* clean/shell/face.mjs */ const $55 = (() => { const { createFigure } = $54;
 // The interface, loaded and laid over the game: its canvas, fonts, pictures and sounds, and what it needs to know about the levels. What was pressed comes back through go.
 
 function createFace(THREE, page, o) { // o: save, styles, make(style), medals, open, dev, go(what, data), pc()
@@ -1954,7 +2020,7 @@ function createFace(THREE, page, o) { // o: save, styles, make(style), medals, o
   return F;
 }
 return { createFace }; })();
-/* clean/shell/hud.mjs */ const $55 = (() => { 
+/* clean/shell/hud.mjs */ const $56 = (() => { 
 // The little that is the game's own on the glass, and not the interface's: the ring round him that runs out with the power-up, its flash, and a word when something big happened.
 function createHud(root) {
   root.insertAdjacentHTML('beforeend', '<svg id="rush" viewBox="-60 -60 120 120"><circle class="b" r="46"/><circle class="f" r="46" pathLength="100" transform="rotate(-90)"/></svg><div id="word"></div><div id="flash"></div>');
@@ -1965,13 +2031,13 @@ function createHud(root) {
   return H;
 }
 return { createHud }; })();
-/* clean/areas/dev-track.mjs */ const $56 = (() => { 
+/* clean/areas/dev-track.mjs */ const $57 = (() => { 
 // The developer's run through the open district. Written by tests/track.mjs. Each row: x, y, z, speed x y z, what he does (1 rope, 2 slide, 3 4 wall, 5 roof, 6 roll, 7 dash), and the point he hangs on.
 const TIME = 11.8;
 const GAP = 0.05;
 const ROWS = [[0,31,-1,0,-2,25,1,0,44,10],[0.01,30.84,0.31,0.6,-3.9,27.2,1,0.5,44,10],[0.06,30.64,1.49,1.6,-5.6,28.8,1,0.9,44,10],[0.18,30.3,2.97,3,-7.6,30.5,1,1.4,44,10],[0.37,29.86,4.54,4.5,-9.5,31.9,1,1.9,44,10],[0.64,29.34,6.18,6.1,-10.2,33.6,1,2.4,44,10],[1.01,28.93,7.92,8.2,-6.7,35.3,1,2.9,44,10],[1.48,28.71,9.71,10.2,-2.8,36.1,1,3.4,44,10],[2.05,28.7,11.51,12.1,1.5,36.1,1,3.9,44,10],[2.71,28.92,13.29,13.9,6.7,35.2,1,4.4,44,10],[3.58,29.5,15.28,15.7,12.2,33.4,1,5,44,10],[4.28,30.09,16.73,18.6,15.4,42.2,0],[5.26,30.81,18.87,20.2,13.7,43.3,0],[6.43,31.45,21.21,35.6,12.6,61.2,7],[8.22,32.02,24.29,36,10.6,61.8,7],[10.01,32.5,27.38,35.6,8.5,61.6,7],[12.07,32.91,30.94,34.8,6.2,60.6,7],[13.79,33.16,33.95,34,4,59.8,7],[15.46,33.3,36.91,33,1.9,58.9,7],[17.07,33.32,39.83,31.7,-0.4,58.1,7],[18.61,33.26,42.72,30,-1.7,57.4,0],[20.06,33.14,45.56,28,-3,56.6,0],[21.4,32.94,48.37,25.9,-4.4,56,0],[22.63,32.67,51.16,23.8,-6.2,55.5,0],[23.74,32.3,53.92,20.8,-8.2,55,0],[24.66,31.83,56.66,16.7,-10.3,54.7,0],[25.37,31.25,59.38,12.2,-12.3,54.4,0],[25.84,30.57,62.09,7.1,-14.4,54.1,0],[26.03,29.78,64.8,1.5,-16.8,54.2,0],[25.94,28.87,67.52,-3.9,-19,54.5,0],[25.61,27.85,70.25,-8.2,-21.3,54.8,0],[25.12,26.72,72.99,-10.8,-23.8,55.1,0],[24.57,25.46,75.76,-10.7,-26.1,55.4,0],[24.11,25.99,79.31,-7.5,9.7,70.8,7],[23.88,26.41,82.84,-2.3,7.3,70.3,7],[23.93,26.7,86.34,3.4,5.1,69.9,7],[24.26,26.88,89.82,8.6,2.7,69.5,7],[24.82,26.95,93.29,13.1,0.4,69.1,7],[25.58,26.9,96.73,16.6,-1.9,68.7,7],[26.48,26.74,100.15,18.9,-4.1,68.3,7],[27.47,26.46,103.56,20.2,-6.5,68.1,0],[28.5,26.07,106.98,20.8,-8.9,68.5,0],[29.53,25.56,110.42,20.6,-11.1,69,0],[30.52,24.94,113.88,18.8,-13.4,69.4,0],[31.34,24.21,117.36,14.4,-15.5,69.9,0],[31.88,23.37,120.87,7.9,-17.7,70.3,0],[32.08,22.42,124.4,1.1,-19.7,70.7,0],[32.98,21.66,127.98,-0.1,-4.2,72.5,3],[32.98,21.5,131.67,0.2,-2.8,74.8,3],[32.99,21.39,135.48,0.5,-1.7,77,3],[32.99,21.33,139.39,0.7,-0.8,79.2,3],[32.99,21.31,143.39,0.9,-0.1,80.2,3],[32.6,21.88,147.39,-7,12.9,79.9,0],[32.43,22.45,151.39,-1.3,10.6,79.9,0],[32.42,22.91,155.38,-0.3,8.2,79.9,0],[32.32,23.26,159.38,-3.6,6.1,79.8,0],[32,23.5,163.36,-8.5,3.9,79.5,0],[31.42,23.63,167.34,-13.9,1.8,79.8,0],[30.57,23.66,171.34,-19,-0.3,80,0],[29.49,23.58,175.34,-23.2,-2.4,80,0],[28.23,23.39,179.34,-26.6,-4.6,80,0],[26.85,23.1,183.34,-27.9,-6.8,80,0],[25.53,22.69,187.34,-24.7,-9.1,80,0],[24.47,22.17,191.34,-18.2,-11.4,80,0],[23.81,21.53,195.34,-9.5,-13.7,80,0],[23.6,20.78,199.34,-0.7,-15.8,80,1,23.4,40.8,203.6],[23.74,20,203.35,4.8,-14.9,80.3,1,23.9,40.8,203.6],[24.1,19.39,207.38,8.5,-9.9,81,1,24.4,40.8,203.6],[24.64,18.82,211.42,12.7,-12.4,80.6,0],[25.41,18.13,215.44,17.3,-15,80.2,0],[26.4,17.31,219.44,21.5,-17.4,80,0],[27.58,16.36,223.44,24.8,-19.9,80,0],[28.88,15.3,227.44,26.8,-22.4,80,0],[30.25,14.11,231.44,27.8,-24.8,80,0],[31.74,15.36,235.61,29.9,24.1,83.7,7],[33.23,16.51,239.81,29.7,22.1,84.2,7],[34.7,17.55,244.03,29.2,19.9,84.7,7],[36.15,18.48,248.28,28.6,17.5,84.9,7],[37.56,19.28,252.51,27.8,14.8,84.5,7],[38.92,19.93,256.72,26.9,11.9,84,7],[40.2,20.44,260.91,24.4,8.8,83.6,7],[41.3,20.79,265.08,20,5.6,83.2,0],[42.15,20.99,269.23,14.8,2.5,82.8,0],[42.72,21.03,273.36,8.8,-0.1,82.5,1,40.5,46.1,303.5],[43.02,20.97,277.48,4.1,-1.9,82.2,1,40.1,46.1,303.5],[43.11,20.83,281.58,0.5,-3.6,82,1,39.7,46.1,303.5],[43.06,20.6,285.68,-2.1,-5.4,81.8,1,39.4,46.1,303.5],[42.89,20.27,289.76,-4,-7.2,81.5,1,39.1,46.1,303.5],[42.65,19.86,293.83,-5.4,-9,81.3,1,38.7,46.1,303.5],[42.35,19.36,297.88,-6.4,-10.8,81,1,38.5,46.1,303.5],[42,18.81,301.93,-7.7,-9.6,81.2,1,38.2,46.1,303.5],[41.56,18.52,306,-9.4,-3,81.4,1,38,46.1,303.5],[41.04,18.56,310.06,-11.3,3.5,80.9,1,37.5,46.1,303.5],[40.42,18.69,314.2,-13.6,1.2,82.6,0],[39.64,18.66,318.32,-17.3,-2.2,82.2,0],[38.65,18.46,322.42,-21.2,-5.7,81.8,0],[37.53,18.07,326.5,-23.2,-9.2,81.4,0],[36.29,17.51,330.56,-25.8,-12.8,81.1,0],[34.85,17.44,334.82,-30.1,3.8,87.4,7],[33.34,17.54,339.18,-29.9,0.4,87,7],[31.87,17.51,343.52,-29.2,-1.1,86.6,7],[30.43,17.41,347.84,-28.5,-2.5,86.1,7],[29.02,17.24,352.13,-27.9,-4,85.7,7],[27.64,16.98,356.4,-27.5,-5.7,85.3,7],[26.27,16.64,360.65,-27.3,-7.6,84.9,7],[24.94,16.21,364.88,-25.7,-9.3,84.5,1,24,47.5,388.1],[23.72,15.69,369.1,-23.4,-11.1,84.1,1,23.8,47.5,388.1],[22.65,15.09,373.29,-20,-12.9,83.8,1,23.6,47.5,388.1],[21.7,14.39,377.47,-18.2,-14.6,83.5,1,23.4,47.5,388.1],[20.86,13.61,381.64,-15.8,-16.3,83.2,1,23.3,47.5,388.1],[20.16,12.99,385.83,-12.9,-9.7,84.2,1,23.3,47.5,388.1],[19.61,12.68,390.06,-9.7,-4.5,84.6,0],[19.21,12.39,394.27,-6.5,-6.6,84.2,0],[19.89,12,398.51,33.6,-8.7,85.2,0],[21.7,11.58,402.82,1.4,-1.5,86.9,3],[23.39,11.53,407.29,1.1,-0.8,91.5,3],[23.39,11.5,412,1.1,-0.3,96,3],[23.39,11.5,416.93,0.6,0.1,100.5,3],[23.02,11.97,422.03,-6.7,8.8,102.3,1,19.7,36.1,477.9],[22.7,12.38,427.14,-6.5,9.5,103.3,0],[22.3,12.81,432.29,-9.6,7.9,102.7,0],[21.68,13.15,437.41,-14.5,6.1,102.1,0],[20.79,13.4,442.5,-20.1,4.2,101.6,0],[19.64,13.54,447.56,-24.9,2.1,101,0],[18.3,13.58,452.59,-28,-0.2,100.4,0],[16.62,13.94,458.29,-36.4,10.6,120.8,7],[14.81,14.42,464.33,-35.6,8.7,120.8,7],[13.08,14.79,470.37,-33.9,6.6,120.7,7],[11.47,15.06,476.4,-30.3,4.4,120.6,7],[10.15,15.21,482.41,-23.2,1.9,119.8,7],[9.3,15.23,488.38,-12.3,-0.8,119,7],[9.02,15.12,494.3,-1.3,-2.9,118.3,1,5.4,61,506],[9.18,14.93,500.2,5.9,-4.7,117.6,1,5.9,61,506],[9.62,14.68,506.06,10.6,-3.7,117,1,6.3,61,506],[10.18,14.69,511.89,11.1,3,116.4,1,6,61,506],[10.67,15.03,517.68,8.8,9.5,115.2,1,5.5,61,506],[11.02,15.69,523.4,5.3,15.9,113.6,1,5,61,506],[11.17,16.67,529.02,1.3,22.1,111.5,1,4.5,61,506],[11.11,17.94,534.52,-2.7,27.9,109,1,4,61,506],[10.86,19.5,539.89,-6.6,33.5,106,1,3.5,61,506],[10.42,21.33,545.09,-10.5,38.8,102.6,1,3,61,506],[9.73,23.21,550.85,-17.6,37.8,115.3,0],[7.22,25.12,556.62,-65.5,38.6,115.5,0],[3.42,27.06,562.33,-73.3,39.2,112.7,0],[-0.37,29.03,567.91,-77,39.3,110.1,0],[-4.24,30.99,573.37,-75.4,39.3,108.7,0],[-7.54,32.94,578.78,-58,39,107.9,0],[-9.95,34.91,584.33,-44.8,41.3,126,7],[-12.04,36.97,590.61,-38.9,41.4,125.3,7],[-13.64,39.03,596.86,-26.5,40.7,124.7,1,-13.4,73.1,642.9],[-14.57,41.01,603.12,-13.1,39.9,124.9,7],[-14.83,42.99,609.34,0.2,39.5,124.2,7],[-14.47,44.94,615.53,12.1,39,123.3,7],[-13.64,46.83,621.67,19.3,36.9,122.5,1,-15.9,52.6,693.5],[-12.55,48.62,627.77,23.2,34.9,121.7,1,-15.5,52.6,693.5],[-11.33,50.3,633.83,24.6,32.9,120.9,1,-15.5,52.6,693.5],[-10.13,51.89,639.85,23.3,30.9,120.1,1,-15.9,52.6,693.5],[-9.06,53.38,645.83,20,28.9,119.3,1,-16.4,52.6,693.5],[-8.18,54.76,651.78,15.7,26.9,118.6,1,-16.9,52.6,693.5],[-7.53,56.06,657.7,10.7,25.5,118.7,0],[-7.21,57.28,663.62,3,23.5,117.9,0],[-7.33,58.38,669.49,-6.2,21.2,117.2,0],[-8.26,59.38,675.35,-36.7,19.2,117.6,0],[-11.31,60.29,681.25,-68.6,17.2,118.3,0],[-14.88,61.08,687.18,-73,15,118.5,0],[-18.6,61.76,693.09,-75,12.5,117.6,0],[-22.04,62.31,698.93,-60.7,9.7,116.4,0],[-24.39,62.71,704.72,-38.6,6.8,115.5,0],[-26.03,62.97,710.48,-30.6,3.9,114.8,0],[-27.35,63.07,716.19,-22.7,0.8,114,0],[-28.17,63.03,721.87,-11.8,-2.2,113.3,0],[-28.53,62.83,727.52,-5.2,-5.5,112.5,0],[-28.78,62.46,733.12,-5.6,-8.8,111.8,0],[-29.17,61.93,738.69,-9.8,-12,111.1,0],[-29.83,61.24,744.22,-15.5,-15.5,110.4,0],[-30.77,60.37,749.72,-21.3,-18.8,109.7,0],[-31.99,59.34,755.19,-26.5,-22.4,109.1,0],[-33.45,58.12,760.63,-30.7,-25.9,108.5,0],[-35.07,56.72,766.04,-33.6,-29.9,108,0],[-36.82,55.12,771.42,-35.6,-33.7,107.4,0],[-38.63,53.33,776.78,-36.7,-37.6,106.9,0],[-40.47,51.34,782.11,-36.8,-41.9,106.4,0],[-42.27,49.16,787.41,-34.9,-44.1,106,1,-39,74.8,858.9],[-43.92,46.99,792.72,-31.4,-42.6,106.4,1,-39,74.8,858.9],[-45.39,44.92,798.06,-28,-40.4,107,1,-39,74.8,858.9],[-46.69,42.91,803.41,-24.7,-40.8,106.8,1,-39,74.8,858.9],[-47.84,40.83,808.73,-21.8,-42.3,106.2,1,-39,74.8,858.9],[-48.87,38.67,814.02,-20,-43.9,105.5,1,-39,74.8,858.9],[-49.83,36.43,819.28,-18.7,-45.4,104.9,1,-39.1,74.8,858.9],[-50.73,34.12,824.51,-17.7,-46.9,104.3,1,-39.3,74.8,858.9],[-51.59,31.73,829.71,-17,-48.4,103.7,1,-39.4,74.8,858.9],[-52.46,29.26,834.88,-17.5,-50.2,103,0],[-53.34,26.69,840.01,-17.9,-51.9,102.4,0],[-54.24,24.05,845.11,-18.1,-53.7,101.7,0],[-55.14,21.31,850.18,-17.7,-55.5,101.1,0],[-55.95,18.48,855.21,-14.9,-57.3,100.4,0],[-56.43,18.72,861.35,-6.7,4.2,122.9,7],[-56.52,18.89,867.51,2.2,2.8,123.5,7],[-56.13,18.98,873.71,11.6,1.3,124.1,7],[-55.31,19,879.92,19.2,-0.5,124.1,1,-53.3,34.7,894.1],[-54.22,18.92,886.1,23.2,-2.3,123.3,1,-52.8,34.7,894.1],[-52.99,18.76,892.24,25.4,-4,122.5,1,-52.4,34.7,894.1],[-51.69,18.62,898.35,26.4,-0.2,121.8,1,-52.2,34.7,894.1],[-50.39,18.79,904.4,25.6,5.9,120.6,1,-52.3,34.7,894.1],[-49.18,19.24,910.39,23,10.9,119.1,1,-52.7,34.7,894.1],[-48.15,19.9,916.3,18.7,14.9,117.5,1,-53.2,34.7,894.1],[-47.36,20.75,922.12,13.5,18.2,115.7,0],[-46.83,21.59,927.91,8.6,15.6,116.3,0],[-46.59,22.31,933.7,2,13.7,115.5,0],[-46.62,22.94,939.45,-2.2,11.8,114.8,0],[-46.74,23.48,945.17,-1.9,9.8,114.1,0],[-46.57,23.93,951.56,6.9,8.5,134.4,7],[-46.06,24.3,958.24,12.7,6.5,133.2,7],[-45.23,24.57,964.87,19.4,4.6,132.1,7],[-44.06,24.74,971.45,26.1,2.6,131,7],[-42.58,24.79,977.97,31.9,-0.3,130,7],[-40.86,24.68,984.43,36.1,-3.6,128.9,7],[-38.96,24.41,990.85,39.2,-7,127.8,7],[-36.94,23.96,997.2,41.1,-10.4,126.6,0],[-34.94,23.37,1003.5,37.9,-12.6,125.4,1,-29,45,1016],[-33.22,22.69,1009.73,32,-14.2,124.2,1,-29.5,45,1016],[-31.78,21.96,1015.92,26.4,-13.3,123.3,1,-30,45,1016],[-30.61,21.49,1022.07,21.2,-6.7,122.8,1,-30.5,45,1016],[-29.69,21.32,1028.2,18.3,-1.9,122.9,0],[-27.6,21.21,1034.35,58.7,-2.3,121.2,0],[-24.55,21.07,1040.33,60.6,-2.8,119.2,0],[-21.56,20.9,1046.27,59.4,-3.5,118.3,0],[-18.69,20.7,1052.14,53.8,-4.3,116.8,0],[-16.56,20.44,1057.94,33.6,-5.6,115.3,0],[-15.41,20.13,1063.67,17.5,-6.7,114.2,0],[-14.6,19.75,1069.35,15.3,-8,113.3,0],[-12.68,17.32,1187.49,2.8,12.3,108.3,7],[-12.52,17.83,1192.91,3.7,8.6,108,7],[-12.31,18.15,1198.28,4.6,4.5,106.9,7],[-12.04,18.26,1203.59,5.7,0.6,105.8,7],[-11.73,18.18,1208.85,6.8,-3.4,104.8,7],[-11.36,17.89,1214.07,7.8,-7.5,103.9,0]];
 return { TIME, GAP, ROWS }; })();
-/* clean/shell/ghost.mjs */ const $57 = (() => { const { createHero } = $50; const { TIME, GAP, ROWS } = $56;
+/* clean/shell/ghost.mjs */ const $58 = (() => { const { createHero } = $51; const { TIME, GAP, ROWS } = $57;
 // The developer's ghost: a see-through runner who takes the recorded way through the open district at the recorded time. He touches nothing and nothing touches him.
  
 function createGhost(THREE) {
@@ -1987,7 +2053,7 @@ function createGhost(THREE) {
   return G;
 }
 return { createGhost }; })();
-/* clean/shell/main.mjs */ const $58 = (() => { const { createMovement } = $10; const { createWorld } = $14; const { SECTIONS } = $31; const { LOOKS } = $32; const { CHAIN, LEVELS } = $33; const { level, medals, nextBuilt, OURS } = $35; const { STYLES } = $45; const { createSave } = $46; const { createCamera } = $47; const { createControls } = $48; const { createSound } = $49; const { createHero } = $50; const { createRope } = $51; const { createStage } = $52; const { createFace } = $54; const { createHud } = $55; const { createGhost } = $57;
+/* clean/shell/main.mjs */ const $59 = (() => { const { createMovement } = $10; const { createWorld } = $14; const { SECTIONS } = $31; const { LOOKS } = $32; const { CHAIN, LEVELS } = $33; const { level, medals, nextBuilt, OURS } = $35; const { STYLES } = $46; const { createSave } = $47; const { createCamera } = $48; const { createControls } = $49; const { createSound } = $50; const { createHero } = $51; const { createRope } = $52; const { createStage } = $53; const { createFace } = $55; const { createHud } = $56; const { createGhost } = $58;
 // Puts the parts together: the world, the movement, the camera, the picture, the sound, the thumbs. This is the only file that knows them all.
        
         
@@ -1997,6 +2063,7 @@ const sound = createSound(), stage = createStage(THREE, renderer, LOOKS), cam = 
 let what = null, dashes = 0, taps = null, room = null, calm = false, top = 0, chain = 0, key = ''; let game = null, W = null, id = null, mode = 'menu', style = null, wait = 0, t = 0, last = 0, start = 0, beat = 0, warm = 0; const D = { x: 0, y: 0, z: 0 }, hand = new THREE.Vector3(), vel = new THREE.Vector3(), q = {}, styles = {}, V = new THREE.Vector3();
 const running = () => mode === 'play' || mode === 'ready', kept = () => face ? face.ui.save : save.data, dress = k => { if (!STYLES[k]) k = 'cardboard'; style = styles[k] ||= STYLES[k].make({ THREE }); for (const j of Object.values(hero.J)) for (const c of [...j.children]) if (c.isMesh) j.remove(c); style.hero(hero.J); stage.setStyle(style, hero); string(); };
 const string = () => { const L = window.CitySwingLook.ROPES, q = L.find(p => p.id === kept().rope) || L[0]; style.ropeColor(...q.c); };
+const soon = () => { const n = kept().next || { area: 0 }; if (style.art) style.art.soon(OURS[n.area]); }; // the pieces of the area he is likely to play next are fetched while he is in the menu
 const DEV = ghost.time; // the developer's time in the open district
 let face = null;
 const C = createControls(page, { running, pause: () => ui.pause(), touch: () => { face.beep.unlock(); if (sound.on) sound.wake(); }, pc: () => { if (face) face.size(); }, down: (x, y) => ui.down(x, y), move: (x, y, m) => { ui.move(x, y, m); face.canvas.style.cursor = ui.cursor; }, up: (x, y) => ui.up(x, y), key: k => ui.key(k), zone: (x, y) => face.zone(x, y) });
@@ -2015,7 +2082,7 @@ function begin(k, list, skill, pause) {
   W = createWorld({ seed, endless, next: i => endless ? SECTIONS[CHAIN(i + from, seed)] : list[i] ? SECTIONS[list[i]] : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } } });
   game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
 }
-function home() { mode = 'menu'; id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
+function home() { mode = 'menu'; soon(); id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
 // the run is over: the numbers go to the interface, which shows them and keeps them
 function over(done) {
   mode = 'over'; C.release(); hud.clear(); if (!what) return; const m = game.m, P = m.P, S = ui.save, md = key ? medals(OURS[what.area], what.level) : null, best = key ? S.best[key] ?? null : null, dist = Math.max(0, Math.floor(P.p.z - start)), r = { done, kind: what.kind, time: done ? m.done : P.time, top, chain, hits: P.hits, dist, progress: way() };
@@ -2056,7 +2123,7 @@ function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, 
 // when a phone can't keep up, draw fewer dots, never fewer pictures
 let slow = 0; const keepUp = d => { slow = slow * 0.97 + (d > 0.0225 ? 1 : 0) * 0.03; if (mode === 'play' && t - warm > 3 && slow > 0.5 && sharp > 0.8) { sharp = Math.max(0.8, sharp * 0.85); renderer.setPixelRatio(sharp); size(); warm = t; slow = 0; } };
 const loop = now => { if (!hands) requestAnimationFrame(loop); const d = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; keepUp(d); step(d); if (mode !== 'over' || !ui.state.over || ui.state.overT < 1) draw(d); ui.frame(d); };
-let hands = ask.has('hold'); dress(kept().style || 'cardboard'); settings(); if (ask.get('play')) play(ask.get('play')); else home(); if (!hands) requestAnimationFrame(loop);
+let hands = ask.has('hold'); stage.small = !C.pc; dress(kept().style || 'cardboard'); settings(); if (ask.get('play')) play(ask.get('play')); else home(); if (!hands) requestAnimationFrame(loop);
 // for the checks: the parts, and a way to step the game one picture at a time
 window.__swing = { get game() { return game; }, get W() { return W; }, ui, face, get mode() { return mode; }, stage, cam, hero, ghost, rope, renderer, save, C, play, dress, sections: SECTIONS, D, tick(dt, i) { stepIn = i || null; step(dt); draw(dt); }, step(dt, i) { stepIn = i || null; step(dt); } };
 return {  }; })();

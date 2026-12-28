@@ -7,6 +7,7 @@ const sound = createSound(), stage = createStage(THREE, renderer, LOOKS), cam = 
 let what = null, dashes = 0, taps = null, room = null, calm = false, top = 0, chain = 0, key = ''; let game = null, W = null, id = null, mode = 'menu', style = null, wait = 0, t = 0, last = 0, start = 0, beat = 0, warm = 0; const D = { x: 0, y: 0, z: 0 }, hand = new THREE.Vector3(), vel = new THREE.Vector3(), q = {}, styles = {}, V = new THREE.Vector3();
 const running = () => mode === 'play' || mode === 'ready', kept = () => face ? face.ui.save : save.data, dress = k => { if (!STYLES[k]) k = 'cardboard'; style = styles[k] ||= STYLES[k].make({ THREE }); for (const j of Object.values(hero.J)) for (const c of [...j.children]) if (c.isMesh) j.remove(c); style.hero(hero.J); stage.setStyle(style, hero); string(); };
 const string = () => { const L = window.CitySwingLook.ROPES, q = L.find(p => p.id === kept().rope) || L[0]; style.ropeColor(...q.c); };
+const soon = () => { const n = kept().next || { area: 0 }; if (style.art) style.art.soon(OURS[n.area]); }; // the pieces of the area he is likely to play next are fetched while he is in the menu
 const DEV = ghost.time; // the developer's time in the open district
 let face = null;
 const C = createControls(page, { running, pause: () => ui.pause(), touch: () => { face.beep.unlock(); if (sound.on) sound.wake(); }, pc: () => { if (face) face.size(); }, down: (x, y) => ui.down(x, y), move: (x, y, m) => { ui.move(x, y, m); face.canvas.style.cursor = ui.cursor; }, up: (x, y) => ui.up(x, y), key: k => ui.key(k), zone: (x, y) => face.zone(x, y) });
@@ -25,7 +26,7 @@ function begin(k, list, skill, pause) {
   W = createWorld({ seed, endless, next: i => endless ? SECTIONS[CHAIN(i + from, seed)] : list[i] ? SECTIONS[list[i]] : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } } });
   game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
 }
-function home() { mode = 'menu'; id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
+function home() { mode = 'menu'; soon(); id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
 // the run is over: the numbers go to the interface, which shows them and keeps them
 function over(done) {
   mode = 'over'; C.release(); hud.clear(); if (!what) return; const m = game.m, P = m.P, S = ui.save, md = key ? medals(OURS[what.area], what.level) : null, best = key ? S.best[key] ?? null : null, dist = Math.max(0, Math.floor(P.p.z - start)), r = { done, kind: what.kind, time: done ? m.done : P.time, top, chain, hits: P.hits, dist, progress: way() };
@@ -66,6 +67,6 @@ function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, 
 // when a phone can't keep up, draw fewer dots, never fewer pictures
 let slow = 0; const keepUp = d => { slow = slow * 0.97 + (d > 0.0225 ? 1 : 0) * 0.03; if (mode === 'play' && t - warm > 3 && slow > 0.5 && sharp > 0.8) { sharp = Math.max(0.8, sharp * 0.85); renderer.setPixelRatio(sharp); size(); warm = t; slow = 0; } };
 const loop = now => { if (!hands) requestAnimationFrame(loop); const d = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; keepUp(d); step(d); if (mode !== 'over' || !ui.state.over || ui.state.overT < 1) draw(d); ui.frame(d); };
-let hands = ask.has('hold'); dress(kept().style || 'cardboard'); settings(); if (ask.get('play')) play(ask.get('play')); else home(); if (!hands) requestAnimationFrame(loop);
+let hands = ask.has('hold'); stage.small = !C.pc; dress(kept().style || 'cardboard'); settings(); if (ask.get('play')) play(ask.get('play')); else home(); if (!hands) requestAnimationFrame(loop);
 // for the checks: the parts, and a way to step the game one picture at a time
 window.__swing = { get game() { return game; }, get W() { return W; }, ui, face, get mode() { return mode; }, stage, cam, hero, ghost, rope, renderer, save, C, play, dress, sections: SECTIONS, D, tick(dt, i) { stepIn = i || null; step(dt); draw(dt); }, step(dt, i) { stepIn = i || null; step(dt); } };

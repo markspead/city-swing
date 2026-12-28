@@ -1,8 +1,8 @@
 // Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
-import { makeStyle } from './base.mjs'; import { kit } from './cardboard-art.mjs'; import { noise, runner } from './forms.mjs';
+import { makeStyle } from './base.mjs'; import { kit } from './cardboard-art.mjs'; import { noise, runner } from './forms.mjs'; import { finished } from './finished.mjs';
 export function cardboard(K) {
   const { THREE } = K, tex = noise(THREE), KIT = kit(THREE);
-  return makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
+  const style = makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
     glsl: {
       lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.02,0.42,dot(n,normalize(vec3(0.40,0.86,-0.32)))); vec3 a=mix(vec3(0.34,0.27,0.24),vec3(0.42,0.52,0.60),n.y*0.5+0.5)+vec3(0.20,0.11,0.05)*max(0.0,-n.x); a=mix(a,vec3(0.52,0.42,0.33)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.05+vec3(1.62,1.40,1.06)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.5)); }`,
       box: `float bx(vec2 p, vec2 h){ vec2 d=abs(p)-h; return max(d.x,d.y); }
@@ -42,4 +42,5 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
     }),
     hero: runner
   });
+  style.art = finished(THREE, 'cardboard', ['city', 'ice', 'shipyard']); const plain = style.ropeColor; style.ropeColor = (a, b) => { plain(a, b); style.art.ropeColor(a, b); }; return style;
 }

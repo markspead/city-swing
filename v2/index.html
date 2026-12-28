@@ -92,7 +92,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #charge{position:absolute;left:50%;top:64%;width:min(300px,40vw);height:6px;margin-left:calc(min(300px,40vw)/-2);background:rgba(13,17,24,.6);box-shadow:0 0 0 1px rgba(255,255,255,.3);display:none;overflow:hidden}
 #charge i{display:block;height:100%;width:0;background:var(--acc)}
 
-#streak{position:absolute;right:calc(16px + var(--sr));top:calc(50px + var(--st));display:none;gap:3px;transform:skewX(-14deg)}#streak i{width:13px;height:9px;background:rgba(13,17,24,.5);box-shadow:0 0 0 1px rgba(255,255,255,.25)}#streak i.on{background:var(--acc);box-shadow:0 0 8px rgba(255,178,46,.8)}#streak.max i{background:var(--pink);box-shadow:0 0 12px var(--pink)}#pop{top:calc(72px + var(--st))}#pop.mid{top:30%}
+#streak{position:absolute;right:calc(16px + var(--sr));top:calc(50px + var(--st));display:none;gap:3px;transform:skewX(-14deg)}#streak i{width:13px;height:9px;background:rgba(13,17,24,.5);box-shadow:0 0 0 1px rgba(255,255,255,.25)}#streak i.on{background:var(--acc);box-shadow:0 0 8px rgba(255,178,46,.8)}#streak.max i{background:var(--pink);box-shadow:0 0 12px var(--pink)}#shakenR{position:absolute;inset:0;display:none;pointer-events:none;box-shadow:inset 0 0 70px 12px rgba(212,70,59,.55)}#shaken{position:absolute;right:calc(16px + var(--sr));top:calc(70px + var(--st));display:none;align-items:center;gap:6px;font:700 15px/1 var(--B);letter-spacing:.04em;color:#fff;background:#b3261c;padding:7px 10px;pointer-events:none}#shaken i{width:12px;height:12px;border:2px solid #fff;border-radius:50%}#shaken i.on{background:#fff}#pop{top:calc(72px + var(--st))}#pop.mid{top:30%}
 #swap{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#swap i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#swap:active{background:var(--acc)}#lookB{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#lookB i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#lookB:active{background:var(--acc)}@media (max-width:1000px){#swap i,#lookB i{display:none}#swap,#lookB{padding:0 14px}#rate{overflow:hidden}}
 #rate{flex:1;font:600 13px var(--B);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
@@ -194,6 +194,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="alt"><i></i><b>0 m</b></div>
   <div id="reticle"><div class="spin"></div></div>
   <div id="streak"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="shakenR"></div><div id="shaken"><b>SHAKEN</b><i></i><i></i><i></i></div>
   <div id="hint"></div>
   <div id="medal"><i></i><div><b id="mdN"></b><span id="mdT"></span><small><em id="mdB"></em><em id="mdX"></em></small></div></div>
   <div id="pop"></div>
@@ -212,7 +213,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
-  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
+  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mHard">Hard mode: off</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
   <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Power</span><span><kbd>A and D</kbd>Dash to the side</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>W, S, Space, E</kbd>Also work. Without the mouse, WASD steers</span></div>
 </div></div>
@@ -3207,7 +3208,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 35, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 36, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3218,7 +3219,7 @@ function markNow() { const r = DV.cur, b = DV.runs[DV.runs.length - 2], back = r
 // a run starts from nothing left over, with its own dice, so the same inputs always give the same run
 const runStart = seed => { const s = seed || 1 + (Math.random() * 1e9 | 0); FXr = mkRng(s); acc = 0; ST.a = 0; ST.to = 0; AIR.t = 0; AIR.spent = false; MS.x = MS.y = MS.det = 0; WR.cool = 0; WR.held = false; GR.t = 0; GR.air = 0; GR.held = false; Object.assign(SL, { on: false, t: 0, off: 9, warned: false, fx: 0 }); Object.assign(RJ, { coy: 0, age: 9, was: false, lock: false }); Object.assign(DODGE, { neutralT: 0, armed: true, cd: 0, t: 0, dir: 0 }); lastRangeKey = ''; return s; };
 const dvStart = startStreet; startStreet = function startStreet() {
-  const s = runStart(DV.seed); dvStart(); if (DV.play) return; DV.cur = { build: BUILD, proto: PR.id, feel: FL.id, skill: P.skill, seed: s, mouse: MSP[msIdx()].r, invert: save.inv === 0 ? 0 : 1, view: save.fp ? 1 : 0, n: 0, dt: [], jx: [], jy: [], wall: 0, screen: [innerWidth, innerHeight], fl: [], raw: [], pos: [], ev: [], marks: [], end: '' };
+  const s = runStart(DV.seed); dvStart(); if (DV.play) return; DV.cur = { build: BUILD, proto: PR.id, feel: FL.id, skill: P.skill, seed: s, mouse: MSP[msIdx()].r, invert: save.inv === 0 ? 0 : 1, view: save.fp ? 1 : 0, hard: save.hard ? 1 : 0, n: 0, dt: [], jx: [], jy: [], wall: 0, screen: [innerWidth, innerHeight], fl: [], raw: [], pos: [], ev: [], marks: [], end: '' };
   DV.runs.push(DV.cur); if (DV.runs.length > 6) DV.runs.shift();
 };
 const dvEvent = (k, v) => { if (DV.cur && !DV.play) DV.cur.ev.push([DV.cur.n, k, v]); };
@@ -3231,7 +3232,7 @@ function devFrame(rdt) { // straight after the stick and buttons are read, befor
 const b64 = a => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, un64 = (T, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
 const packRuns = () => JSON.stringify({ game: 'City Swing', build: BUILD, runs: DV.runs.filter(r => r.n > 30).map(r => ({ ...r, sk: undefined, wall: undefined, dt: b64(new Float64Array(r.dt)), jx: b64(new Float64Array(r.jx)), jy: b64(new Float64Array(r.jy)), fl: b64(new Uint8Array(r.fl)), raw: b64(new Int16Array(r.raw)), pos: b64(new Float32Array(r.pos)) })) });
 function playBack(r, each) { // the same inputs, frame for frame. Gives back how far it ever strayed from where the player really was
-  const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; startStreet(); overT = r.over ?? 0.9; // a restart waits 0.35 s for GO, a first start 0.9
+  const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; save.hard = r.hard || 0; startStreet(); overT = r.over ?? 0.9; // a restart waits 0.35 s for GO, a first start 0.9
   for (let i = 0; i < r.n; i++) { for (; e < r.ev.length && r.ev[e][0] <= i; e++) { const [, k, v] = r.ev[e]; if (k === 'feel') setFeel(v); else if (k === 'skill') P.skill = v; else if (k === 'pause') pauseGame(); else if (k === 'resume') resumeGame(); }
     if (i % 15 === 0) { const q = i / 15 * 6; off = Math.max(off, Math.hypot(P.p.x - pos[q], P.p.y - pos[q + 1], P.p.z - pos[q + 2])); } inp.jx = jx[i]; inp.jy = jy[i]; inp.grab = !!(fl[i] & 1); inp.skill = !!(fl[i] & 2); inp.skillPress = !!(fl[i] & 4); inp.skillRelease = !!(fl[i] & 8); { const q = fl[i] >> 4 & 3; inp.side = q === 3 ? 2 : q === 2 ? -1 : q; } update(dt[i]); if (each) each(i); }
   DV.play = false; DV.seed = 0; return { off, frames: r.n, z: P.p.z };
@@ -3761,6 +3762,20 @@ const SLING = { full: 0.45, tap: 10, add: 32 };
 function powerMove(why) { if (fastOn() && CH.v > 0 && BO.last !== MOVES[why]) link(why); else if (fastOn()) BO.last = MOVES[why]; }
 const reachK = () => fastOn() ? clamp(P.v.length() / SPD.reach, 1, 1.45) : 1; // at speeds there never were before, you can reach further, or there'd be no time to catch anything
 const spdRelease = release; release = fling => { const sp = P.v.length(), had = P.rope, good = inWindow(); spdRelease(fling); if (!had || !fling || !fastOn() || !P.alive) return; const now = P.v.length(); if (now > sp) P.v.multiplyScalar((sp + (now - sp) * room(sp) * (good ? 1 : SPD.sloppy)) / now); };
+/* ---------- hard hits ----------
+   Flat into a wall at speed already takes nearly all of your speed (hit(), streak.js), your chain and a third of your power. It also leaves you shaken. A second one before three clean moves ends the run.
+   Clean moves shake it off. Clipping a corner, a scramble, a graze or loose pieces never count. Hard mode (save.hard, off unless you turn it on) ends the run on the first */
+const HARD = { need: 3, grace: 1 }, HH = { on: false, left: 0, t: -9, n: 0, saved: 0 };
+const hitSign = () => { const e = $('shaken'); e.style.display = HH.on ? 'flex' : 'none'; [...e.querySelectorAll('i')].forEach((d, i) => d.classList.toggle('on', i < HARD.need - HH.left)); $('shakenR').style.display = HH.on ? 'block' : 'none'; };
+const loudHit = hit; hit = (n, big) => {
+  const s = SK.lastS, charged = SK.ready && s && s.smash; loudHit(n, big); if (!fastOn() || !s || charged) return;
+  if (P.time - HH.t < HARD.grace) return; /* bouncing between two walls is one mistake */ HH.t = P.time; HH.n++;
+  if (save.hard || HH.on) { HH.on = false; hitSign(); endRun(save.hard ? 'ONE HIT, HARD MODE' : 'SECOND HARD HIT'); return; }
+  HH.on = true; HH.left = HARD.need; hitSign(); hint('One more hard hit ends the run. Three clean moves shake it off.', 3);
+};
+const hitLink = link; link = function link(why) { hitLink(why); if (!HH.on) return; HH.left--; if (HH.left <= 0) { HH.on = false; HH.saved++; pop('SHAKEN OFF', '#4f9a6b'); tone(660, 0.2, 'triangle', 0.16); tone(990, 0.3, 'triangle', 0.12, 0, 0.08); } hitSign(); };
+const hitSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { HH.on = false; HH.t = -9; hitSign(); return hitSpawn(...a); };
+$('mHard').onclick = () => { save.hard = save.hard ? 0 : 1; persist(); hardName(); }; const hardName = () => { $('mHard').textContent = 'Hard mode: ' + (save.hard ? 'on' : 'off'); }; hardName();
 
 /* ---------- looks ----------
    A look changes what is drawn and heard, never what you hit: movement, collision and the street stay exactly the same.

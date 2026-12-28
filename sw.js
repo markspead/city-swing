@@ -1,5 +1,5 @@
 // Network first, so updates arrive right away; the cache keeps the game playable offline.
-const CACHE = 'city-swing-v6';
+const CACHE = 'city-swing-v7';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'three.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

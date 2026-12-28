@@ -110,7 +110,7 @@ const sweepFn = (lvOnly) => {
   return R;
 };
 const sweep = { n0: 0, wall0: 0, kinds: {}, airAttach: 0, noTarget: 0, lowN: 0, lowUp: 0, steerRawN: 0, steerRawOk: 0, skipInside: 0, doomedN: 0, doomedCrash: 0, swings: 0, ground: 0, dead: 0, wall: 0, lenErr: 0, lenDrift: 0, clearFail: 0, steerOk: 0, steerN: 0, slabSwings: 0, slabDead: 0, slabMovingAttach: 0, minClear: 99, worst: [] };
-for (const lv of [-1, 3, 8, 9]) {
+for (const lv of [-1, 3, 9, 10]) {
   p = await fresh(); const r = await p.evaluate(sweepFn, lv);
   for (const k of Object.keys(sweep)) { if (k === 'worst') sweep.worst.push(...r.worst.slice(0, 2)); else if (k === 'lenErr' || k === 'lenDrift') sweep[k] = Math.max(sweep[k], r[k]); else if (k === 'minClear') sweep[k] = Math.min(sweep[k], r[k]); else if (k === 'kinds') { for (const q in (r.kinds || {})) sweep.kinds[q] = (sweep.kinds[q] || 0) + r.kinds[q]; } else sweep[k] += (r[k] || 0); }
   if (r.steerFail) fs.writeFileSync('steer_' + lv + '.json', JSON.stringify(r.steerFail));
@@ -154,7 +154,7 @@ const runFn = (steer) => {
       if (c.mode === 'dying' || c.mode === 'over') { if (holdingAtDeath) out.deathsHolding++; else out.deathsFree++; break; }
       if (c.mode === 'clearing') { if (!pl.sk) out.cleared++; break; }
     }
-    out.hits += P.hits; out.dist.push(Math.round(P.maxZ));
+    out.hits += P.hits; out.dist.push(Math.round(P.maxZ)); out.projHits = (out.projHits || 0) + c.projCount; out.dodges = (out.dodges || 0) + c.dodgeN;
   }
   const f = out.frames.sort((a, b) => a - b); out.p50 = +f[Math.floor(f.length * 0.5)].toFixed(2); out.p99 = +f[Math.floor(f.length * 0.99)].toFixed(2); out.n = f.length; delete out.frames;
   { const a = out.alt.sort((x, y) => x - y); out.altMed = +a[Math.floor(a.length / 2)].toFixed(1); out.altLow = +(a.filter(x => x < 6).length / a.length * 100).toFixed(1); delete out.alt; }
@@ -196,6 +196,8 @@ const T = [
   ['info: share of full-run time in the canyon', true, runs.canyonPct + '%'],
   ['full runs: 0 deaths while holding GRAB', runs.deathsHolding === 0, runs.deathsHolding],
   ['full runs: 0 dead grabs', runs.deadGrabs === 0, runs.deadGrabs + '/' + runs.grabs],
+  ['info: projectile hits (steering bot, no dodging) / no-steer bot', true, runs.projHits + ' / ' + loose.projHits],
+  ['info: dodges set off by the steering bot (stick moves that count as a flick)', true, runs.dodges],
   ['info: full-run grabs followed by a crash within 0.6 s', true, (runs.crashGrabs || 0) + '/' + runs.grabs],
   ['info: steering bot deaths not holding GRAB / wall hits', true, runs.deathsFree + ' deaths, ' + runs.hits + ' hits'],
   ['game logic p99 frame < 4 ms', runs.p99 < 4, runs.p99 + ' ms'],

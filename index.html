@@ -64,12 +64,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #reticle.fall::before{border-color:#ff8a4c}#reticle.fall::after{background:#ff8a4c}#reticle.fall .spin{border-color:rgba(255,138,76,.8)}
 #reticle .spin{position:absolute;inset:-7px;border:1.5px solid rgba(95,211,234,.65);border-radius:50%;border-left-color:transparent;border-right-color:transparent;animation:sp 1.6s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#pop{position:absolute;left:50%;top:30%;font:800 italic 40px/1 var(--D);letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:6px 18px 4px;white-space:nowrap;opacity:0;transform:translateX(-50%);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+#pop{position:absolute;right:calc(16px + var(--sr));top:calc(62px + var(--st));font:800 italic 19px/1 var(--D);letter-spacing:.05em;text-transform:uppercase;color:#fff;padding:5px 12px 4px;white-space:nowrap;opacity:0;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+#pop.mid{right:auto;left:50%;top:30%;font-size:40px;padding:6px 18px 4px}
 #pop::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--pc,var(--plate));transform:skewX(-14deg);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#pop.go{animation:pop .95s var(--ease) forwards}
+#pop.go{animation:popE .75s var(--ease) forwards}
+#pop.mid.go{animation:pop .95s var(--ease) forwards}
+@keyframes popE{0%{opacity:0;transform:translateX(30%)}15%{opacity:1;transform:none}70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(12%)}}
 @keyframes pop{0%{opacity:0;transform:translateX(-62%);clip-path:inset(0 100% 0 0)}18%{opacity:1;transform:translateX(-50%);clip-path:inset(0 0 0 0)}72%{opacity:1;transform:translateX(-50%);clip-path:inset(0 0 0 0)}100%{opacity:0;transform:translateX(-40%);clip-path:inset(0 0 0 100%)}}
-#hint{position:absolute;left:50%;top:calc(34px + var(--st));transform:translateX(-50%) translateY(-6px);max-width:min(520px,66vw);background:rgba(13,17,24,.86);border-left:3px solid var(--acc);padding:9px 14px;font:500 15px/1.35 var(--B);color:var(--tx);transition:opacity .4s,transform .4s var(--ease);opacity:0}
-#hint.on{opacity:1;transform:translateX(-50%)}
+#hint{position:absolute;left:calc(16px + var(--sl));top:calc(62px + var(--st));transform:translateX(-8px);max-width:min(260px,30vw);background:rgba(13,17,24,.78);border-left:3px solid var(--acc);padding:6px 10px;font:500 12.5px/1.35 var(--B);color:var(--tx);transition:opacity .4s,transform .4s var(--ease);opacity:0}
+#hint.on{opacity:1;transform:none}
 #joy{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(13,17,24,.18);opacity:.45;transition:opacity .15s}
 #joy.on{opacity:1}
 #joy::before{content:'';position:absolute;inset:12px;border-radius:50%;border:1px dashed rgba(255,255,255,.35)}
@@ -175,7 +178,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="hint"></div>
   <div id="pop"></div>
   <div id="charge"><i></i></div>
-  <div id="joyGhost">Left thumb: steer<br>Push up: dive · Pull down: slow fall</div>
+  <div id="joyGhost">Steer here<br>Up: dive · Down: slow fall</div>
   <div id="joy"><i></i></div>
   <div id="skillW"><button class="btn" id="skillB"></button></div>
   <button class="btn" id="grabB">GRAB</button>
@@ -190,14 +193,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="col">
     <button class="mb big in" style="--i:2" id="mLevels">Levels <small id="mLevelsN"></small></button>
     <button class="mb in" style="--i:3" id="mEndless">Endless <small id="mBest"></small></button>
-    <div class="row in" style="--i:4"><button class="mb" id="mOutfit">Outfit</button><button class="mb" id="mSound">Sound on</button><button class="mb" id="mFull">Full screen</button></div>
+    <div class="row in" style="--i:4"><button class="mb" id="mOutfit">Outfit</button><button class="mb" id="mSound">Sound on</button><button class="mb" id="mView">View: behind</button><button class="mb" id="mFull">Full screen</button></div>
   </div>
 </div>
 
 <div class="screen" id="levels"><div class="panel in">
   <div class="ph"><h2>Levels</h2><button class="back" data-go="menu">Back</button></div>
   <div class="grid" id="lvGrid"></div>
-  <div class="soon">10 of the planned 50+ levels are in this build, in two settings: the city and a desert canyon. Each level locks in one skill so you learn it.</div>
+  <div class="soon">12 of the planned 50+ levels are in this build, in three settings: the city, a desert canyon and the mountains. Each level locks in one skill so you learn it.</div>
 </div></div>
 
 <div class="screen" id="endless"><div class="panel in">
@@ -215,7 +218,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="screen" id="pause"><div class="panel in">
   <h2 class="big-word">Paused</h2>
   <button class="mb big" id="pResume">Resume</button>
-  <div class="row"><button class="mb" id="pRestart">Restart</button><button class="mb" id="pQuit">Quit to menu</button></div>
+  <div class="row"><button class="mb" id="pView">View: behind</button><button class="mb" id="pRestart">Restart</button><button class="mb" id="pQuit">Quit to menu</button></div>
 </div></div>
 
 <div class="screen" id="over"><div class="panel in">
@@ -243,7 +246,8 @@ const PALS = [
   { name: 'Dust blue', sky1: '#8fb0bf', sky2: '#efe8da', fog: '#dad7cd', ground: '#3b4046', walk: '#77756f', b: ['#4f6c80', '#425a6c', '#64808f', '#7a7362', '#8a8478', '#5b6e78', '#7e5d50'], win: '#eed79a' },
   { name: 'Smog violet', sky1: '#9b92ad', sky2: '#efe4e2', fog: '#ddd4d3', ground: '#3b3741', walk: '#77717a', b: ['#605a77', '#514c66', '#79728b', '#7d6e64', '#8c8479', '#685e75', '#7b5854'], win: '#cfe2dc' },
   { name: 'Haze green', sky1: '#84a29a', sky2: '#eaece0', fog: '#d5dacf', ground: '#31393b', walk: '#70756f', b: ['#46635e', '#54716b', '#65817a', '#7b7665', '#8b877b', '#3f5553', '#6f5b4d'], win: '#ead595' },
-  { name: 'Desert', sky1: '#d6a57c', sky2: '#f4e4c8', fog: '#ecd5b2', ground: '#c99c69', walk: '#b88a5c', b: ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'], win: '#ffe1a6' }
+  { name: 'Desert', sky1: '#d6a57c', sky2: '#f4e4c8', fog: '#ecd5b2', ground: '#c99c69', walk: '#b88a5c', b: ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'], win: '#ffe1a6' },
+  { name: 'Alpine', sky1: '#86aed3', sky2: '#eef3f7', fog: '#dde6ee', ground: '#e6ecf1', walk: '#cdd6de', b: ['#6f7a84', '#5d6770', '#808a92', '#4f5860', '#8e969c', '#69737a'], win: '#ffffff' }
 ];
 const SKILLS = {
   dash: { name: 'Air dash', desc: 'Tap to fling forward. Costs a third of the meter.', cost: 30 },
@@ -265,16 +269,18 @@ const SKINS = [
   { n: 'Red', shirt: '#e8262a', shorts: '#141a2e', shoe: '#ffffff', sole: '#e8262a', hair: '#1a1a1a', skin: '#a86b45' }
 ];
 const LEVELS = [
-  { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing, let go to fling. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue', 'girders', 'avenue'] },
-  { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.7, hint: 'Low anchors are easy to reach, but a low swing can hit the street. Grab the pink charges for skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders', 'lowrise', 'avenue'] },
-  { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.8, hint: 'Hold SKILL to glide across the open plaza.', chunks: ['avenue', 'plaza', 'girders', 'avenue', 'plaza', 'avenue', 'plaza', 'girders'] },
-  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air. Two jumps before your next grab.', chunks: ['girders', 'towers', 'avenue', 'fork', 'lowrise', 'towers', 'girders', 'avenue', 'fork', 'towers', 'girders'] },
-  { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.2, hint: 'Hold SKILL to pull back in slow motion, release to launch. Watch the falling towers.', chunks: ['avenue', 'toppled', 'girders', 'avenue', 'toppled', 'plaza', 'avenue', 'toppled', 'avenue'] },
-  { name: 'Canyon', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.4, hint: 'The street narrows. Steer with your left thumb.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'avenue', 'gap', 'gap', 'lowrise'] },
-  { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 1.7, hint: 'Tight gaps and falling steel. Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap', 'avenue', 'gap'] },
-  { name: 'Dry wash', skill: 'glide', pal: 3, theme: 'canyon', seed: 19, d: 0.3, rain: 0.8, hint: 'A desert canyon. Swing from ledges, arches, rope bridges and cables.', chunks: ['cwide', 'cbridge', 'cledges', 'cwide', 'cnarrow', 'cbridge', 'cledges', 'cwide'] },
-  { name: 'Red narrows', skill: 'dash', pal: 3, theme: 'canyon', seed: 20, d: 0.7, rain: 1.6, hint: 'Tight rock, falling boulders. Keep steering.', chunks: ['cnarrow', 'cledges', 'cpillars', 'cnarrow', 'cbridge', 'cnarrow', 'cpillars', 'cledges', 'cnarrow', 'cwide'] },
-  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once. Good luck.', chunks: ['avenue', 'toppled', 'gap', 'fork', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'fork', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
+  { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue', 'girders', 'avenue'] },
+  { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.7, hint: 'Pink pickups refill your skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders', 'lowrise', 'avenue'] },
+  { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.8, hint: 'Hold SKILL to glide.', chunks: ['avenue', 'plaza', 'girders', 'avenue', 'plaza', 'avenue', 'plaza', 'girders'] },
+  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air.', chunks: ['girders', 'towers', 'avenue', 'fork', 'lowrise', 'towers', 'girders', 'avenue', 'fork', 'towers', 'girders'] },
+  { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.2, hint: 'Hold SKILL, release to launch.', chunks: ['avenue', 'toppled', 'girders', 'avenue', 'toppled', 'plaza', 'avenue', 'toppled', 'avenue'] },
+  { name: 'Squeeze', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.4, hint: 'The street narrows. Steer.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'avenue', 'gap', 'gap', 'lowrise'] },
+  { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 1.7, hint: 'Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap', 'avenue', 'gap'] },
+  { name: 'Dry wash', skill: 'glide', pal: 3, theme: 'canyon', seed: 19, d: 0.3, rain: 0.8, hint: 'Grab ledges, arches and bridges.', chunks: ['cwide', 'cbridge', 'cledges', 'cwide', 'cnarrow', 'cbridge', 'cledges', 'cwide'] },
+  { name: 'Red narrows', skill: 'dash', pal: 3, theme: 'canyon', seed: 20, d: 0.7, rain: 1.6, hint: 'Falling boulders. Keep steering.', chunks: ['cnarrow', 'cledges', 'cpillars', 'cnarrow', 'cbridge', 'cnarrow', 'cpillars', 'cledges', 'cnarrow', 'cwide'] },
+  { name: 'Switchback', skill: 'jump', pal: 4, theme: 'mountain', seed: 21, d: 0.45, rain: 1.0, hint: 'Swing from pines and the chairlift.', chunks: ['mcliffs', 'mlift', 'mforest', 'mcliffs', 'mspires', 'mlift', 'mforest', 'mcliffs'] },
+  { name: 'Summit', skill: 'sling', pal: 4, theme: 'mountain', seed: 22, d: 0.85, rain: 1.9, hint: 'Thin air, tight spires.', chunks: ['mspires', 'mcliffs', 'mforest', 'mspires', 'mlift', 'mcliffs', 'mspires', 'mforest', 'mcliffs', 'mspires'] },
+  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once.', chunks: ['avenue', 'toppled', 'gap', 'fork', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'fork', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
 ];
 
 /* ---------- save ---------- */
@@ -888,7 +894,7 @@ function cable(list, z, y, hw, R, col) {
 
 /* ---------- desert canyon theme ---------- */
 const ROCKS = ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'].map(C), SAND = C('#d2a874'), SHRUB = C('#7b7a45'), CACT = C('#5e7d4a');
-const rockC = R => ROCKS[(R() * ROCKS.length) | 0].clone();
+const rockC = R => rockSet[(R() * rockSet.length) | 0].clone();
 // a canyon wall: stacked rock slabs, some jutting out as overhangs you can grab under
 function rockWall(list, R, z0, L, hw, side, hmin, hmax, ledgeP, d) {
   let z = z0 + R() * 3;
@@ -902,7 +908,7 @@ function rockWall(list, R, z0, L, hw, side, hmin, hmax, ledgeP, d) {
       const t = addB(list, side * (hw - jut + ww / 2), z + dep / 2 + (R() - 0.5) * 2, ww, dep * (0.8 + R() * 0.3), Math.min(th, h - y0), { y0, col: rockC(R), side });
       t.rock = true; y0 += t.hy * 2;
     }
-    dec(list, base.x, y0 + 0.4, base.z, w * 0.9, 0.8, dep * 0.9, rockC(R), null);
+    dec(list, base.x, y0 + 0.4, base.z, w * 0.9, capCol ? 1.4 : 0.8, dep * 0.9, capCol ? capCol.clone() : rockC(R), null);
     if (R() < ledgeP) ledge(list, R, z + dep / 2, 20 + R() * 16 + d * 6, hw, side);
     z += dep + R() * 1.5;
   }
@@ -991,6 +997,7 @@ const CANYON = {
       const w = 5 + R() * 3, h = 40 + R() * 25, x = (R() < 0.5 ? -1 : 1) * R() * (hw - w - 4);
       const p = addB(list, x, z, w, w, h, { col: rockC(R), side: R() < 0.5 ? 1 : -1 }); p.rock = true;
       const cap = addB(list, x, z, w * 1.8, w * 1.6, 3, { y0: h, col: rockC(R), side: 0 }); cap.rock = true;
+      if (capCol) dec(list, x, h + 3.5, z, w * 1.7, 1, w * 1.5, capCol.clone(), null);
       for (const sx of [-1, 1]) anchorPush(list, cap, { x: x + sx * (w * 0.9 - 0.4), y: h - 0.5, z, sx: x + sx * (w * 0.9 - 0.4), sy: h - 0.2, sz: z, ex: 0.5, ey: 0.6, ez: 0.5, rock: true });
     }
     if (R() < 0.7) { const side = R() < 0.5 ? 1 : -1; list.F.push({ x: side * (hw + 4.5), z: z0 + 60, w: 9, h: 2 * hw + 16, d: 10, side, trig: 64 + R() * 16, col: rockC(R) }); }
@@ -1011,12 +1018,157 @@ Object.assign(GEN, CANYON);
 const ENDLESS_C = [['cnarrow', 2.5, 0], ['cwide', 2, 0], ['cledges', 2.5, 0], ['cbridge', 2, 0.05], ['cpillars', 2, 0.15]];
 const isCanyon = type => type[0] === 'c' && GEN[type] && CANYON[type];
 
+/* ---------- mountain theme ---------- */
+const MROCKS = ['#6f7a84', '#5d6770', '#808a92', '#4f5860', '#8e969c', '#69737a'].map(C), SNOW = C('#f2f5f8'), PINE = C('#2f5a45'), PINE2 = C('#3d6b52'), BARK = C('#5a4636'), LIFT = C('#c9473b');
+let rockSet = ROCKS, capCol = null; // which rock colors and top colour rockWall uses right now
+const mRock = R => MROCKS[(R() * MROCKS.length) | 0].clone();
+// a pine made of three stacked boxes; big ones get a grab point near the top of the trunk
+function pine(list, R, x, y, z, h, grab) {
+  dec(list, x, y + h * 0.25, z, h * 0.08, h * 0.5, h * 0.08, BARK, null);
+  for (let i = 0; i < 3; i++) { const t = i / 3, w = h * (0.46 - t * 0.12); dec(list, x, y + h * (0.32 + t * 0.24), z, w, h * 0.26, w, i % 2 ? PINE2 : PINE, null, [0, R() * 1.5, 0]); }
+  dec(list, x, y + h * 0.95, z, h * 0.12, h * 0.1, h * 0.12, SNOW, null);
+  if (grab) { const s = addB(list, x, z, h * 0.12, h * 0.12, h * 0.7, { y0: y, col: BARK.clone(), side: 0 }); s.rock = true; anchorPush(list, s, { x, y: y + h * 0.62, z, sx: x, sy: y + h * 0.66, sz: z, ex: 0.5, ey: 0.8, ez: 0.5, rock: true }); }
+}
+// a chairlift running up the route: towers in the lane, a cable between their tops, chairs hanging off it
+function chairlift(list, R, z0, L, hw, d) {
+  const x = (R() < 0.5 ? -1 : 1) * hw * (0.25 + R() * 0.3), gap = 30 + R() * 8;
+  let prev = null;
+  for (let z = z0 + 10 + R() * 6; z < z0 + L - 6; z += gap) {
+    const h = 30 + R() * 10;
+    const t = addB(list, x, z, 1.4, 1.4, h, { col: C('#8b939a'), side: x > 0 ? 1 : -1 }); t.rock = true;
+    const bar = addB(list, x, z, 7, 1.2, 0.8, { y0: h, col: C('#8b939a'), side: 0 }); bar.rock = true;
+    for (const sx of [-1, 1]) anchorPush(list, bar, { x: x + sx * 3, y: h - 0.5, z, sx: x + sx * 3, sy: h - 0.1, sz: z, ex: 0.45, ey: 0.6, ez: 0.45 });
+    if (prev) for (const sx of [-1, 1]) {
+      const n = 6, y0 = prev.h, y1 = h;
+      for (let i = 0; i < n; i++) {
+        const a = i / n, b = (i + 1) / n, za = prev.z + (z - prev.z) * a, zb = prev.z + (z - prev.z) * b;
+        const ya = y0 + (y1 - y0) * a - 3 * 4 * a * (1 - a), yb = y0 + (y1 - y0) * b - 3 * 4 * b * (1 - b);
+        dec(list, x + sx * 3, (ya + yb) / 2 + 0.3, (za + zb) / 2, 0.1, 0.1, Math.hypot(zb - za, yb - ya), METAL, null, [-Math.atan2(yb - ya, zb - za), 0, 0]);
+      }
+      const m = 0.5, zc = prev.z + (z - prev.z) * m, yc = y0 + (y1 - y0) * m - 3;
+      dec(list, x + sx * 3, yc - 1.2, zc, 0.12, 2.2, 0.12, METAL, null); dec(list, x + sx * 3, yc - 2.4, zc, 1.8, 0.3, 1, LIFT, null); dec(list, x + sx * 3, yc - 1.9, zc - 0.45, 1.8, 1, 0.2, LIFT, null);
+      anchorPush(list, null, { x: x + sx * 3, y: yc - 0.4, z: zc, sx: x + sx * 3, sy: yc + 0.2, sz: zc, ex: 0.4, ey: 0.4, ez: 0.4, cable: true });
+    }
+    prev = { z, h };
+  }
+}
+function mountainProps(L, z0, len, hw, R) {
+  for (let z = z0 + R() * 8; z < z0 + len; z += 6 + R() * 8) {
+    const x = (R() * 2 - 1) * (hw - 2), k = R();
+    if (k < 0.3) { const s = 0.8 + R() * 2; dec(L, x, s * 0.4, z, s, s * 0.8, s, mRock(R), null, [R(), R() * 3, R() * 0.5]); }
+    else if (k < 0.55) pine(L, R, x, 0, z, 4 + R() * 4, false);
+    else if (k < 0.7) dec(L, x, 0.3, z, 2 + R() * 2, 0.6, 2 + R() * 2, SNOW, null);
+  }
+}
+function mountainBack(L, z0, len, hw, R) {
+  for (const side of [1, -1]) {
+    let z = z0 + R() * 10;
+    while (z < z0 + len) { // near slopes covered in pines
+      const x = side * (hw + 26 + R() * 30);
+      pine(L, R, x, 20 + R() * 25, z, 10 + R() * 8, false);
+      z += 8 + R() * 10;
+    }
+    z = z0 + R() * 40;
+    while (z < z0 + len) { // far peaks with snow on top
+      const w = 70 + R() * 80, h = 110 + R() * 140, x = side * (hw + 140 + R() * 120);
+      dec(L, x, h * 0.35, z, w, h * 0.7, 60 + R() * 50, mRock(R), null);
+      dec(L, x, h * 0.78, z, w * 0.62, h * 0.22, 40 + R() * 30, mRock(R), null);
+      dec(L, x, h * 0.94, z, w * 0.34, h * 0.14, 24 + R() * 16, SNOW, null);
+      z += 60 + R() * 50;
+    }
+  }
+}
+function mWalls(list, R, z0, L, hw, hmin, hmax, ledgeP, d) {
+  rockSet = MROCKS; capCol = SNOW;
+  rockWall(list, R, z0, L, hw, 1, hmin, hmax, ledgeP, d); rockWall(list, R, z0, L, hw, -1, hmin, hmax, ledgeP, d);
+  rockSet = ROCKS; capCol = null;
+  for (const side of [1, -1]) for (let z = z0 + R() * 12; z < z0 + L - 4; z += 14 + R() * 16) if (R() < 0.6) pine(list, R, side * (hw + 3 + R() * 3), hmin * 0.55 + R() * 6, z, 12 + R() * 8, false);
+}
+const MOUNTAIN = {
+  mstart(list, z0, d, R) {
+    const L = 46, hw = 12;
+    mWalls(list, R, z0 - 30, L + 30, hw, 55, 75, 0, d);
+    girder(list, z0 + 18, 45.4, hw, R, false, 'walkway', 1); list.A[list.A.length - 1].start = true;
+    return { L, hw, rain: 0.2 };
+  },
+  mcliffs(list, z0, d, R) { // cliffs with pine-topped ledges
+    const L = 92, hw = lerp(14, 10, d);
+    mWalls(list, R, z0, L, hw, 45, 80, 0.7, d);
+    for (let z = z0 + 18 + R() * 10; z < z0 + L - 10; z += 30 + R() * 12) pine(list, R, (R() < 0.5 ? -1 : 1) * (hw - 3 - R() * 2), 0, z, 20 + R() * 8, true);
+    pickup(list, 0, 16, z0 + 46);
+    return { L, hw, rain: 1 };
+  },
+  mlift(list, z0, d, R) { // a chairlift up the valley
+    const L = 110, hw = lerp(19, 15, d);
+    mWalls(list, R, z0, L, hw, 35, 60, 0.3, d);
+    chairlift(list, R, z0, L, hw, d);
+    pickup(list, (R() - 0.5) * hw, 14, z0 + 60);
+    return { L, hw, rain: 0.9 };
+  },
+  mspires(list, z0, d, R) { // rock spires with snow caps
+    const L = 96, hw = lerp(17, 13, d);
+    rockSet = MROCKS; capCol = SNOW;
+    const out = CANYON.cpillars(list, z0, d, R);
+    rockSet = ROCKS; capCol = null;
+    for (let z = z0 + 10; z < z0 + L; z += 20 + R() * 12) if (R() < 0.5) pine(list, R, (R() < 0.5 ? -1 : 1) * (hw + 4), 30 + R() * 10, z, 12 + R() * 6, false);
+    return out;
+  },
+  mforest(list, z0, d, R) { // a forested gorge: tall pines you can swing from
+    const L = 96, hw = lerp(16, 12, d);
+    mWalls(list, R, z0, L, hw, 30, 50, 0.2, d);
+    for (let z = z0 + 10 + R() * 8; z < z0 + L - 6; z += 14 + R() * 8) { const side = R() < 0.5 ? -1 : 1; pine(list, R, side * (hw - 2.5 - R() * 3), 0, z, 22 + R() * 10, true); }
+    for (let z = z0 + 30 + R() * 10; z < z0 + L - 10; z += 40) cable(list, z, 30 + R() * 6, hw, R, C('#3b3f44'));
+    return { L, hw, rain: 0.8 };
+  },
+  mfinish(list, z0, d, R) {
+    rockSet = MROCKS; capCol = SNOW;
+    const out = CANYON.cfinish(list, z0, d, R);
+    rockSet = ROCKS; capCol = null;
+    return out;
+  }
+};
+Object.assign(GEN, MOUNTAIN);
+// endless: city, then canyon, then mountains, round again; the last stretch of each zone blends into the next
+const ZONE_L = 1200, ZONES = ['city', 'canyon', 'mountain'], BLEND_L = 220;
+function zoneInfo(z) {
+  const zone = Math.floor(Math.max(0, z) / ZONE_L), into = Math.max(0, z) - zone * ZONE_L;
+  const blend = clamp((into - (ZONE_L - BLEND_L)) / BLEND_L, 0, 1) * 0.9;
+  return { zone, theme: ZONES[zone % 3], next: ZONES[(zone + 1) % 3], blend };
+}
+const themePal = (theme, zone) => theme === 'canyon' ? 3 : theme === 'mountain' ? 4 : [0, 1, 2][(zone / 3 | 0) % 3];
+const PC = {}; for (const k of ['sky1', 'sky2', 'fog', 'ground', 'win']) PC[k] = PALS.map(p => new THREE.Color(p[k]));
+let lastZone = -1;
+const smooth = t => t * t * (3 - 2 * t);
+function endlessPalette(z) { // colours slide from one terrain to the next as you fly through the blend
+  const zi = zoneInfo(z), a = themePal(zi.theme, zi.zone), b = themePal(zi.next, zi.zone + 1);
+  const into = Math.max(0, z) - zi.zone * ZONE_L, t = smooth(clamp((into - (ZONE_L - 160)) / 200, 0, 1));
+  for (const k in palCur) palCur[k].copy(PC[k][a]).lerp(PC[k][b], t);
+  applyPal(); palT = 1;
+  groundMat.uniforms.uRoad.value = lerp(zi.theme === 'city' ? 1 : 0, zi.next === 'city' ? 1 : 0, t);
+  if (zi.zone !== lastZone) { if (lastZone >= 0 && mode === 'play') hint('Zone ' + (zi.zone + 1) + ': ' + ({ city: 'city', canyon: 'canyon', mountain: 'mountains' })[zi.theme], 2.5); lastZone = zi.zone; }
+}
+const ENDLESS_M = [['mcliffs', 2.5, 0], ['mlift', 2.2, 0], ['mspires', 2, 0.1], ['mforest', 2.2, 0]];
+const isMountain = type => type[0] === 'm' && !!MOUNTAIN[type];
+const themeOf = type => isMountain(type) ? 'mountain' : isCanyon(type) ? 'canyon' : 'city';
+
+// a squeeze: blocks jut in from one or both sides, leaving a narrow gap you have to steer through
+function squeeze(list, z, hw, d, R, theme) {
+  const g = lerp(6.5, 3.8, d) + R() * 1.2, off = (R() - 0.5) * Math.max(0, hw - g - 3) * 1.2, dep = 7 + R() * 6;
+  for (const s of [1, -1]) {
+    const inner = off + s * g, outer = s * (hw + 3), w = Math.abs(outer - inner);
+    if (w < 1.5) continue;
+    const h = theme === 'city' ? 70 + R() * 30 : 60 + R() * 30;
+    if (theme === 'city') building(list, (inner + outer) / 2, z, w, dep, h, s);
+    else { const b = addB(list, (inner + outer) / 2, z, w, dep, h, { col: theme === 'mountain' ? mRock(R) : rockC(R), side: s }); b.rock = true; }
+  }
+}
+
 const ENDLESS_W = [['avenue', 3, 0], ['girders', 3, 0], ['lowrise', 2, 0.04], ['towers', 2, 0.12], ['plaza', 1.4, 0.18], ['toppled', 1.6, 0.22], ['gap', 2.2, 0.3], ['fork', 1.8, 0.1]];
 function pickEndless(d, R, last, theme) {
-  const opts = (theme === 'canyon' ? ENDLESS_C : ENDLESS_W).filter(o => d >= o[2] && o[0] !== last);
+  const opts = (theme === 'canyon' ? ENDLESS_C : theme === 'mountain' ? ENDLESS_M : ENDLESS_W).filter(o => d >= o[2] && o[0] !== last);
   let tot = opts.reduce((a, o) => a + o[1], 0), r = R() * tot;
   for (const o of opts) { if ((r -= o[1]) <= 0) return o[0]; }
-  return theme === 'canyon' ? 'cnarrow' : 'avenue';
+  return theme === 'canyon' ? 'cnarrow' : theme === 'mountain' ? 'mcliffs' : 'avenue';
 }
 function genNext() {
   const R = world.R;
@@ -1024,22 +1176,29 @@ function genNext() {
   let theme;
   if (world.endless) {
     d = clamp(genZ / 3200, 0, 1);
-    const zone = Math.floor(Math.max(0, genZ) / 1400);
-    theme = zone % 2 ? 'canyon' : 'city';
+    const zi = zoneInfo(genZ);
+    // near a zone edge, chunks from the next terrain start mixing in, more often the closer you get
+    theme = zi.blend > 0 && R() < zi.blend ? zi.next : zi.theme;
     type = world.gi === 0 ? 'start' : pickEndless(d, R, world.lastType, theme);
-    world.genPal = theme === 'canyon' ? 3 : [0, 1, 2][(zone / 2 | 0) % 3];
+    if (theme === 'city' && zi.blend > 0.15 && type !== 'start') type = R() < 0.6 ? 'lowrise' : type; // the city thins out before the rocks
+    world.genPal = themePal(theme, zi.zone);
   } else {
     d = world.def.d; theme = world.def.theme || 'city';
     type = world.queue[world.gi] || (world.gi === world.queue.length ? 'finish' : 'avenue');
     if (theme === 'canyon') type = type === 'start' ? 'cstart' : type === 'finish' ? 'cfinish' : type;
+    if (theme === 'mountain') type = type === 'start' ? 'mstart' : type === 'finish' ? 'mfinish' : type;
   }
   world.gi++; world.lastType = type;
   const list = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] };
   const z0 = genZ;
   const info = GEN[type](list, z0, d, R);
-  const st = type === 'start' || type === 'cstart';
-  if (isCanyon(type)) { canyonBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); canyonProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  const st = type === 'start' || type === 'cstart' || type === 'mstart';
+  const th = themeOf(type);
+  if (th === 'mountain') { mountainBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); mountainProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  else if (isCanyon(type)) { canyonBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); canyonProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
   else { backRows(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); streetProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  // tighter squeezes now and then, more on harder ground
+  if (!st && !/finish|plaza|fork|gap|start/.test(type) && R() < lerp(0.08, 0.45, d)) squeeze(list, z0 + info.L * (0.4 + R() * 0.3), info.hw, d, R, th);
   planBend(type, z0, info.L, d, R); shiftList(list);
   list.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz));
   list.A.sort((a, b) => a.z - b.z);
@@ -1051,7 +1210,7 @@ function genNext() {
   for (const o of list.W) decorW.push(o);
   for (const k of list.K) sinkers.push(k);
   for (const f of list.F) fallers.push(Object.assign(f, { state: 0, ang: 0, angV: 0, mesh: null }));
-  chunks.push({ z0, z1: z0 + info.L, hw: info.hw, rain: info.rain * (world.endless ? lerp(0.6, 3.2, d) : world.def.rain), pal: world.genPal, type, theme: isCanyon(type) ? 'canyon' : 'city', d });
+  chunks.push({ z0, z1: z0 + info.L, hw: info.hw, rain: info.rain * (world.endless ? lerp(0.6, 3.2, d) : world.def.rain), pal: world.genPal, type, theme: th, d });
   genZ = z0 + info.L;
 }
 
@@ -1259,7 +1418,7 @@ function stepFallers(dt, fz, play) {
         f.state = 1; f.angV = 0.05;
         if (!f.mesh) fallerMesh(f);
         puff(f.x - f.side * f.w / 2, 1.5, f.z, 3, 5, 1.5);
-        if (play) { pop('TIMBER!'); sfx.creak(); }
+        if (play) sfx.creak();
       } else if (!f.mesh && Math.abs(f.z - fz) < 560) fallerMesh(f);
     } else {
       f.angV += (1.3 * Math.sin(f.ang + 0.06) + 0.15) * dt; f.ang += f.angV * dt;
@@ -1272,7 +1431,7 @@ function stepFallers(dt, fz, play) {
           spawnBig(x, 2 + FX() * 3, z, (FX() - 0.5) * 4, 5 + FX() * 6, (FX() - 0.5) * 4, i % 2 ? 'beam' : 'slab', i % 2 ? null : f.col);
         }
         for (let i = 0; i < 10; i++) puff(pp.px - f.side * (i + 0.5) / 10 * f.h, 1.5, f.z, 3.5 + FX() * 2, 1, 1.2);
-        if (Math.abs(f.z - fz) < 60) { shake = Math.max(shake, 0.9); sfx.crash(); if (play) pop('CRASH!'); }
+        if (Math.abs(f.z - fz) < 60) { shake = Math.max(shake, 0.9); sfx.crash(); }
       }
     }
     if (f.mesh) { const pp = fallerPose(f); f.mesh.position.set(pp.cx, pp.cy, f.z); f.mesh.rotation.set(0, 0, pp.th); }
@@ -1343,8 +1502,8 @@ function rumble() { if (!AC) return; const n = performance.now(); if (n - lastRu
 
 /* ---------- HUD helpers ---------- */
 const popEl = $('pop'); let popT = 0;
-function pop(text, color) {
-  popEl.textContent = text; const pc = { '#d4463b': '#e2483d', '#62bede': '#1e8fab', '#e9609c': '#d2457f', '#f0c64e': '#e09a14', '#ffffff': '#141a23' }[color] || '#141a23'; popEl.style.setProperty('--pc', pc); popEl.classList.remove('go'); void popEl.offsetWidth; popEl.classList.add('go');
+function pop(text, color, mid) {
+  popEl.classList.toggle('mid', !!mid); popEl.textContent = text; const pc = { '#d4463b': '#e2483d', '#62bede': '#1e8fab', '#e9609c': '#d2457f', '#f0c64e': '#e09a14', '#ffffff': '#141a23' }[color] || '#141a23'; popEl.style.setProperty('--pc', pc); popEl.classList.remove('go'); void popEl.offsetWidth; popEl.classList.add('go');
 }
 let flashA = 0; const flashEl = $('flash');
 const hintEl = $('hint'); let hintTimer = 0;
@@ -1362,27 +1521,124 @@ function release(fling) {
   if (P.p.z > a.pz - 1.5 && P.v.y > 2 && sp > 22) {
     P.v.multiplyScalar(1.1); P.v.y += 3.5; P.v.z += 4; P.meter = Math.min(100, P.meter + 6); P.perfect++;
     if (sp > 33 && FX() < 0.7) P.flip = 0.0001;
-    pop(['NICE!', 'CLEAN!', 'YES!'][(FX() * 3) | 0], '#f0c64e'); sqA = 1.2; sfx.fling(); sfx.nice();
+    pop('NICE', '#f0c64e'); sqA = 1.2; sfx.fling(); sfx.nice();
   } else if (P.v.y > -4) { P.v.multiplyScalar(1.03); P.v.y += 2; P.v.z += 2.5; sqA = 1.1; sfx.fling(); }
   if (P.v.y > 0 && P.p.y < 18) P.v.y += (18 - P.p.y) * 0.45; // a low release throws you back up toward the swing height
 }
 function hit(n, big) {
   P.v.multiplyScalar(big ? 0.45 : 0.6); P.v.addScaledVector(n, big ? 12 : 8); P.v.y += 3;
-  P.meter = Math.max(0, P.meter - (big ? 35 : 25)); release(false); P.inv = 0.9; P.grabLock = 0.8; // a crash costs you: no new swing for most of a second P.glide = false;
+  P.meter = Math.max(0, P.meter - (big ? 35 : 25)); release(false); P.inv = 0.9; P.grabLock = 0.8; P.glide = false; // a crash costs you: no new swing for most of a second
   if (P.sling) { P.sling = false; $('charge').style.display = 'none'; }
   P.hits++; shake = Math.max(shake, big ? 0.9 : 0.6); flashA = 1; sfx.hit(); puff(P.p.x, P.p.y, P.p.z, 1.2, 3, 1); sqA = 0.75;
-  pop(['WHAM!', 'CRUNCH!', 'BONK!', 'THUD!', 'KRAK!'][(FX() * 5) | 0], '#e9609c');
+  pop('HIT', '#e9609c');
   if (navigator.vibrate) try { navigator.vibrate(big ? 90 : 50); } catch (e) {}
+}
+
+/* ---------- dodge: a quick flick of the stick sidesteps left or right ---------- */
+const DODGE = { neutralT: 0, armed: true, cd: 0, t: 0, dir: 0, n: 0 };
+function stepDodge(dt) {
+  DODGE.cd -= dt; DODGE.t -= dt; DODGE.neutralT += dt;
+  const ax = Math.abs(inp.jx);
+  if (ax < 0.2) { DODGE.neutralT = 0; DODGE.armed = true; return; }
+  // from the middle to the edge in under 0.1 s counts as a flick; holding or easing out doesn't
+  // only while something is coming at you, so a hard steer at other times never turns into a dodge by mistake
+  if (DODGE.armed && ax > 0.93 && DODGE.neutralT < 0.1 && DODGE.cd <= 0 && mode === 'play' && PROJ.some(o => o.live)) {
+    DODGE.armed = false; DODGE.cd = 0.85; DODGE.t = 0.32; DODGE.dir = Math.sign(inp.jx); DODGE.n++;
+    fwdDir(V3); const rx = V3.z, rz = -V3.x, k = 15 * DODGE.dir; // sideways, relative to where you're heading
+    P.v.x += rx * k; P.v.z += rz * k * 0.3;
+    if (P.rope) P.rope.px += rx * 3 * DODGE.dir; // slide the swing point so the rope doesn't fight it
+    sfx.fling(); puff(P.p.x - rx * DODGE.dir, P.p.y, P.p.z, 0.6, 2, 0.6);
+  }
+  if (ax > 0.6) DODGE.armed = false;
+}
+
+/* ---------- things the world throws at you, always with a warning first ---------- */
+// spark: a transformer blows and fires a ball across the street. steam: a pipe bursts, a jet shoots across.
+// cable: a cable snaps and whips down across the street. rock: rocks break off a wall and fall across your path.
+const PROJ = [], PROJ_N = 5, WARN_T = 1.0;
+const projWarnMat = new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.35, depthWrite: false });
+const projSrcMat = new THREE.MeshBasicMaterial({ color: 0xffd25a });
+const projMats = { spark: new THREE.MeshBasicMaterial({ color: 0x9fe8ff }), steam: new THREE.MeshBasicMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.85 }), cable: new THREE.MeshBasicMaterial({ color: 0x23272d }), rock: new THREE.MeshBasicMaterial({ color: 0x7a5a44 }) };
+const geoBall = new THREE.IcosahedronGeometry(1, 1), geoBar = new THREE.BoxGeometry(1, 1, 1);
+for (let i = 0; i < PROJ_N; i++) {
+  const o = { live: false, kind: '', t: 0, x: 0, y: 0, z: 0, sx: 0, side: 1, vx: 0, vy: 0, vz: 0, r: 1.2, len: 0, y0: 0, hw: 10,
+    warn: new THREE.Mesh(geoBar, projWarnMat), src: new THREE.Mesh(geoBall, projSrcMat), ball: new THREE.Mesh(geoBall, projMats.spark), bar: new THREE.Mesh(geoBar, projMats.steam) };
+  for (const m of [o.warn, o.src, o.ball, o.bar]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
+  PROJ.push(o);
+}
+let projT = 4, projCount = 0;
+function projReset() { for (const o of PROJ) { o.live = false; o.warn.visible = o.src.visible = o.ball.visible = o.bar.visible = false; } projT = 5; projCount = 0; }
+function projSpawn(c) {
+  const o = PROJ.find(o => !o.live); if (!o) return;
+  const nature = c.theme !== 'city';
+  o.kind = nature ? 'rock' : ['spark', 'steam', 'cable'][(FX() * 3) | 0];
+  // aim at where you'll be when it fires: fair, but you have to react
+  const lead = WARN_T + 0.35;
+  o.z = P.p.z + Math.max(18, P.v.z) * lead + 4;
+  const ln = laneLim(o.z - 2, o.z + 2), mid = (ln.l + ln.r) / 2; o.hw = Math.max(5, (ln.r - ln.l) / 2);
+  o.side = FX() < 0.5 ? -1 : 1; o.sx = mid + o.side * o.hw;
+  o.y = clamp(P.p.y + P.v.y * 0.4, 9, 48); o.y0 = o.y;
+  o.live = true; o.t = 0; o.state = 'warn';
+  const span = 2 * o.hw + 2;
+  if (o.kind === 'rock') { // falls from high on the wall, slanting across
+    o.x = o.sx; o.y0 = o.y + 26; o.vx = -o.side * span / 1.1; o.vy = -26 / 1.1; o.r = 1.6;
+    o.ball.material = projMats.rock; o.ball.scale.setScalar(1.6);
+  } else if (o.kind === 'spark') { o.x = o.sx; o.vx = -o.side * 36; o.vy = 0; o.r = 1.1; o.ball.material = projMats.spark; o.ball.scale.setScalar(1.1); }
+  else if (o.kind === 'steam') { o.len = 0; o.r = 1.5; o.bar.material = projMats.steam; }
+  else { o.len = span; o.r = 0.6; o.bar.material = projMats.cable; o.y0 = o.y + 9; }
+  // warning: a glowing spot where it comes from and a faint strip along its path
+  o.src.visible = true; o.src.position.set(o.sx, o.kind === 'rock' ? o.y0 : o.kind === 'cable' ? o.y0 : o.y, o.z); o.src.scale.setScalar(0.8);
+  o.warn.visible = true;
+  o.warn.position.set(mid, o.y, o.z); o.warn.scale.set(span, o.kind === 'cable' ? 0.35 : 0.6, 0.6); o.warn.rotation.set(0, 0, 0);
+  if (o.kind === 'rock') { const dx = -o.side * span, dy = -26; o.warn.position.set(o.sx + dx / 2, o.y0 + dy / 2, o.z); o.warn.scale.set(Math.hypot(dx, dy), 0.7, 0.7); o.warn.rotation.set(0, 0, Math.atan2(dy, dx)); }
+  sfx.creak();
+}
+function projStep(dt) {
+  if (mode !== 'play') return;
+  const c = chunkAt(P.p.z + 60);
+  const d = c ? c.d : 0;
+  if (c && P.p.z > 160 && d > 0.05 && !/finish|start/.test(c.type)) {
+    projT -= dt;
+    if (projT <= 0) { projSpawn(c); projT = lerp(9, 3.2, d) * (0.7 + FX() * 0.6); }
+  }
+  for (const o of PROJ) {
+    if (!o.live) continue;
+    o.t += dt;
+    if (o.state === 'warn') {
+      const k = o.t / WARN_T; o.src.scale.setScalar(0.8 + Math.sin(o.t * 22) * 0.25 + k * 0.6); projWarnMat.opacity = 0.2 + 0.25 * Math.abs(Math.sin(o.t * 9));
+      if (o.t >= WARN_T) { o.state = 'fly'; o.t = 0; o.warn.visible = false; o.src.visible = false; sfx.crash(); if (o.kind === 'rock' || o.kind === 'spark') { o.ball.visible = true; o.x = o.sx; o.y = o.kind === 'rock' ? o.y0 : o.y; } else o.bar.visible = true; }
+      continue;
+    }
+    let hitNow = false;
+    const px = P.p.x, py = P.p.y + 0.6, pz = P.p.z;
+    if (o.kind === 'rock' || o.kind === 'spark') {
+      o.x += o.vx * dt; o.y += o.vy * dt; o.ball.position.set(o.x, o.y, o.z); o.ball.rotation.x += dt * 6;
+      if (Math.hypot(px - o.x, py - o.y, pz - o.z) < o.r + 0.9) hitNow = true;
+      if (o.t > 1.4) o.live = false;
+    } else if (o.kind === 'steam') { // a jet grows across, holds, then fades
+      const span = 2 * o.hw + 2; o.len = Math.min(span, o.t * 70); const x0 = o.sx, x1 = o.sx - o.side * o.len;
+      o.bar.position.set((x0 + x1) / 2, o.y, o.z); o.bar.scale.set(Math.max(0.1, o.len), 2.4 + Math.sin(o.t * 30) * 0.3, 2.4);
+      if (Math.abs(py - o.y) < o.r + 0.8 && Math.abs(pz - o.z) < o.r + 0.8 && (px - x0) * (px - x1) <= 0) hitNow = true;
+      if (o.t > 0.85) o.live = false;
+    } else { // cable whips down from above
+      const yy = o.y0 - Math.min(1, o.t / 0.45) * 15; const span = 2 * o.hw + 2;
+      o.bar.position.set(o.sx - o.side * span / 2, yy, o.z); o.bar.scale.set(span, 0.35, 0.35); o.bar.rotation.z = Math.sin(o.t * 18) * 0.06;
+      if (Math.abs(py - yy) < 1.3 && Math.abs(pz - o.z) < 1.2) hitNow = true;
+      if (o.t > 0.6) o.live = false;
+    }
+    if (hitNow && P.inv <= 0 && DODGE.t <= 0 && P.alive) { o.live = false; projCount++; V3.set(-o.side * 0.6, 0.2, -0.5).normalize(); hit(V3, false); }
+    if (!o.live) { o.ball.visible = o.bar.visible = false; o.bar.rotation.z = 0; }
+  }
 }
 function deny() { sfx.deny(); const b = $('skillB'); b.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 160 }); }
 function skillInput() {
   const S = P.skill;
   if (S === 'dash' && inp.skillPress) {
-    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); P.v.addScaledVector(V3, 22); if (P.v.y < 3) P.v.y = 3; P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill(); pop('DASH!', '#62bede'); }
+    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); P.v.addScaledVector(V3, 22); if (P.v.y < 3) P.v.y = 3; P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill();  }
     else deny();
   }
   if (S === 'jump' && inp.skillPress) {
-    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); P.v.y = Math.max(P.v.y, 0) + 17; P.v.z += 3; P.dashT = 0.3; sfx.skill(); pop(P.jumps ? 'HUP!' : 'HUP HUP!', '#62bede'); }
+    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); P.v.y = Math.max(P.v.y, 0) + 17; P.v.z += 3; P.dashT = 0.3; sfx.skill();  }
     else deny();
   }
   if (S === 'glide') {
@@ -1395,7 +1651,7 @@ function skillInput() {
     if (P.sling && (!inp.skill || P.slingT > 1.6)) {
       const k = Math.min(P.slingT, 1.1) / 1.1; fwdDir(V3); V3.y = 0.32; V3.normalize();
       P.v.copy(V3).multiplyScalar(30 + k * 32); P.meter -= 40; P.sling = false; P.dashT = 0.5; P.inv = Math.max(P.inv, 0.3);
-      sfx.skill(); sfx.fling(); pop('LAUNCH!', '#62bede'); $('charge').style.display = 'none';
+      sfx.skill(); sfx.fling(); $('charge').style.display = 'none';
     }
   }
   inp.skillPress = false; inp.skillRelease = false;
@@ -1679,7 +1935,7 @@ function stepPlayer(dt) {
       if (headOn && -vn > 15 && P.inv <= 0) { P.lastHit = { x: +s.x.toFixed(1), y: +s.y.toFixed(1), z: +s.z.toFixed(1), hx: +s.hx.toFixed(1), hy: +s.hy.toFixed(1), hz: +s.hz.toFixed(1), side: s.side, px: +p.x.toFixed(1), py: +p.y.toFixed(1), pz: +p.z.toFixed(1) }; v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
       else {
         v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz;
-        if (Math.abs(nx) > 0.6) { v.x += nx * 2.5; if (v.z > 0) v.z += 1.2; if (-vn > 7 && P.kickT <= 0) { P.kickT = 1.2; pop('KICK!', '#62bede'); sfx.clank(); } }
+        if (Math.abs(nx) > 0.6) { v.x += nx * 2.5; if (v.z > 0) v.z += 1.2; if (-vn > 7 && P.kickT <= 0) { P.kickT = 1.2; sfx.clank(); } }
         if (ny > 0.7) v.y = Math.max(v.y, 7);
       }
     }
@@ -1716,6 +1972,20 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let shake = 0, camRoll = 0, fov = 72;
 function stepCamera(dt) {
   const sp = P.v.length();
+  if (save.fp && mode !== 'menu') { // first person: head height, level horizon, no roll
+    hero.visible = false;
+    V3.set(P.p.x, P.p.y + 1.0, P.p.z); camPos.lerp(V3, 1 - Math.exp(-25 * dt));
+    V3b.set(P.v.x, clamp(P.v.y, -12, 12) * 0.5, Math.max(P.v.z, 8)).normalize();
+    camLook.lerp(V3.addScaledVector(V3b, 20), 1 - Math.exp(-7 * dt));
+    camera.position.copy(camPos);
+    if (shake > 0) { camera.position.y += (FX() - 0.5) * shake * 0.4; shake = Math.max(0, shake - dt * 2.5); }
+    camera.up.set(0, 1, 0); camera.lookAt(camLook);
+    const tf = 74 + clamp((sp - 18) * 0.35, 0, 14);
+    fov = lerp(fov, tf, 1 - Math.exp(-3 * dt));
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    return;
+  }
+  if ((mode === 'play' || mode === 'ready' || mode === 'clearing') && P.alive) hero.visible = true;
   // closer than before so the city feels bigger; pulls back and widens as you speed up so you can still see ahead
   const back = 3.6 + Math.min(sp, 60) * 0.065 + (P.sling ? 4 + P.slingT * 3 : 0);
   V3.set(P.p.x - P.v.x * 0.03, P.p.y + 1.5 + Math.min(sp, 60) * 0.02 + (P.sling ? 1.5 : 0), P.p.z - back);
@@ -1828,7 +2098,7 @@ function stepHero(dt, t) {
   heroTick -= dt;
   if (heroTick <= 0 || name !== heroLast) {
     heroTick += 1 / HERO_FPS; if (heroTick < 0) heroTick = 1 / HERO_FPS; heroLast = name;
-    hero.quaternion.copy(HQs); heroBody.rotation.set(flipA, 0, 0);
+    hero.quaternion.copy(HQs); heroBody.rotation.set(flipA, 0, DODGE.t > 0 ? -DODGE.dir * (1 - DODGE.t / 0.32) * TAU : 0);
     J.armL.rotation.set(jA.aLx, 0, jA.aLz); J.armR.rotation.set(jA.aRx, 0, jA.aRz);
     J.elbowL.rotation.x = Math.min(0, jA.eL); J.elbowR.rotation.x = Math.min(0, jA.eR);
     J.legL.rotation.set(jA.lLx, 0, jA.lLz); J.legR.rotation.set(jA.lRx, 0, jA.lRz);
@@ -1847,7 +2117,7 @@ function ropeStart(a) {
 function ropeRelease() { if (rope.vis !== 1) return; rope.vis = 2; rope.ret = 0; rope.tip0.copy(RT); }
 function stepRope(dt) {
   if (!rope.vis) { RS.m.count = RS.o.count = 0; return; }
-  gizmoTip.getWorldPosition(RW);
+  gizmoTip.getWorldPosition(RW); if (save.fp && mode !== 'menu') RW.set(P.p.x + 0.45, P.p.y + 0.15, P.p.z + 1.6); // first person: from just below and right of view
   // the line is a rigid rope, so it is drawn straight and taut: it shoots out, holds, then snaps back
   if (rope.vis === 1) {
     if (rope.shot < 1) { rope.shot = Math.min(1, rope.shot + dt / 0.08); if (rope.shot >= 1) { sfx.clank(); puff(rope.a.x, rope.a.y, rope.a.z, 0.5, 2, 0.6); } }
@@ -1964,24 +2234,25 @@ function startMenuWorld() {
 function startLevel(i) {
   levelIdx = i; playKind = 'level'; const def = LEVELS[i];
   resetWorld({ endless: false, def, seed: def.seed, pal: def.pal });
-  P.skill = def.skill; beginPlay(); hint(def.hint, 7);
+  P.skill = def.skill; beginPlay(); hint(def.hint, 4);
   $('prog').style.display = '';
 }
 function startEndless(skill) {
+  lastZone = -1;
   playKind = 'endless'; save.eskill = skill; persist();
   resetWorld({ endless: true, seed: (Math.random() * 1e9) | 0, pal: 0 });
-  P.skill = skill; beginPlay(); hint(SKILLS[skill].name + ': ' + SKILLS[skill].desc, 5);
+  P.skill = skill; beginPlay(); hint(SKILLS[skill].name, 3);
   $('prog').style.display = 'none';
 }
 function beginPlay() {
-  spawnPlayer(); applySkin(save.skin); mode = 'ready'; overT = 0.9; timeScale = 1; show(''); setHud(true);
+  spawnPlayer(); projReset(); DODGE.cd = 0; DODGE.t = 0; DODGE.n = 0; applySkin(save.skin); mode = 'ready'; overT = 0.9; timeScale = 1; show(''); setHud(true);
   $('skillB').innerHTML = ICON[P.skill] + '<span>' + SKILLS[P.skill].name + '</span>';
   $('joyGhost').style.opacity = save.seenControls > 2 ? 0 : 0.95;
-  resetInput(); pop('READY', '#ffffff'); audioInit();
+  resetInput(); pop('READY', '#ffffff', true); audioInit();
 }
 function die() {
   if (mode !== 'play') return;
-  P.alive = false; mode = 'dying'; overT = 1.1; timeScale = 0.3; shake = 1; sfx.wipe(); pop('WIPEOUT!', '#d4463b'); release(false);
+  P.alive = false; mode = 'dying'; overT = 1.1; timeScale = 0.3; shake = 1; sfx.wipe(); pop('WIPEOUT', '#d4463b', true); release(false);
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {}
 }
 function fmtT(t) { const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(m ? 1 : 2) + (m ? '' : ' s'); }
@@ -2036,7 +2307,7 @@ function doAct(act) {
 }
 function toMenu() { mode = 'menu'; setHud(false); startMenuWorld(); show('menu'); refreshMenus(); }
 function pauseGame() { if (mode !== 'play' && mode !== 'ready') return; mode = 'paused'; show('pause'); setHud(false); resetInput(); }
-function resumeGame() { mode = 'ready'; overT = 0.5; show(''); setHud(true); pop('GO!', '#ffffff'); }
+function resumeGame() { mode = 'ready'; overT = 0.5; show(''); setHud(true); pop('GO', '#ffffff'); }
 
 /* ---------- main loop ---------- */
 let last = performance.now(), acc = 0, gameT = 0, fpsAcc = 0, fpsN = 0, fpsCheckT = 0;
@@ -2069,7 +2340,7 @@ function update(rdt) {
   if (mode === 'paused' || mode === 'over') { if (!noRender) renderer.render(scene, camera); return; }
   if (mode === 'ready') {
     overT -= rdt; stepHero(rdt, gameT); stepCamera(rdt); updateRanges(P.p.z); uploadDynamic(gameT);
-    if (overT <= 0) { mode = 'play'; pop('GO!', '#ffffff'); }
+    if (overT <= 0) { mode = 'play'; pop('GO', '#ffffff'); }
     if (!noRender) renderer.render(scene, camera); updateHud(rdt); return;
   }
   // play / dying
@@ -2077,7 +2348,7 @@ function update(rdt) {
   if (mode === 'play' && P.sling) ts = 0.32;
   const dt = rdt * ts;
   if (mode === 'play') {
-    skillInput();
+    skillInput(); stepDodge(rdt);
     if (P.sling) { P.slingT += rdt; $('charge').style.display = 'block'; $('charge').firstElementChild.style.width = Math.min(100, P.slingT / 1.1 * 100) + '%'; }
     pickTarget();
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) attach(P.target);
@@ -2089,12 +2360,13 @@ function update(rdt) {
     while (acc >= STEP && n < 8) { stepPlayer(STEP); acc -= STEP; n++; if (mode !== 'play') break; }
     if (n === 8) acc = 0;
     P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt;
+    projStep(dt);
     P.maxZ = Math.max(P.maxZ, P.p.z);
     for (const pk of pickups) {
       if (pk.taken || Math.abs(pk.z - P.p.z) > 3) continue;
       if (Math.hypot(pk.x - P.p.x, pk.y - P.p.y, pk.z - P.p.z) < 2.4) { pk.taken = true; P.meter = Math.min(100, P.meter + 40); sfx.pick(); pop('+CHARGE', '#e9609c'); flashA = Math.max(flashA, 0); }
     }
-    if (playKind === 'level' && P.p.z >= world.finish) { mode = 'clearing'; overT = 1.3; sfx.clear(); pop('CLEAR!', '#f0c64e'); release(false); }
+    if (playKind === 'level' && P.p.z >= world.finish) { mode = 'clearing'; overT = 1.3; sfx.clear(); pop('CLEAR', '#f0c64e', true); release(false); }
   } else if (mode === 'dying') {
     overT -= rdt; if (overT <= 0) { finishRun(false); if (!noRender) renderer.render(scene, camera); return; }
   } else if (mode === 'clearing') {
@@ -2104,8 +2376,8 @@ function update(rdt) {
   { const t0 = performance.now(); while (genZ < fz + 620) genNext(); const dt = performance.now() - t0; if (!(PROF.gen >= dt)) PROF.gen = dt; PF.gen = dt; }
   { const t0 = performance.now(); updateRanges(fz); const dt = performance.now() - t0; if (!(PROF.ranges >= dt)) PROF.ranges = dt; PF.ranges = dt; }
   const c = chunkAt(fz + 20);
-  if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); if (mode === 'play' && world.endless) hint('Zone ' + (Math.floor(P.p.z / 1400) + 1) + (c.theme === 'canyon' ? ': desert canyon.' : ': back in the city.') + ' It gets harder from here.', 3); }
-  stepPal(rdt);
+  if (world.endless) endlessPalette(fz + 20);
+  else { if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); } stepPal(rdt); }
   world.rainT -= dt;
   const rc = chunkAt(fz + 80);
   if (world.rainT < 0) { const rate = rc ? rc.rain : 1; world.rainT = 3.4 / Math.max(0.4, rate) * (0.6 + FX() * 0.8); if (rate > 0) rainSpawn(fz, rc ? rc.hw : 12); }
@@ -2124,7 +2396,7 @@ const PROF = {}, PF = {};
 function groundCurve(fz) {
   const g = groundMat.uniforms, z0 = fz - 300; g.uCz0.value = z0;
   for (let i = 0; i < 92; i++) g.uCx.value[i] = offAt(z0 + i * 10);
-  const c = chunkAt(fz + 30); g.uRoad.value = c && c.theme === 'canyon' ? 0 : 1;
+  if (!world.endless) { const c = chunkAt(fz + 30); g.uRoad.value = c && c.theme !== 'city' ? 0 : 1; }
 }
 function safe(fn, ...a) { const t0 = performance.now(); try { fn(...a); } catch (e) { if (!safe.n || safe.n < 5) { safe.n = (safe.n || 0) + 1; console.error(e); } }  const dt = performance.now() - t0, k = fn.name || 'anon'; if (!(PROF[k] >= dt)) PROF[k] = dt; PF[k] = (PF[k] || 0) + dt; }
 function updateDynA() {
@@ -2148,7 +2420,7 @@ function spawnBig(x, y, z, vx, vy, vz, kind, col) {
 }
 function rainSpawn(fz, hw) {
   const z = fz + 85 + FX() * 60, x = offAt(z) + (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.55, c = chunkAt(z);
-  if (c && c.theme === 'canyon') spawnBig(x, 60 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, 'boulder', ROCKS[(FX() * ROCKS.length) | 0]);
+  if (c && c.theme !== 'city') { const RS2 = c.theme === 'mountain' ? MROCKS : ROCKS; spawnBig(x, 60 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, 'boulder', RS2[(FX() * RS2.length) | 0]); }
   else spawnBig(x, 70 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, FX() < 0.6 ? 'beam' : 'slab');
 }
 function shedding(dt, fz) {
@@ -2278,6 +2550,7 @@ function refreshMenus() {
   const be = Math.max(0, ...Object.values(save.endless));
   $('mBest').textContent = be ? 'best ' + be + ' m' : '';
   $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off';
+  $('mView').textContent = $('pView').textContent = save.fp ? 'View: first person' : 'View: behind';
   $('lvGrid').innerHTML = LEVELS.map((L, i) => '<button class="card' + (save.done['L' + i] ? ' done' : '') + '" data-lv="' + i + '"><span class="n">' + (i + 1) + '</span><b></b><span class="k">' + ICON[L.skill] + SKILLS[L.skill].name + '</span><span class="t">' + (save.best['L' + i] ? 'Best ' + fmtT(save.best['L' + i]) : 'Not cleared yet') + '</span></button>').join('');
   [...$('lvGrid').children].forEach((el, i) => el.querySelector('b').textContent = LEVELS[i].name);
   const sk = save.eskill || 'dash';
@@ -2296,6 +2569,7 @@ document.addEventListener('click', e => {
 $('mLevels').onclick = () => show('levels');
 $('mEndless').onclick = () => show('endless');
 $('mOutfit').onclick = () => show('outfit');
+$('mView').onclick = $('pView').onclick = () => { save.fp = save.fp ? 0 : 1; persist(); refreshMenus(); };
 $('mSound').onclick = () => { save.sound = save.sound ? 0 : 1; persist(); if (master) master.gain.value = save.sound ? 0.7 : 0; refreshMenus(); };
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('mFull').style.display = 'none';
 $('mFull').onclick = () => {
@@ -2329,7 +2603,7 @@ function boot(data) {
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.__cs = { heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

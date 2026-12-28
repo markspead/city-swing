@@ -1605,12 +1605,13 @@ function genDistrict() {
     if (k === 'K') { b.hy = 1; b.y = 1; b.roof = false; crane(L, R, x, z, 64, 46, true); }
   } if (at(r, 0) === 'X') railway(L, R, Zr(r), 200); }
   // the way low: a wire across a gap, only where there's a wall on both sides to hold it, never more than one every other row
-  const wallAt = (z, y, from, dir) => { let e = null; for (const s of L.S) if (s.open && z > s.z - s.hz && z < s.z + s.hz && s.y + s.hy > y + 3 && (s.x - from) * dir > 0) { const f = s.x - dir * s.hx; if (e === null || (f - e) * dir < 0) e = f; } return e; };
+  const wallAt = (z, y, from, dir) => { let e = null; for (const s of L.S) if (s.open && z > s.z - s.hz && z < s.z + s.hz && s.y + s.hy + lv(s, z) > y + 3 && (s.x - from) * dir > 0) { const f = s.x - dir * s.hx; if (e === null || (f - e) * dir < 0) e = f; } return e; };
   edges(L, R, z0 - 30, len + 120);
   for (let r = 1; r < N - 3; r++) { const z = Zr(r), y = 33 + (r * 5) % 7, big = 60; for (let x = 82, last = 99; x > -84; x -= 8) { const l = wallAt(z, y, x, 1), q = wallAt(z, y, x, -1); if (l === null || q === null || l - q < 13 || l - q > big || Math.abs(l - last) < 1 || L.S.some(s => s.z - s.hz < z && s.z + s.hz > z && x < s.x + s.hx && x > s.x - s.hx && s.hy > 4)) continue; last = l; if ((r + Math.round(l / 22)) % 2 && l - q < 40) continue; const w = l - q; wireAt(L, z, y, q, l, w < 30 ? [(l + q) / 2] : [l - w * 0.3, q + w * 0.3]); } }
   L.A.sort((a, b) => a.z - b.z); // two knobs almost on top of each other are one too many
   for (let r = 3; r < N - 6; r += 4) { const o = []; for (let c = 0; c < 8; c++) if ('.o'.includes(at(r, c))) o.push(c); if (o.length) pickup(L, (3.5 - o[Math.floor(R() * o.length)] + half[r]) * CW, 24 + R() * 16, Zr(r)); }
   const a0 = anchorPush(L, null, { x: 0, y: 44, z: z0 + 30, sx: 0, sy: 44, sz: z0 + 30, ex: 0.5, ey: 0.5, ez: 0.5, wire: [[-46, 58], [0, 44], [46, 58]] }); a0.start = true; for (const s of [1, -1]) addB(L, s * 46, z0 + 30, 2.4, 2.4, 60, { side: 0, col: STEEL.clone() });
+  for (const s of L.S) { for (const o of s.dec) if (o.z !== s.z) o.y += lv(s, o.z); if (s.y - s.hy < 0.5 && !s.thin) { s.look = [s.y, s.y - s.hy]; const dn = Math.max(0, roadY(s.z) - Math.min(roadY(s.z - s.hz), roadY(s.z + s.hz))) + 0.5; s.hy += dn / 2; s.y -= dn / 2; } } // level on a hill: the foot goes down past the road, so there's no gap under the low end
   L.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); L.A.sort((a, b) => a.z - b.z); L.D.sort((a, b) => a.z - b.z); L.W.sort((a, b) => a.z - b.z);
   solids.push(...L.S); anchors.push(...L.A); pickups.push(...L.P); decor.push(...L.D); decorW.push(...L.W); sinkers.push(...L.K); for (const f of L.F) { f.state = 0; f.ang = f.angV = 0; f.mesh = null; fallers.push(f); }
   chunks.push({ z0, z1: z0 + len, hw: 88, rain: 0, pal: 0, type: 'street', name: D.name, theme: 'city', d: 0 }); genZ = z0 + len;
@@ -1818,13 +1819,13 @@ function debrisSub(dt, fz) {
     if (grounded && d.v.lengthSq() < 0.5 && d.w.lengthSq() < 0.6) { d.st += dt; if (d.st > 0.6) { d.sleep = true; d.v.set(0, 0, 0); d.w.set(0, 0, 0); } } else d.st = 0;
     for (let i = sLo; i < sHi; i++) {
       const s = solids[i];
-      if (Math.abs(d.p.z - s.z) > s.hz + d.r || Math.abs(d.p.x - s.x) > s.hx + d.r || d.p.y - d.r > s.y + s.hy || d.p.y + d.r < s.y - s.hy) continue;
-      const cx = clamp(d.p.x, s.x - s.hx, s.x + s.hx), cy = clamp(d.p.y, s.y - s.hy, s.y + s.hy), cz = clamp(d.p.z, s.z - s.hz, s.z + s.hz);
+      if (Math.abs(d.p.z - s.z) > s.hz + d.r || Math.abs(d.p.x - s.x) > s.hx + d.r) continue; const sy = s.y + lv(s, d.p.z); if (d.p.y - d.r > sy + s.hy || d.p.y + d.r < sy - s.hy) continue;
+      const cx = clamp(d.p.x, s.x - s.hx, s.x + s.hx), cy = clamp(d.p.y, sy - s.hy, sy + s.hy), cz = clamp(d.p.z, s.z - s.hz, s.z + s.hz);
       let nx = d.p.x - cx, ny = d.p.y - cy, nz = d.p.z - cz; let dd = Math.hypot(nx, ny, nz);
       if (dd >= d.r) continue;
       if (dd < 1e-4) {
-        const ox = s.hx - Math.abs(d.p.x - s.x), oy = s.y + s.hy - d.p.y;
-        if (oy < ox) { nx = 0; ny = 1; nz = 0; d.p.y = s.y + s.hy + d.r; } else { nx = Math.sign(d.p.x - s.x) || 1; ny = 0; nz = 0; d.p.x = s.x + nx * (s.hx + d.r); }
+        const ox = s.hx - Math.abs(d.p.x - s.x), oy = sy + s.hy - d.p.y;
+        if (oy < ox) { nx = 0; ny = 1; nz = 0; d.p.y = sy + s.hy + d.r; } else { nx = Math.sign(d.p.x - s.x) || 1; ny = 0; nz = 0; d.p.x = s.x + nx * (s.hx + d.r); }
       } else { nx /= dd; ny /= dd; nz /= dd; const pen = d.r - dd; d.p.x += nx * pen; d.p.y += ny * pen; d.p.z += nz * pen; }
       const vn = d.v.x * nx + d.v.y * ny + d.v.z * nz;
       if (vn < 0) {
@@ -2192,13 +2193,14 @@ const CAND = { x: 0, y: 0, z: 0, src: null, kind: '', cost: 1e9 };
 const CL = []; for (let i = 0; i < 6; i++) CL.push({ x: 0, y: 0, z: 0, src: null, kind: '', cost: 1e9 });
 // does the line from you to a point pass through a building or rock (other than the one it ends on)?
 function blocked(ax, ay, az, bx, by, bz, skip) {
+  const ln = lvOn(); if (ln) { ay += roadY(az); by += roadY(bz); }
   const z0 = Math.min(az, bz), z1 = Math.max(az, bz);
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.z - s.hz > z1) break;
     if (s === skip || s.z + s.hz < z0) continue;
     let t0 = 0, t1 = 1;
-    const d = [bx - ax, by - ay, bz - az], o = [ax, ay, az], c = [s.x, s.y, s.z], h = [s.hx - 0.05, s.hy - 0.05, s.hz - 0.05];
+    const d = [bx - ax, by - ay, bz - az], o = [ax, ay, az], c = [s.x, ln ? s.y + roadY(s.z) : s.y, s.z], h = [s.hx - 0.05, s.hy - 0.05, s.hz - 0.05];
     let hit = true;
     for (let k = 0; k < 3; k++) {
       if (Math.abs(d[k]) < 1e-6) { if (Math.abs(o[k] - c[k]) > h[k]) { hit = false; break; } continue; }
@@ -2238,15 +2240,15 @@ function planSwing(o) {
     const s = solids[i];
     if (s.z - s.hz > p.z + (PR.rmax || RMAX)) break;
     if (s.z + s.hz < p.z + 3) continue;
-    const zc = clamp(iz, s.z - s.hz + 0.4, s.z + s.hz - 0.4);
+    const zc = clamp(iz, s.z - s.hz + 0.4, s.z + s.hz - 0.4), sy = s.y + lv(s, zc);
     const wsd = s.open ? Math.sign(s.x - p.x) || 1 : s.side; if (wsd) { // a wall face on the street side
       const fx = s.x - wsd * s.hx;
       if (Math.abs(fx - p.x) > 32 || Math.sign(fx - p.x) !== wsd) continue;
-      const yc = clamp(iy, s.y - s.hy + 1.5, s.y + s.hy - 1.2);
+      const yc = clamp(iy, sy - s.hy + 1.5, sy + s.hy - 1.2);
       consider(fx, yc, zc, s, 'wall');
     }
-    if (s.y - s.hy > p.y + 4 && s.hx > 1) { // the underside of a beam, ledge or arch
-      consider(clamp(ix, s.x - s.hx + 0.4, s.x + s.hx - 0.4), s.y - s.hy, zc, s, 'under');
+    if (sy - s.hy > p.y + 4 && s.hx > 1) { // the underside of a beam, ledge or arch
+      consider(clamp(ix, s.x - s.hx + 0.4, s.x + s.hx - 0.4), sy - s.hy, zc, s, 'under');
     }
   }
   CAND.src = null;
@@ -2341,7 +2343,7 @@ function hazardAhead(T, pref) {
     if (s.z - s.hz > p.z + v.z * T + 2) break;
     if (s.z - s.hz < p.z || (s.side === 0 && s.hy < 1.6) || (s.smash && SK.ready)) continue;
     if (s.side) { const inner = s.x - s.side * s.hx; if ((s.side > 0 && inner >= cr - 0.6) || (s.side < 0 && inner <= cl + 0.6)) continue; } // just more of the same wall
-    if (p.y > s.y + s.hy + 0.5 || p.y < s.y - s.hy - 1) continue;
+    const sy = s.y + lv(s, P.rope ? s.z - s.hz : p.z); if (p.y > sy + s.hy + 0.5 || p.y < sy - s.hy - 1) continue;
     const t = (s.z - s.hz - p.z) / v.z, xp = p.x + v.x * Math.min(t, T) * 0.8; // where you'll be by the time you reach it
     const inNow = p.x > s.x - s.hx - 2.2 && p.x < s.x + s.hx + 2.2, inThen = xp > s.x - s.hx - 2.2 && xp < s.x + s.hx + 2.2;
     if (!inNow && !inThen && Math.sign(p.x - s.x) === Math.sign(xp - s.x)) continue;
@@ -2362,7 +2364,7 @@ function steerClear(dt) {
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.side === 0 && s.hy < 1.6 || s.smash && SK.ready || s.cliff) continue; // charged: nothing eases you off a red one
-    if (p.y > s.y + s.hy + 1 || p.y < s.y - s.hy - 1) continue;
+    const sy = s.y + lv(s, p.z); if (p.y > sy + s.hy + 1 || p.y < sy - s.hy - 1) continue;
     const zf = p.z + Math.max(v.z, 0) * T;
     if (zf < s.z - s.hz - 1 || p.z > s.z + s.hz + 1) continue;
     const out = Math.abs(p.x - s.x) - s.hx;
@@ -2376,7 +2378,7 @@ function steerClear(dt) {
       if (tti < T) {
         const k = 1 - tti / T, l = (s.x - s.hx) - p.x, rr = (s.x + s.hx) - p.x;
         v.x += (Math.abs(l) < Math.abs(rr) ? -1 : 1) * k * 55 * dtf;
-        const over = s.y + s.hy - p.y; if (over > 0 && over < 9) v.y += k * 36 * dtf;
+        const over = sy + s.hy - p.y; if (over > 0 && over < 9) v.y += k * 36 * dtf;
       }
     }
   }
@@ -2406,21 +2408,21 @@ function stepPlayer(dt) {
   P.kickT -= dt;
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
-    if (Math.abs(p.z - s.z) > s.hz + r || Math.abs(p.x - s.x) > s.hx + r || Math.abs(p.y - s.y) > s.hy + r) continue;
-    const cx = clamp(p.x, s.x - s.hx, s.x + s.hx), cy = clamp(p.y, s.y - s.hy, s.y + s.hy), cz = clamp(p.z, s.z - s.hz, s.z + s.hz);
+    if (Math.abs(p.z - s.z) > s.hz + r || Math.abs(p.x - s.x) > s.hx + r) continue; const sy = s.y + lv(s, p.z); if (Math.abs(p.y - sy) > s.hy + r) continue;
+    const cx = clamp(p.x, s.x - s.hx, s.x + s.hx), cy = clamp(p.y, sy - s.hy, sy + s.hy), cz = clamp(p.z, s.z - s.hz, s.z + s.hz);
     let nx = p.x - cx, ny = p.y - cy, nz = p.z - cz, dd = Math.hypot(nx, ny, nz);
     if (dd >= r) continue;
     if (dd < 1e-4) {
-      const ox = s.hx - Math.abs(p.x - s.x), oy = s.hy - Math.abs(p.y - s.y), oz = s.hz - Math.abs(p.z - s.z);
+      const ox = s.hx - Math.abs(p.x - s.x), oy = s.hy - Math.abs(p.y - sy), oz = s.hz - Math.abs(p.z - s.z);
       nx = ny = nz = 0;
       if (ox <= oy && ox <= oz) { nx = Math.sign(p.x - s.x) || 1; p.x = s.x + nx * (s.hx + r); }
-      else if (oy <= oz) { ny = Math.sign(p.y - s.y) || 1; p.y = s.y + ny * (s.hy + r); }
+      else if (oy <= oz) { ny = Math.sign(p.y - sy) || 1; p.y = sy + ny * (s.hy + r); }
       else { nz = Math.sign(p.z - s.z) || -1; p.z = s.z + nz * (s.hz + r); }
     } else { nx /= dd; ny /= dd; nz /= dd; const pen = r - dd; p.x += nx * pen; p.y += ny * pen; p.z += nz * pen; }
     const vn = v.x * nx + v.y * ny + v.z * nz;
     if (vn < 0 && s.side === 0 && s.hy < 1.6 && Math.abs(nz) > 0.6) {
       // beams and bridges across the street: you glance over or under them and keep your speed
-      if (p.y > s.y) { p.y = s.y + s.hy + r; v.y = Math.max(v.y, 5); } else { p.y = s.y - s.hy - r; v.y = Math.min(v.y, 0); }
+      if (p.y > sy) { p.y = sy + s.hy + r; v.y = Math.max(v.y, 5); } else { p.y = sy - s.hy - r; v.y = Math.min(v.y, 0); }
       p.z = Math.max(p.z, s.z - s.hz + 0.05);
       continue;
     }
@@ -2428,9 +2430,9 @@ function stepPlayer(dt) {
     if (vn < 0) {
       const headOn = nz < -0.6 && !(s.side === 0 && s.hy < 1.6);
       // clipping the very edge of a face slides you round it instead of stopping you
-      const ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = s.y + s.hy - p.y;
+      const ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = sy + s.hy - p.y;
       if (headOn && ex < 1.1 && Math.abs(p.x - s.x) > s.hx - 1.1) { const sg = p.x < s.x ? -1 : 1; p.x = s.x + sg * (s.hx + r + 0.05); v.x = sg * Math.max(Math.abs(v.x), 5); continue; }
-      if (headOn && ey < (s.roof && !PR.old ? 5 : 1.2)) { p.y = s.y + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
+      if (headOn && ey < (s.roof && !PR.old ? 5 : 1.2)) { p.y = sy + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
       if (headOn && s.cliff && -vn > 6) { scramble(s); continue; }
       if (headOn && -vn > 15 && P.inv <= 0) { SK.lastS = s; P.lastHit = { x: +s.x.toFixed(1), y: +s.y.toFixed(1), z: +s.z.toFixed(1), hx: +s.hx.toFixed(1), hy: +s.hy.toFixed(1), hz: +s.hz.toFixed(1), side: s.side, px: +p.x.toFixed(1), py: +p.y.toFixed(1), pz: +p.z.toFixed(1) }; v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
       else {
@@ -2496,7 +2498,7 @@ function stepCamera(dt) {
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + (1.2 + clamp(P.v.y * 0.05, -2.5, 2)) * cs, P.p.z + 16);
   camLook.lerp(V3b, 1 - Math.exp(-6 * dt)); if (PR.arc && !PR.oldCam && mode === 'play' && P.alive) camLook.y = clamp(lerp(lookY0, V3b.y, 1 - Math.exp(-4 * dt)), V3b.y - 3.4, V3b.y + 3); // the camera doesn't climb and drop with him: you see him rise, hang and come down
   { // keep the camera on the player's side of any building in between
-    const ox = P.p.x, oy = P.p.y + 0.6, oz = P.p.z, dx = camPos.x - ox, dy = camPos.y - oy, dz = camPos.z - oz;
+    const ln = lvOn(), ox = P.p.x, oy = P.p.y + 0.6 + (ln ? roadY(P.p.z) : 0), oz = P.p.z, dx = camPos.x - ox, dy = camPos.y + (ln ? roadY(camPos.z) : 0) - oy, dz = camPos.z - oz;
     let best = 1;
     for (let i = sLo; i < sHi; i++) {
       const s = solids[i], m = 0.5;
@@ -2504,14 +2506,14 @@ function stepCamera(dt) {
       let t0 = 0, t1 = best, ok = true;
       for (let ax = 0; ax < 3 && ok; ax++) {
         const o = ax === 0 ? ox : ax === 1 ? oy : oz, d = ax === 0 ? dx : ax === 1 ? dy : dz;
-        const c = ax === 0 ? s.x : ax === 1 ? s.y : s.z, h = (ax === 0 ? s.hx : ax === 1 ? s.hy : s.hz) + m;
+        const c = ax === 0 ? s.x : ax === 1 ? s.y + (ln ? roadY(s.z) : 0) : s.z, h = (ax === 0 ? s.hx : ax === 1 ? s.hy : s.hz) + m;
         if (Math.abs(d) < 1e-6) { if (o < c - h || o > c + h) ok = false; continue; }
         let ta = (c - h - o) / d, tb = (c + h - o) / d; if (ta > tb) { const q = ta; ta = tb; tb = q; }
         if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) ok = false;
       }
       if (ok && t0 > 0.02 && t0 < best) best = t0;
     }
-    if (best < 1) { const k = Math.max(0.18, best - 0.04); camPos.set(ox + dx * k, oy + dy * k, oz + dz * k); }
+    if (best < 1) { const k = Math.max(0.18, best - 0.04); camPos.set(ox + dx * k, oy + dy * k, oz + dz * k); if (ln) camPos.y -= roadY(camPos.z); }
   }
   camera.position.copy(camPos);
   if (PR.combo && CH.v > 6 && mode === 'play') { const j = (CH.v - 6) * 0.007; camera.position.x += (FX() - 0.5) * j; camera.position.y += (FX() - 0.5) * j; }
@@ -3181,7 +3183,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 24, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 25, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3199,12 +3201,12 @@ const dvEvent = (k, v) => { if (DV.cur && !DV.play) DV.cur.ev.push([DV.cur.n, k,
 const KBIT = () => DKEYS.reduce((m, k, i) => m | (DV.keys.has(k) ? 1 << i : 0), 0) | (DV.mb & 7) << 11;
 function devFrame(rdt) { // straight after the stick and buttons are read, before anything moves
   const r = DV.cur; if (!r || DV.play || !inRun() || r.n > 60000) return; if (r.sk !== P.skill) { if (r.sk) dvEvent('skill', P.skill); r.sk = P.skill; }
-  if (!r.n) r.wall = performance.now(); r.real = +((performance.now() - r.wall) / 1000).toFixed(2); r.game = +P.time.toFixed(2); r.dt.push(rdt); r.jx.push(inp.jx); r.jy.push(inp.jy); r.fl.push((inp.grab ? 1 : 0) | (inp.skill ? 2 : 0) | (inp.skillPress ? 4 : 0) | (inp.skillRelease ? 8 : 0)); r.raw.push(DV.dx, DV.dy, KBIT()); if (r.n % 15 === 0) r.pos.push(P.p.x, P.p.y, P.p.z, P.v.x, P.v.y, P.v.z); r.n++; if (DST && DST.done) r.end = DST.done.t.toFixed(2);
+  if (!r.n) { r.wall = performance.now(); r.over = overT; } r.real = +((performance.now() - r.wall) / 1000).toFixed(2); r.game = +P.time.toFixed(2); r.dt.push(rdt); r.jx.push(inp.jx); r.jy.push(inp.jy); r.fl.push((inp.grab ? 1 : 0) | (inp.skill ? 2 : 0) | (inp.skillPress ? 4 : 0) | (inp.skillRelease ? 8 : 0)); r.raw.push(DV.dx, DV.dy, KBIT()); if (r.n % 15 === 0) r.pos.push(P.p.x, P.p.y, P.p.z, P.v.x, P.v.y, P.v.z); r.n++; if (DST && DST.done) r.end = DST.done.t.toFixed(2);
 }
 const b64 = a => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, un64 = (T, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
 const packRuns = () => JSON.stringify({ game: 'City Swing', build: BUILD, runs: DV.runs.filter(r => r.n > 30).map(r => ({ ...r, sk: undefined, wall: undefined, dt: b64(new Float64Array(r.dt)), jx: b64(new Float64Array(r.jx)), jy: b64(new Float64Array(r.jy)), fl: b64(new Uint8Array(r.fl)), raw: b64(new Int16Array(r.raw)), pos: b64(new Float32Array(r.pos)) })) });
 function playBack(r, each) { // the same inputs, frame for frame. Gives back how far it ever strayed from where the player really was
-  const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; startStreet();
+  const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; startStreet(); overT = r.over ?? 0.9; // a restart waits 0.35 s for GO, a first start 0.9
   for (let i = 0; i < r.n; i++) { for (; e < r.ev.length && r.ev[e][0] <= i; e++) { const [, k, v] = r.ev[e]; if (k === 'feel') setFeel(v); else if (k === 'skill') P.skill = v; else if (k === 'pause') pauseGame(); else if (k === 'resume') resumeGame(); }
     if (i % 15 === 0) { const q = i / 15 * 6; off = Math.max(off, Math.hypot(P.p.x - pos[q], P.p.y - pos[q + 1], P.p.z - pos[q + 2])); } inp.jx = jx[i]; inp.jy = jy[i]; inp.grab = !!(fl[i] & 1); inp.skill = !!(fl[i] & 2); inp.skillPress = !!(fl[i] & 4); inp.skillRelease = !!(fl[i] & 8); update(dt[i]); if (each) each(i); }
   DV.play = false; DV.seed = 0; return { off, frames: r.n, z: P.p.z };
@@ -3374,13 +3376,16 @@ function airSteer(dt) {
   ST.a += (want - ST.a) * (1 - Math.exp(-STEER.ease * dt)); v.x += ST.a * dt;
 }
 function ropeSteer(dt) { if (!PR.steer) return -inp.jx * 24 * dt; ST.a += (-inp.jx * (inp.jx * P.v.x > 0 ? 50 : 35) - ST.a) * (1 - Math.exp(-STEER.ease * dt)); return ST.a * dt; }
+/* hills and level buildings. Heights are counted from the road, but on a hill a building is drawn level while the road falls away along it. lv is what that adds to a building's height at a
+   place z along it, so what you hit, stand on, grab and see past is what's drawn. On flat maps, and where walls follow the road, it's 0 */
+const roadY = z => { const u = clamp(z - PZ0, 0, PY.length - 1.001), i = Math.floor(u); return PY[i] + (PY[i + 1] - PY[i]) * (u - i); }, lvOn = () => UB.uLevel.value > 0, lv = (s, z) => UB.uLevel.value ? roadY(s.z) - roadY(z) : 0;
 /* the swing (PR.line). The old one shortened the rope by moving him: 34 m/s and up, as much as 169 on a far, low grab, and his speed never knew. That was the yank. Here nothing ever moves
    him but his own speed, and everything the rope does is a pull with a limit, eased in:
    - while he flies toward the point the slack is taken up with no pull at all, so the line is already straight when it starts to carry him and nothing snaps
    - then it turns him: whatever he'd do away from the point is bent into the swing and his speed stays. If that would take more than PULL, line runs out instead and the arc gets wider
    - it's reeled in by at most REEL, and only if the ground, street or roof under the arc needs it. Falling fast at a low grab, the line lifts him over the bottom in a curve */
 const LINE_ = { pull: 170, reel: 12, ease: 0.14, clear: 4, lift: 220, min: 7, pump: 4 };
-function underArc(p, reach) { let y = 0; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z + reach) break; if (s.z + s.hz < p.z - 1 || Math.abs(p.x - s.x) > s.hx + 1 || s.side && !s.open || s.boing) continue; const t = s.y + s.hy; if (t < p.y - 1.5) y = Math.max(y, t); } return y; }
+function underArc(p, reach) { let y = 0; const ln = lvOn(); for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z + reach) break; if (s.z + s.hz < p.z - 1 || Math.abs(p.x - s.x) > s.hx + 1 || s.side && !s.open || s.boing) continue; const t = s.y + s.hy + (ln ? Math.max(lv(s, Math.max(p.z, s.z - s.hz)), lv(s, Math.min(p.z + reach, s.z + s.hz))) : 0); if (t < p.y - 1.5) y = Math.max(y, t); } return y; }
 function bendSpeed(nx, ny, nz, dv) { const v = P.v, sp = v.length(); v.x += nx * dv; v.y += ny * dv; v.z += nz * dv; const now = v.length(); if (now > 1 && now < sp) v.multiplyScalar(lerp(now, sp, 0.94) / now); } // turned, hardly slowed
 function lineStep(dt) {
   const s = P.rope, p = P.p, v = P.v, as = assistAt(p.z), on = Math.min(1, (P.swingT += dt) / LINE_.ease), soft = on * on * (3 - 2 * on);
@@ -3416,7 +3421,7 @@ function drainStep(dt) {
 function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up * jumpK(); GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
 function roofStep(dt) {
   const p = P.p, v = P.v; if (P.rope || v.y > 7.5) return;
-  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (s.sink && !s.t) { s.t = 0.001; sfx.creak(); } if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5 + lv(s, p.z); if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (s.sink && !s.t) { s.t = 0.001; sfx.creak(); } if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
     p.y = t - 0.03; v.y = 0; GR.on = true; GR.pose = 'sprint'; GR.edge = s.z + s.hz; P.jumps = 2; { const m = topSpeed() + 4; if (v.z < m && P.inv <= 0) v.z += Math.min(30, (m - v.z) * 3) * dt; } groundGrab(17); return; }
 }
 /* wall run: touch a wall and you run along it, legs going, speeding up. Your legs tire. Fresh, you hold your height; tired, your feet slip and you slide down;
@@ -3424,7 +3429,7 @@ function roofStep(dt) {
 const WR = { side: 0, t: 0, cool: 0, held: false, n: 0, tired: 0, step: 0, chip: 0, d: 0 };
 const LEGS = 1.7, SWEET = [0.4, 0.68], SLIP = 0.68; // seconds on a wall from fresh to spent, the window for a perfect kick, when the feet go
 function wallFace(side, z, y) { // the wall you could run on here, if there is one at this height
-  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z + 0.5) break; if ((s.side !== side && !s.open) || s.z + s.hz < z || y > s.y + s.hy - 0.8 || y < s.y - s.hy) continue; const f = s.x - side * s.hx; if (Math.abs(P.p.x - f) < 3.2) return f; } return null;
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z + 0.5) break; if ((s.side !== side && !s.open) || s.z + s.hz < z) continue; const sy = s.y + lv(s, z); if (y > sy + s.hy - 0.8 || y < sy - s.hy) continue; const f = s.x - side * s.hx; if (Math.abs(P.p.x - f) < 3.2) return f; } return null;
 }
 // you can't be carried into a side street: its far corner would stop you dead. Running a wall, you leap the gap and land on the next one
 function keepIn() {
@@ -3457,7 +3462,7 @@ function wallRun(dt) {
 const TAKE = 0.16, SLACK = 2.4, slackNow = () => PR.arc && PR.combo && P.swingT < TAKE ? SLACK * (1 - P.swingT / TAKE) : 0;
 const lipAttach = attach; attach = t => { const lip = PR.roof && GR.on && GR.edge - P.p.z < 0.2 * Math.max(P.v.z, 30); lipAttach(t); if (lip) link('OFF THE LIP'); };
 // which street are you in? Only the walls on your own side of an island count, so a fork is two streets and not one wide one
-const oldLane = laneLim; laneLim = (z0, z1, o = LANE) => { if (!PR.combo) return oldLane(z0, z1, o); const x = P.p.x; let l = PR.open ? -88 : -48, r = -l; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z1) break; if (s.z + s.hz < z0 || (s.side === 0 && !s.open)) continue; const sd = s.open ? (s.x - s.hx > x ? 1 : s.x + s.hx < x ? -1 : 0) : s.side; if (!sd || s.open && (P.p.y > s.y + s.hy || P.p.y < s.y - s.hy)) continue; const e = s.x - sd * s.hx; if (sd > 0) { if (e > x - 1) r = Math.min(r, e); } else if (e < x + 1) l = Math.max(l, e); } o.l = l; o.r = r; return o; };
+const oldLane = laneLim; laneLim = (z0, z1, o = LANE) => { if (!PR.combo) return oldLane(z0, z1, o); const x = P.p.x; let l = PR.open ? -88 : -48, r = -l; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z1) break; if (s.z + s.hz < z0 || (s.side === 0 && !s.open)) continue; const sd = s.open ? (s.x - s.hx > x ? 1 : s.x + s.hx < x ? -1 : 0) : s.side; if (!sd) continue; if (s.open) { const sy = s.y + lv(s, clamp(P.p.z, s.z - s.hz, s.z + s.hz)); if (P.p.y > sy + s.hy || P.p.y < sy - s.hy) continue; } const e = s.x - sd * s.hx; if (sd > 0) { if (e > x - 1) r = Math.min(r, e); } else if (e < x + 1) l = Math.max(l, e); } o.l = l; o.r = r; return o; };
 const oldFall = stepFallers; stepFallers = function stepFallers(dt, fz, play) { const up = PR.open ? fallers.filter(f => f.bridge && f.state === 1) : 0; oldFall(PR.combo || PR.open ? dt * 0.7 : dt, fz, play); if (up) for (const f of up) if (f.state === 2) layBridge(f); /* slower, so you can read it */ stepMovers(dt, fz); };
 const oldPick = pickTarget; pickTarget = () => { oldPick(); if (PR.run && WR.side && !P.rope) P.target = null; }; // while you're on a wall, GRAB means kick off
 const oldPose = poseTargets; poseTargets = (name, t) => { if (name === 'surf') { const w = Math.sin(t * 5) * 0.08; setT({ aLx: -0.2, aLz: 1.35 + w, eL: -0.3, aRx: -0.2, aRz: -1.2 + w, eR: -0.35, lLx: -0.95, lLz: 0.25, kL: 1.25, lRx: -0.15, lRz: -0.25, kR: 1.0, tx: 0.35, tz: -inp.jx * 0.45 }); return; }
@@ -3539,9 +3544,9 @@ function streakFeel(dt) { // once a picture: glow, wind, hum
 }
 // nothing solid may come between you and the camera: it slides in closer instead
 function camClear() {
-  const a = P.p, b = camPos; let k = 1;
+  const a = P.p, b = camPos, ln = lvOn(), ya = ln ? roadY(a.z) : 0, yb = ln ? roadY(b.z) : 0; let k = 1;
   for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > a.z + 1) break; if (s.thin || s.gone || s.hx < 0.8 || s.z + s.hz < b.z - 1) continue; let t0 = 0, t1 = 1, ok = true;
-    for (let j = 0; j < 3; j++) { const o = j === 0 ? a.x : j === 1 ? a.y + 0.6 : a.z, d = (j === 0 ? b.x : j === 1 ? b.y : b.z) - o, c = j === 0 ? s.x : j === 1 ? s.y : s.z, h = (j === 0 ? s.hx : j === 1 ? s.hy : s.hz) + 0.35; if (Math.abs(d) < 1e-6) { if (Math.abs(o - c) > h) { ok = false; break; } continue; } let p = (c - h - o) / d, q = (c + h - o) / d; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) { ok = false; break; } }
+    for (let j = 0; j < 3; j++) { const o = j === 0 ? a.x : j === 1 ? a.y + 0.6 + ya : a.z, d = (j === 0 ? b.x : j === 1 ? b.y + yb : b.z) - o, c = j === 0 ? s.x : j === 1 ? s.y + (ln ? roadY(s.z) : 0) : s.z, h = (j === 0 ? s.hx : j === 1 ? s.hy : s.hz) + 0.35; if (Math.abs(d) < 1e-6) { if (Math.abs(o - c) > h) { ok = false; break; } continue; } let p = (c - h - o) / d, q = (c + h - o) / d; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) { ok = false; break; } }
     if (ok && t0 > 0) k = Math.min(k, t0); }
   if (k < 1) { k = Math.max(0.3, k); b.set(a.x + (b.x - a.x) * k, a.y + 0.6 + (b.y - a.y - 0.6) * k, a.z + (b.z - a.z) * k); }
 }
@@ -3665,9 +3670,9 @@ function windStep(dt) {
   WD.in = 1; const mid = 1 - d / TUBE, w = 58 + 14 * mid + Math.min(5, WD.run) * 1.5, f = 1 - Math.exp(-WPULL * Math.min(1, mid * 3) * dt); v.x += (a.tx * w - v.x) * f; v.y += (a.ty * w - v.y) * f; v.z += (a.tz * w - v.z) * f; // the middle is fastest
 }
 // into the cliff face-first: you scramble up it. It costs your speed, it never stops the run
-function scramble(s) { const v = P.v, up = s.y + s.hy + 2 - P.p.y; if (P.rope) release(false); WD.t = 0; P.glide = false; v.z = 3; v.x *= 0.4; v.y = Math.max(v.y, Math.sqrt(2 * GV.up * Math.max(1, up)) + 1); P.inv = 0.3; P.jumps = 2; shake = Math.max(shake, 0.5); sfx.clank(); loseStreak(); pop('SCRAMBLE', '#d4463b'); }
+function scramble(s) { const v = P.v, up = s.y + s.hy + lv(s, P.p.z) + 2 - P.p.y; if (P.rope) release(false); WD.t = 0; P.glide = false; v.z = 3; v.x *= 0.4; v.y = Math.max(v.y, Math.sqrt(2 * GV.up * Math.max(1, up)) + 1); P.inv = 0.3; P.jumps = 2; shake = Math.max(shake, 0.5); sfx.clank(); loseStreak(); pop('SCRAMBLE', '#d4463b'); }
 const windName = () => WD.n >= WD.rings.length ? 'All rings' : WD.n ? 'Some rings' : 'No rings';
-const floorUnder = p => { let y = 0; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (s.roof && s.z + s.hz > p.z && Math.abs(p.x - s.x) < s.hx && s.y + s.hy < p.y + 1) y = Math.max(y, s.y + s.hy); } return y; };
+const floorUnder = p => { let y = 0; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (s.roof && s.z + s.hz > p.z && Math.abs(p.x - s.x) < s.hx && s.y + s.hy + lv(s, p.z) < p.y + 1) y = Math.max(y, s.y + s.hy + lv(s, p.z)); } return y; };
 /* what you see of it: rings, streaks running up the current, your scarf, and your shadow on the ledges. No new numbers on the screen: the scarf is the timer */
 const ringM = new THREE.MeshBasicMaterial({ color: 0xffffff }), ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(RINGR, 0.85, 8, 44), ringM, 8), STN = 110, strM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, depthWrite: false }), strI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.16, 9), strM, STN);
 const SCN = 13, scG = new THREE.BufferGeometry(), scP = new Float32Array(SCN * 6), scM = bendBasic(new THREE.MeshBasicMaterial({ color: 0x6a3df0, side: THREE.DoubleSide })), scarf = new THREE.Mesh(scG, scM), blob = new THREE.Mesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1a120c, transparent: true, opacity: 0.4, depthWrite: false }));

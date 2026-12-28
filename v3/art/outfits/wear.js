@@ -105,7 +105,7 @@ void main(){
           for (let i = 0; i < 4; i++) { c.copy(tail[i + 1].p).sub(tail[i].p).normalize(); const R = U.uB.value[11 + i], up = b.set(0, 1, 0); up.addScaledVector(c, -up.dot(c)).normalize(); const sd = a.crossVectors(up, c.clone().negate()).clone(); // cloth lies along -c in the bind pose +Z is ahead, so it streams to -Z
             R.makeBasis(sd.multiplyScalar(sc), up.clone().multiplyScalar(sc), c.clone().multiplyScalar(-sc)); R.setPosition(tail[i].p); M.makeTranslation(-k[0], -k[1], -(k[2] - i * LK)); R.multiply(M); } } } };
     return api; };
-  const MORE = ['runner', 'worker', 'golem', 'astro', 'courier', 'skater', 'skier', 'ranger', 'welder', 'wanderer', 'guardian', 'pilot', 'ocean', 'knight', 'neon']; // their names and colours sit in their own json
+  const MORE = ['runner', 'worker', 'golem', 'astro', 'courier', 'skater', 'skier', 'ranger', 'welder', 'wanderer', 'guardian', 'pilot', 'ocean', 'knight', 'dev', 'neon']; // their names and colours sit in their own json
   // default colours. Every slot can be changed: hat, top, bottoms, shoes, move
   const WEAR = g.CitySwingOutfits.WEAR = {
     original: { name: 'Original', colors: { hat: '#23243a', top: '#c6f21a', bottoms: '#ff3d8f', shoes: '#ff7a1f', move: '#c6f21a' } },

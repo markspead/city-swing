@@ -1,0 +1,30 @@
+// Every number of the movement that can be tuned, and nowhere else. Same names and values as the frozen game.
+// To change WIDE, RUSH or the side dash on top of the steering, follow "The numbers, in one place" in REBUILD.md.
+export const STEP = 1 / 120, MAX_STEPS = 8;
+// how heavy he is, m/s2. up: on the rope and while he rises. down: once he falls. hang: how much goes away right at the top, within HANG m/s of it
+export const GRAVITY = { base: 30, up: 36, down: 48, hang: 0.12, hangAt: 12, light: 0.10 };
+export const JUMP = Math.sqrt(GRAVITY.up / 27); // jumps and bounces grew with the pull, so they still reach what they were placed for
+export const BODY = { r: 0.5, stand: 0.95 };
+export const ASSIST = 0.5; // how much the game helps you steer, 0 to 1
+export const GRAB = { reach: 56, minUp: 4, clear: 4.5, wall: 16, under: 5, side: 32, near: 330, nearY: 30, dip: 4, dipK: 0.06, pivot: [0.72, 0.88], minSpeed: 18, low: 24, high: 70 };
+export const LINE = { pull: 170, near: 330, reel: 12, ease: 0.14, clear: 4, lift: 220, min: 7, pump: 4 };
+export const CLEAN = [17, 52]; // degrees above level, on the way up
+export const WIDE = { from: 50, full: 110, slow: 2, quick: 4.5, low: 11, high: 68 };
+export const SPD = { cap: 125, soft: 92, thin: 0.0011, thick: 0.0055, full: 7, dive: 2.6, sloppy: 0.3, grace: 2.4, fade: 1.4, keep: 4.5, step: 0.7, ease: 0.18, reach: 85, easy: 50, hard: 98, more: 3, least: 0.06, bank: 7, refill: 3.2, flow: 0.35 };
+export const DIVE = { from: 40, full: 90, soft: 120, air: 3, add: 14 };
+export const ROLL = { fall: 24, dive: 12, time: 0.42, keep: 0.34, max: 16 };
+export const POW = { all: 50, none: 106, least: 0.12 };
+export const SLING = { full: 0.45, tap: 10, add: 32 };
+export const SKILL = { dash: 30, jump: 25, glide: 1, sling: 40 };
+export const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12, quick: 1.1, wide: 0.45 };
+export const SIDE = { v: 47, up: 0.07, hold: 0.18, down: 0.14, keep: 7, cool: 1, buffer: 0.18, onTop: true }; // onTop: a side dash the way he steers comes on top of the steering
+export const AIR = { hold: 3, fade: 1, cap: 18, ease: 0.35 }; // slow fall
+export const RJ = { up: 21, late: 0.12, early: 0.12, hold: 0.3 };
+export const SLIDE = { min: 32, warn: 38, foot: 0.5, free: 0.4, drag: 2, bite: 34, lift: 220 };
+export const EDGE = { over: 1.2, ahead: 0.13, max: 20, side: 2.4, fast: 27 };
+export const WALLS = { legs: 3.4, back: 0.5, sweet: [0.45, 1.0], row: 1.8, gain: 14, turn: 0.6, slip: 0.68 };
+export const PICK = { reach: 5, size: 2, fly: 0.16, power: 40 };
+export const HARD = { need: 3, grace: 1 };
+export const SMASH = { off: 1, through: 1.3 };
+export const RUSH = { time: 5, in: 0.2, out: 1.6, cap: 140, span: 45, soft: 128, full: 4, kick: 12, reach: 6 };
+export const WIND = { base: 86, mid: 20, run: 2, push: 11, min: 74, cap: 112, time: 3, tube: 16, ring: 12, pull: 3.6 };

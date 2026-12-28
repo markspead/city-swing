@@ -301,8 +301,12 @@ AREAS.forEach((A, a) => A.names.forEach((name, k) => {
 /* ---------- save ---------- */
 const SAVE_KEY = 'city-swing-lab';
 const save = { done: {}, best: {}, stars: {}, endless: {}, skin: 0, sound: 1, eskill: 'dash', seenControls: 0, area: 0 };
+/* Dec 28: one 18.8 in the open district was set with 23 oversized charge pickups on the map, and Mark asked for it to go. Saves and save codes from before this have no fix mark:
+   that one time goes back to his 19.1 and nothing else is touched. Everything saved from now on carries the mark, so an honest 18.8 counts */
+save.fix = 1; const faulty = t => t > 18.7 && t <= 18.8;
+function dropFaulty(s) { if (s.fix >= 1) return; const w = s.ways && s.ways.D0; if (s.best && faulty(s.best.D0)) s.best.D0 = 19.1; if (w) for (const n in w) if (faulty(w[n])) delete w[n]; }
 function mergeSave(s) {
-  if (!s || typeof s !== 'object') return;
+  if (!s || typeof s !== 'object') return; dropFaulty(s);
   for (const k in s.done || {}) save.done[k] = 1;
   for (const k in s.best || {}) if (!(save.best[k] <= s.best[k])) save.best[k] = s.best[k];
   for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
@@ -312,6 +316,7 @@ function mergeSave(s) {
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+persist(); // the mark goes in at once, so this can't run twice
 window.claude?.hot?.snapshot?.(() => ({ save }));
 
 /* ---------- renderer ---------- */
@@ -3199,7 +3204,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 30, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 31, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3788,7 +3793,7 @@ function windShow(dt) {
 const OLD_KEY = 'city-swing-v1', WAY = /^((High|Middle|Low) (left|right|centre)|(All|Some|No) rings)$/;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function cleanSave(s) {
-  s = obj(s); const o = { done: {}, best: {}, stars: {}, endless: {}, ways: {} };
+  s = obj(s); const o = { done: {}, best: {}, stars: {}, endless: {}, ways: {} }; if (s.fix === 1) o.fix = 1;
   for (const k of Object.keys(obj(s.done))) if (/^S\d\d?$/.test(k) && s.done[k]) o.done[k] = 1;
   for (const k of Object.keys(obj(s.best))) if (/^[SD]\d\d?$/.test(k) && num(s.best[k], 5, 36000)) o.best[k] = +s.best[k].toFixed(2);
   for (const k of Object.keys(obj(s.stars))) if (/^S\d\d?$/.test(k) && num(s.stars[k], 1, 7)) o.stars[k] = s.stars[k] | 0;

@@ -1577,7 +1577,7 @@ const file = name => { let p = loads.get(name); if (!p) loads.set(name, p = new 
 const bytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
 return { BASE, file, bytes }; })();
 /* clean/styles/outfits.mjs */ const $42 = (() => { const { file, bytes } = $41;
-// What he can wear. An outfit is one mesh of its own that follows the figure's joints; until it is loaded, or when it doesn't load, the style's own figure shows.
+// What he can wear. An outfit is one mesh of its own that follows the figure's joints; until it is loaded nobody shows, and only when it can't be loaded the style's own figure does.
 
 // BEFORE LAUNCH: turn this off, pack the outfits again with  take-outfits.mjs <folder> launch  and delete interface/assets/fit-dev.webp. Then the cardboard runner and his red and white twine are gone from the game: he is the developer's alone.
 const DEV_RUNNER = true;

@@ -98,7 +98,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
 #svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
 .rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#dev{position:absolute;left:12px;bottom:12px;width:380px;height:282px;opacity:.94;pointer-events:none}#keysL,#mPad,#mMs,#mInv,#dvSave,#dvOn{display:none}.pc :is(#mPad,#mMs,#mInv,#dvSave,#dvOn){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
-.pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}#pbar{position:absolute;left:0;top:0;width:384px;height:384px;margin:-192px 0 0 -192px;display:none;overflow:visible;pointer-events:none;will-change:transform,opacity}#pbar path{fill:none;stroke-width:7}#pbar .b{stroke:rgba(13,17,24,.72);stroke-width:12.5}#pbar .t{stroke:rgba(255,255,255,.2)}#pbar .f{stroke:rgba(255,255,255,.62)}#pbar .f.on{stroke:#a9f04f}#pbar.up .f.on{stroke:#fff;stroke-width:9.5}#pbar.no .f,#pbar.no .t{stroke:var(--red)}.pc:not(.pads) #skillW{display:none;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
+#sideB{--g:min(124px,29vmin);right:calc(22px + var(--g)*.24 + var(--sr));bottom:calc(36px + var(--g) + var(--sb));width:calc(var(--g)*.52);height:calc(var(--g)*.52);background:var(--plate);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3),0 0 0 3px rgba(255,255,255,.55)}#sideB svg{width:62%;pointer-events:none}#sideB.low{opacity:.45}#sideB.down{transform:scale(.92);background:var(--cy);color:var(--bg)}.pc:not(.pads) :is(#joy,#joyGhost,#grabB,#sideB){display:none!important}#pbar{position:absolute;left:0;top:0;width:384px;height:384px;margin:-192px 0 0 -192px;display:none;overflow:visible;pointer-events:none;will-change:transform,opacity}#pbar path{fill:none;stroke-width:7}#pbar .b{stroke:rgba(13,17,24,.72);stroke-width:12.5}#pbar .t{stroke:rgba(255,255,255,.2)}#pbar .f{stroke:rgba(255,255,255,.62)}#pbar .f.on{stroke:#a9f04f}#pbar.up .f.on{stroke:#fff;stroke-width:9.5}#pbar.no .f,#pbar.no .t{stroke:var(--red)}.pc:not(.pads) #skillW{display:none;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 #medal{position:absolute;left:50%;top:13%;transform:translate(-50%,-20px) scale(.9);display:flex;align-items:center;gap:20px;padding:14px 28px 14px 20px;opacity:0;pointer-events:none;color:#fff;--m1:#fff3c4;--m2:#f0b429;--m3:#a86c08;transition:opacity .3s,transform .3s var(--ease);white-space:nowrap}#medal::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(13,17,24,.88);border-bottom:5px solid var(--m2);transform:skewX(-8deg)}#medal.on{opacity:1;transform:translate(-50%,0)}
 #medal i,.md i{flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--m1) 0 10%,var(--m2) 46%,var(--m3) 100%);box-shadow:inset 0 0 0 3px var(--m3),inset 0 0 0 6px var(--m1),0 4px 10px rgba(0,0,0,.35)}#medal i{width:78px;height:78px}#medal b{display:block;font:800 40px/1 var(--D);letter-spacing:.02em;color:var(--m2)}#medal span{display:block;font:700 22px/1.3 var(--D);margin-top:2px}#medal small{display:flex;gap:18px;font:600 15px/1.3 var(--B);opacity:.85}#medal em{font-style:normal}#medal em:empty{display:none}
 #medal.silver,.md.silver{--m1:#fff;--m2:#c3ccd6;--m3:#6d7885}#medal.bronze,.md.bronze{--m1:#ffe0c2;--m2:#cf8145;--m3:#7c431a}#medal.none,.md.none{--m1:#cfd4da;--m2:#8d96a0;--m3:#5a626c}#medal.none i{display:none}
@@ -214,7 +214,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
+  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Power</span><span><kbd>A and D</kbd>Dash to the side</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>W, S, Space, E</kbd>Also work. Without the mouse, WASD steers</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -3178,6 +3178,7 @@ addEventListener('keydown', e => {
   if (run ? mine || k === 'Tab' || k === 'KeyR' : k === 'Space' && !btn) e.preventDefault();
   if (!mine && !['Escape', 'KeyP', 'KeyR', 'Enter'].includes(k)) return;
   if (!root.classList.contains('pc')) setPC(true); audioInit();
+  if ((k === 'KeyA' || k === 'KeyD') && sideKeys()) { if (!e.repeat && mode === 'play') inp.side = k === 'KeyD' ? 1 : -1; return; }
   if (mine) { if (!KB.down.has(k) && (move || !e.repeat)) press(k); return; }
   if (e.repeat) return;
   if (k === 'Escape' && performance.now() - MS.off < 400) return; // the same Esc that gave the pointer back
@@ -3206,7 +3207,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 32, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 33, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3225,14 +3226,14 @@ const dvEvent = (k, v) => { if (DV.cur && !DV.play) DV.cur.ev.push([DV.cur.n, k,
 const KBIT = () => DKEYS.reduce((m, k, i) => m | (DV.keys.has(k) ? 1 << i : 0), 0) | (DV.mb & 7) << 11;
 function devFrame(rdt) { // straight after the stick and buttons are read, before anything moves
   const r = DV.cur; if (!r || DV.play || !inRun() || r.n > 60000) return; if (r.sk !== P.skill) { if (r.sk) dvEvent('skill', P.skill); r.sk = P.skill; }
-  if (!r.n) { r.wall = performance.now(); r.over = overT; } r.real = +((performance.now() - r.wall) / 1000).toFixed(2); r.game = +P.time.toFixed(2); r.dt.push(rdt); r.jx.push(inp.jx); r.jy.push(inp.jy); r.fl.push((inp.grab ? 1 : 0) | (inp.skill ? 2 : 0) | (inp.skillPress ? 4 : 0) | (inp.skillRelease ? 8 : 0)); r.raw.push(DV.dx, DV.dy, KBIT()); if (r.n % 15 === 0) r.pos.push(P.p.x, P.p.y, P.p.z, P.v.x, P.v.y, P.v.z); r.n++; if (DST && DST.done) r.end = DST.done.t.toFixed(2);
+  if (!r.n) { r.wall = performance.now(); r.over = overT; } r.real = +((performance.now() - r.wall) / 1000).toFixed(2); r.game = +P.time.toFixed(2); r.dt.push(rdt); r.jx.push(inp.jx); r.jy.push(inp.jy); r.fl.push((inp.grab ? 1 : 0) | (inp.skill ? 2 : 0) | (inp.skillPress ? 4 : 0) | (inp.skillRelease ? 8 : 0) | (inp.side === 1 ? 16 : inp.side === -1 ? 32 : inp.side === 2 ? 48 : 0)); r.raw.push(DV.dx, DV.dy, KBIT()); if (r.n % 15 === 0) r.pos.push(P.p.x, P.p.y, P.p.z, P.v.x, P.v.y, P.v.z); r.n++; if (DST && DST.done) r.end = DST.done.t.toFixed(2);
 }
 const b64 = a => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, un64 = (T, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
 const packRuns = () => JSON.stringify({ game: 'City Swing', build: BUILD, runs: DV.runs.filter(r => r.n > 30).map(r => ({ ...r, sk: undefined, wall: undefined, dt: b64(new Float64Array(r.dt)), jx: b64(new Float64Array(r.jx)), jy: b64(new Float64Array(r.jy)), fl: b64(new Uint8Array(r.fl)), raw: b64(new Int16Array(r.raw)), pos: b64(new Float32Array(r.pos)) })) });
 function playBack(r, each) { // the same inputs, frame for frame. Gives back how far it ever strayed from where the player really was
   const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; startStreet(); overT = r.over ?? 0.9; // a restart waits 0.35 s for GO, a first start 0.9
   for (let i = 0; i < r.n; i++) { for (; e < r.ev.length && r.ev[e][0] <= i; e++) { const [, k, v] = r.ev[e]; if (k === 'feel') setFeel(v); else if (k === 'skill') P.skill = v; else if (k === 'pause') pauseGame(); else if (k === 'resume') resumeGame(); }
-    if (i % 15 === 0) { const q = i / 15 * 6; off = Math.max(off, Math.hypot(P.p.x - pos[q], P.p.y - pos[q + 1], P.p.z - pos[q + 2])); } inp.jx = jx[i]; inp.jy = jy[i]; inp.grab = !!(fl[i] & 1); inp.skill = !!(fl[i] & 2); inp.skillPress = !!(fl[i] & 4); inp.skillRelease = !!(fl[i] & 8); update(dt[i]); if (each) each(i); }
+    if (i % 15 === 0) { const q = i / 15 * 6; off = Math.max(off, Math.hypot(P.p.x - pos[q], P.p.y - pos[q + 1], P.p.z - pos[q + 2])); } inp.jx = jx[i]; inp.jy = jy[i]; inp.grab = !!(fl[i] & 1); inp.skill = !!(fl[i] & 2); inp.skillPress = !!(fl[i] & 4); inp.skillRelease = !!(fl[i] & 8); { const q = fl[i] >> 4 & 3; inp.side = q === 3 ? 2 : q === 2 ? -1 : q; } update(dt[i]); if (each) each(i); }
   DV.play = false; DV.seed = 0; return { off, frames: r.n, z: P.p.z };
 }
 $('dvSave').onclick = () => { const n = DV.runs.filter(r => r.n > 30).length; if (!n) return; const a = document.createElement('a'), u = URL.createObjectURL(new Blob([packRuns()], { type: 'application/json' })); a.href = u; a.download = 'city-swing-runs-build' + BUILD + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); $('dvSave').textContent = 'Saved, last ' + n + (n > 1 ? ' runs' : ' run'); };
@@ -3287,6 +3288,27 @@ function powerBar(dt) {
   const sh = PB.deny > 0.25 ? Math.sin(PB.deny * 75) * 4 : 0; PB.el.style.opacity = PB.op.toFixed(3); PB.el.style.transform = 'translate(' + (x + sh).toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (PB.k / 3).toFixed(4) + ')';
 }
 const oldHud = updateHud; updateHud = function updateHud(dt) { oldHud(dt); powerBar(dt); };
+/* ---------- side dash (New swing) ----------
+   A quick burst sideways for the corner you saw too late: about 10 m in a third of a second, on the rope, in the air or on a roof. It's added to what he's doing and taken off again, so his
+   way forward is never touched. Into a wall you can run on, it's a wall run. What stops spamming: a second between two, and it gives no speed forward */
+const SIDE = { v: 47, up: 0.07, hold: 0.18, down: 0.14, keep: 7, cool: 1, buffer: 0.18 }, SD = { t: 9, dir: 0, cd: 0, want: 0, wantT: 0, n: 0 };
+const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, sideV = t => { const off = sm((t - SIDE.hold) / SIDE.down); return SIDE.v * sm(t / SIDE.up) * (1 - off) + SIDE.keep * off; }, sideOn = () => SD.t < SIDE.hold + SIDE.down;
+const oldDodge = stepDodge; stepDodge = function stepDodge(dt) {
+  if (!fastOn()) { inp.side = 0; return oldDodge(dt); } DODGE.t -= dt; DODGE.cd -= dt; SD.cd -= dt; SD.wantT -= dt;
+  if (inp.side) { SD.want = inp.side; SD.wantT = SIDE.buffer; inp.side = 0; } if (!SD.want) return; if (SD.wantT <= 0) { SD.want = 0; sfx.deny(); return; } // pressed a moment too early still counts
+  if (SD.cd > 0 || !P.alive || P.sling || P.inv > 0.6) return; let d = SD.want; SD.want = 0;
+  if (d === 2) { const hz = hazardAhead(1.2), s = Math.abs(inp.jx) > 0.15 ? Math.sign(inp.jx) : hz.s ? -Math.sign(hz.x - P.p.x) || 1 : 1; d = s; } // the phone's one button goes the way the stick leans, and with the stick still, round what's ahead
+  if (WR.side) { if (-d === WR.side) return; WR.side = 0; WR.cool = 0.3; }
+  SD.t = 0; SD.dir = -d; SD.cd = SIDE.cool; SD.n++; DODGE.t = 0.32; DODGE.dir = d; powerMove('SIDE DASH');
+  noise(0.2, 3400, 700, 0.34, 'bandpass'); tone(620, 0.14, 'triangle', 0.16, 240); for (let i = 0; i < 3; i++) puff(P.p.x - SD.dir * (0.6 + i * 0.9), P.p.y - 0.1 * i, P.p.z + P.v.z * 0.02 * i, 0.6 - i * 0.12, 1, 0.4); shake = Math.max(shake, 0.12);
+};
+function sideStep(dt) { if (!sideOn()) return; if (WR.side || !P.alive) { SD.t = 9; return; } const a = sideV(SD.t); SD.t += dt; const dv = (sideV(SD.t) - a) * SD.dir; P.v.x += dv; if (P.rope) P.rope.px += SD.dir * sideV(SD.t) * dt * 0.8; }
+const sideKeys = () => fastOn() && mouseOn() && MS.on; // the mouse steers, so A and D are free for this. Playing on keys alone, they still steer
+const sideB = document.createElement('button'); sideB.id = 'sideB'; sideB.className = 'btn'; sideB.setAttribute('aria-label', 'Side dash'); sideB.innerHTML = '<svg viewBox="0 0 40 24"><path d="M12 3 3 12l9 9M28 3l9 9-9 9M15 12h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+hud.appendChild(sideB); let sideId = null;
+sideB.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioInit(); if (mode === 'play') inp.side = 2; sideId = e.pointerId; sideB.classList.add('down'); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === sideId) { sideId = null; sideB.classList.remove('down'); } });
+const sideHud = updateHud; updateHud = function updateHud(dt) { sideHud(dt); const on = fastOn(), w = SD.cd > 0; if (SD.shown !== on) { SD.shown = on; sideB.style.display = on ? '' : 'none'; } if (SD.wait !== w) { SD.wait = w; sideB.classList.toggle('low', w); } };
+const sideSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(SD, { t: 9, cd: 0, want: 0, wantT: 0 }); inp.side = 0; return sideSpawn(...a); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', () => { if (mode === 'play') pauseGame(); });
 
@@ -3384,7 +3406,7 @@ release = fling => {
 };
 stepPlayer = dt => {
   const v = P.v, p = P.p, h0 = P.hits, air = PR.soar && !P.rope && !WR.side && !GR.on && !P.sling; if (air) toWorld(); else AIR.t = 0;
-  speedStep(dt, air); SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0 && !(PR.line && P.rope)) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
+  speedStep(dt, air); sideStep(dt); SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0 && !(PR.line && P.rope)) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
   if (PR.chain) { // top speed climbs with the chain
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
   }
@@ -3423,6 +3445,7 @@ const slowFall = dt => { if (!AIR.on || PR.old) return 8; AIR.t += dt; const k =
    faster that way is left alone. On the rope it's just a harder push, eased the same way */
 const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12 }, ST = { a: 0, to: 0 };
 function airSteer(dt) {
+  if (sideOn()) { ST.a = 0; return; }
   const v = P.v, s = -inp.jx, a = Math.abs(s); let want; ST.to = 0;
   if (!a) want = WR.cool > 0 ? 0 : -v.x * STEER.stop;
   else { const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; ST.to = to; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : v.x * s < 0 ? STEER.back : STEER.push); }
@@ -3497,13 +3520,18 @@ function roofPress(dt) { RJ.age = inp.grab && !RJ.was ? 0 : RJ.age + dt; RJ.was 
 function roofJump(level) { /* level: the upward speed that is level flight right now, 0 in the air */ const v = P.v, end = GR.on && GR.edge - P.p.z < 0.2 * Math.max(v.z, 30) || !GR.on; 
   v.y = Math.max(v.y, level) + RJ.up * jumpK(); RJ.coy = 0; RJ.age = 9; RJ.lock = true; RJ.since = 0; RJ.n++; GR.on = false; P.flip = 0.0001; sfx.fling(); if (end && PR.combo) link('OFF THE EDGE'); }
 /* only the last metre or so of an edge lets him through: he sees it coming and is eased over the top, or under the bottom, before he gets there. Anything squarer is a hit */
-const EDGE = { over: 1.2, ahead: 0.13, max: 20 };
+const EDGE = { over: 1.2, ahead: 0.13, max: 20, side: 2.4, fast: 27 };
 function edgeEase(dt) {
   if (!PR.line || PR.pipe || !P.alive || WR.side || GR.on) return; const p = P.p, v = P.v, r = ART.hs ? 0.5 : 0.7; if (v.z < 15) return;
   for (let i = sLo; i < sHi; i++) { const s = solids[i], f = s.z - s.hz - r, t = (f - p.z) / v.z; if (s.z - s.hz > p.z + v.z * EDGE.ahead + 2) break;
     if (t < 0 || t > EDGE.ahead || s.boing || s.cliff || s.smash && SK.ready || s.side === 0 && s.hy < 1.6 || Math.abs(p.x + v.x * t - s.x) > s.hx + r) continue;
     const y = p.y + v.y * t, sy = s.y + lv(s, f), top = sy + s.hy, bot = sy - s.hy, up = top + r + 0.12 - y, dn = y - (bot - r - 0.12);
-    let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > 4) go = -dn; if (!go) continue;
+    let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > 4) go = -dn;
+    if (!go) { // near a corner it's the same sideways, a little more generous: he's eased round it and keeps his pace. If the other side is walled off, it's a hit
+      if (up <= 0 || dn <= 0) continue; const xp = p.x + v.x * t, R = s.x + s.hx + r + 0.15 - xp, L = xp - (s.x - s.hx - r - 0.15), m = Math.min(R, L), sg = R < L ? 1 : -1, tx = xp + sg * m; if (m <= 0 || m > EDGE.side + r) continue;
+      let shut = false; for (let j = sLo; j < sHi && !shut; j++) { const o = solids[j]; if (o.z - o.hz > f + 6) break; if (o === s || o.z + o.hz < f - 1 || o.side === 0 && o.hy < 1.6) continue; const oy = o.y + lv(o, f); shut = Math.abs(tx - o.x) < o.hx + r - 0.05 && Math.abs(y - oy) < o.hy + r; } if (shut) continue;
+      const q = Math.min(1, dt / Math.max(t, dt)); p.x += clamp(sg * m * q, -EDGE.fast * dt, EDGE.fast * dt); if (v.x * sg < 0) v.x -= v.x * q; return;
+    }
     const q = Math.min(1, dt / Math.max(t, dt)), lev = -hillV(); p.y += clamp(go * q, -EDGE.max * dt, EDGE.max * dt); if ((v.y - lev) * go < 0) v.y += (lev - v.y) * q; return; }
 }
 
@@ -3546,7 +3574,7 @@ function wallRun(dt) {
   const p = P.p, v = P.v; WR.cool -= dt; if (P.rope) WR.tired = Math.max(0, WR.tired - dt / 0.8); else if (GR.on) WR.tired = Math.max(0, WR.tired - dt / 2.2);
   if (!WR.side) {
     if (WR.cool > 0 || P.sling || P.inv > 0.5 || !fastOn() && WR.tired > SLIP - 0.04) return; const want = -inp.jx;
-    for (const sd of [1, -1]) { const f = wallFace(sd, p.z + 0.6, p.y); if (f === null || v.x * sd < -3) continue; const nu = WF.s !== WR.on; if (fastOn() && !nu && WR.tired > SLIP - 0.04) continue; const gap = (f - p.x) * sd - 0.5; if (gap < 0.45 + Math.max(0, v.x * sd) * 0.03 || (gap < 2 && want * sd > 0.45)) { if (P.rope) { P.rope = null; ropeRelease(); } WR.side = sd; WR.t = 0; WR.n++; if (!fastOn()) WR.tired += 0.1; else { if (nu) { WR.tired *= WALLS.back; BO.row = BO.rowT < WALLS.row ? BO.row + 1 : 0; boost(Math.min(14, Math.max(0, v.x * sd - 6) * WALLS.turn) * room(v.length())); } WR.on = WF.s; WR.top = clamp(v.z + WALLS.gain, topSpeed() + 9, 112); } WR.link = 0.35; WR.held = inp.grab; v.y = clamp(v.y * 0.5 + 4, -4, 13); v.x = 0; P.glide = false; P.jumps = 2; sfx.clank(); if (!PR.combo) pop('WALL RUN', '#62bede'); return; } }
+    for (const sd of [1, -1]) { const f = wallFace(sd, p.z + 0.6, p.y); if (f === null || v.x * sd < -3) continue; const nu = WF.s !== WR.on; if (fastOn() && !nu && WR.tired > SLIP - 0.04) continue; const gap = (f - p.x) * sd - 0.5; if (gap < 0.45 + Math.max(0, v.x * sd) * 0.03 || (gap < 2 && want * sd > 0.45)) { if (P.rope) { P.rope = null; ropeRelease(); } WR.side = sd; WR.t = 0; WR.n++; if (!fastOn()) WR.tired += 0.1; else { if (nu) { WR.tired *= WALLS.back; BO.row = BO.rowT < WALLS.row ? BO.row + 1 : 0; boost((SD.cd > 0.5 ? 3 : Math.min(14, Math.max(0, v.x * sd - 6) * WALLS.turn)) * room(v.length())); } WR.on = WF.s; WR.top = clamp(v.z + WALLS.gain, topSpeed() + 9, 112); } WR.link = 0.35; WR.held = inp.grab; v.y = clamp(v.y * 0.5 + 4, -4, 13); v.x = 0; P.glide = false; P.jumps = 2; sfx.clank(); if (!PR.combo) pop('WALL RUN', '#62bede'); return; } }
     return;
   }
   WR.t += dt; WR.tired += dt / (fastOn() ? WALLS.legs : LEGS); BO.rowT = 0; WR.d += v.z * dt; const sd = WR.side, f = wallFace(sd, p.z + v.z * dt + 0.3, p.y), k = WR.tired, slip = clamp((k - SLIP) / (1 - SLIP), 0, 1); if (!inp.grab) WR.held = false;
@@ -3703,7 +3731,7 @@ function airDrag(sp) { // how much of his speed the air takes in a second
   const m = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / SPD.full, 0, 1)), o = Math.max(0, sp - SPD.soft) / 30; return lerp(SPD.thick, SPD.thin, m) * sp + o * o * 0.5;
 }
 function boost(dv) { if (!(dv > 0.05)) return; BO.left += dv; BO.rate = BO.left / SPD.ease; BO.k = dv; }
-const MOVES = { CLEAN: 'swing', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', SMASH: 'smash' };
+const MOVES = { CLEAN: 'swing', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
 /* what a clean move is worth: more the longer the chain, more for something new, less for the same thing again, nothing for hopping on the spot */
 function kickFor(why) {
   const k = MOVES[why] || 'other', far = P.p.z - BO.z > 18, same = k === BO.last, mix = same ? (k === 'swing' ? 0.75 : k === 'wall' ? 1 : 0.35) : k === BO.prev ? 1.15 : 1.4;

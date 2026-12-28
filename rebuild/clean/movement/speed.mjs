@@ -42,7 +42,7 @@ export function speed(m) {
     if (P.p.z - ROL.z > 30 || !ROL.z) { ROL.z = P.p.z; m.link('ROLL'); }
   };
   function rushStep(dt) { // measured against the whole line since the last step, so no speed can skip it
-    const p = P.p, a = RUS.a, k = W.rush; if (k && !RUS.taken && P.alive) {
+    const p = P.p, a = RUS.a, k = W.rush; if (k !== RUS.of) { RUS.of = k; RUS.taken = false; } if (k && !RUS.taken && P.alive) {
       const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, L2 = dx * dx + dy * dy + dz * dz, t = !L2 || L2 > 900 ? 1 : clamp(((k.x - a.x) * dx + (k.y - a.y) * dy + (k.z - a.z) * dz) / L2, 0, 1);
       if (Math.hypot(k.x - a.x - dx * t, k.y - a.y - dy * t, k.z - a.z - dz * t) < RUSH.reach) { RUS.taken = true; RUS.t = RUSH.time; RUS.n++; BO.left += RUSH.kick; BO.rate = BO.left / 0.35; BO.t = 0; P.meter = 100; m.say('rush'); } }
     a.copy(p); if (RUS.t > 0) { RUS.t -= dt; RUS.w = Math.min(1, RUS.w + dt / RUSH.in); if (RUS.t <= 0) { RUS.t = 0; m.say('rushOff'); } } else if (RUS.w > 0) RUS.w = Math.max(0, RUS.w - dt / RUSH.out);

@@ -16,7 +16,9 @@ export function createMovement(world, start) {
   const { SK, HH, CH, WR, SD, SL, RUS, WD, RP } = m, last = new Vec();
   if (start.at) { m.mode = 'play'; P.autoHold = false; P.p.set(...start.at); P.v.set(...start.speed); if (start.power !== undefined) P.meter = start.power; if (start.charged) { SK.n = 10; SK.fill = 1; SK.ready = true; } if (start.chain) CH.v = start.chain; if (start.shaken) { HH.on = true; HH.left = HARD.need; } last.copy(P.p); }
   else { const a = W.anchors.find(q => q.start) || W.anchors[0]; P.p.set(a.x, a.y - 13, a.z - 11); P.v.set(0, -2, 25); const L = Math.sqrt((P.p.x - a.x) * (P.p.x - a.x) + (P.p.y - a.y) * (P.p.y - a.y) + (P.p.z - a.z) * (P.p.z - a.z)); P.rope = { px: a.x, py: a.y, pz: a.z, x: a.x, y: a.y, z: a.z, src: a, kind: 'anchor', L, Lz: L }; P.ropeL = L; }
-  RUS.a.copy(P.p); m.prev.copy(P.p); W.window(P.p.z);
+  // the way bends: the world gives him new axes along it, and every place he remembers comes along. His speed stays along the way, as it did in the frozen game
+  m.turn = to => { const r = P.rope; for (const q of [m.prev, last, RUS.a]) to(q); if (r) { to(r); const q = { x: r.px, z: r.pz }; to(q); r.px = q.x; r.pz = q.z; } const q = { x: P.pinX, z: P.pinZ }; to(q); P.pinX = q.x; P.pinZ = q.z; to(P.p); };
+  RUS.a.copy(P.p); m.prev.copy(P.p); last.copy(P.p); W.window(P.p.z, m);
   function picks(dt) { // measured against the whole line he flew since the last picture, and it flies to him once he's close
     const p = P.p, a = last, dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, L2 = dx * dx + dy * dy + dz * dz, far = L2 > 900;
     for (const k of W.pickups) { if (k.taken) continue; if (k.go) { k.go -= dt; if (k.go <= 0) { k.taken = true; continue; } const q = 1 - Math.exp(-dt * 22); k.x += (p.x - k.x) * q + dx * (1 - q); k.y += (p.y - k.y) * q + dy * (1 - q); k.z += (p.z - k.z) * q + dz * (1 - q); continue; }
@@ -26,7 +28,7 @@ export function createMovement(world, start) {
   }
   function frame(rdt, i) {
     const inp = m.inp; inp.jx = i.x; inp.jy = i.y; inp.grab = !!i.grab; inp.skill = !!i.skill; inp.skillPress = !!i.press; inp.skillRelease = !!i.let; inp.side = i.side || 0;
-    if (m.mode === 'ready') { m.wait -= rdt; W.window(P.p.z); if (m.wait <= 0) { m.mode = 'play'; m.say('go'); } return; }
+    if (m.mode === 'ready') { m.wait -= rdt; W.window(P.p.z, m); if (m.wait <= 0) { m.mode = 'play'; m.say('go'); } return; }
     if (m.mode !== 'play') return;
     let ts = P.sling ? 0.32 : 1; if (SK.slow > 0) { SK.slow -= rdt; ts = SK.slow > 0.12 ? 0.1 : 0.45; } const dt = rdt * ts;
     m.powers(); m.sideAsk(rdt); if (P.sling) P.slingT += rdt;
@@ -34,7 +36,7 @@ export function createMovement(world, start) {
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) m.attach(P.target); if (inp.grab) P.autoHold = false; if (P.autoHold && P.rope && P.p.z > P.rope.pz + 1 && P.v.y > 1) P.autoHold = false; if (!inp.grab && P.rope && !P.autoHold) m.release(true);
     if (!P.glide && !P.sling) P.meter = Math.min(100, P.meter + 6.5 * dt);
     m.acc += dt; let n = 0; while (m.acc >= STEP && n < MAX_STEPS) { m.prev.copy(P.p); m.step(STEP); m.acc -= STEP; n++; if (m.mode !== 'play') break; } if (n === MAX_STEPS) m.acc = 0;
-    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z); m.leanStep(dt * 0.7, P.p.z);
+    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z, m); m.leanStep(dt * 0.7, P.p.z);
     if (P.rope && P.rope.src && P.rope.src.gone) { P.rope.src = null; P.rope.x = P.rope.px; P.rope.y = P.rope.py; P.rope.z = P.rope.pz; }
   }
   return { frame, m, // m is for reading: camera, pose, sound and test players look at it, nobody writes to it

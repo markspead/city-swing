@@ -1,0 +1,5 @@
+// Test players fly a place, or several after each other, and say how it went.
+//   node rebuild/tests/fly.mjs district            node rebuild/tests/fly.mjs proof-cave proof-climb proof-ridge  [n=12] [skill=dash]
+import { run } from './player.mjs';
+const A = process.argv.slice(2), ids = A.filter(a => !a.includes('=')), opt = k => (A.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1), n = +opt('n') || 10;
+for (const level of ['good', 'beginner']) { const R = []; for (let k = 1; k <= n; k++) R.push(run(ids, { level, k, skill: opt('skill') || 'dash', like: opt('like'), climb: ids[0] === 'cliff' })); const ok = R.filter(r => r.done), T = ok.map(r => r.time).sort((a, b) => a - b); console.log(level.padEnd(9), ok.length + ' of ' + n + ' finish', T.length ? ' median ' + T[T.length >> 1].toFixed(2) + ' s, best ' + T[0].toFixed(2) : '', ' speed ' + (R.reduce((a, r) => a + r.speed, 0) / n).toFixed(0), ' hits ' + R.reduce((a, r) => a + r.hits, 0)); console.log('   stopped at', R.filter(r => !r.done).map(r => r.z + '/' + r.x + ' ' + r.why).join(', ') || '-'); }

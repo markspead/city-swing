@@ -9,6 +9,7 @@ export function roadView(data, place) {
   const seg = z => { const u = z - from, m = Y.length - 1, c = u < 0 ? 0 : u > m ? m : u; return [Math.min(m - 1, Math.floor(c)), c]; };
   const W = {
     solids, anchors, pickups: data.pickups, fast: data.fast, leaning: data.leaning, rush: data.fullSpeed, rings: data.rings || [], goal: data.goal, half: 88, hill: !wind, wind: wind ? cliffWind : null, lo: 0, hi: 0, aLo: 0,
+    ground: () => 0, base: () => 0, rise: () => 0, fall: z => W.slope(z), bent: false, // the questions a real landscape answers differently
     roadY: at, slope: z => { const [i] = seg(z); return Y[i + 1] - Y[i]; }, roadH: z => { const [i, c] = seg(z); return Y[i] + (Y[i + 1] - Y[i]) * (c - i); },
     lift: (s, z) => at(s.z) - at(z), // what a level building gains over the road at a place z along it
     window(z) { while (W.hi < solids.length && solids[W.hi].z - solids[W.hi].hz < z + far) W.hi++; while (W.lo < W.hi && solids[W.lo].z + solids[W.lo].hz < z - 30) W.lo++; },

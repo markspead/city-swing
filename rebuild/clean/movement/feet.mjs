@@ -37,7 +37,7 @@ export function feet(m) {
   m.edgeEase = dt => {
     if (!P.alive || WR.side || GR.on) return; const p = P.p, v = P.v, r = BODY.r; if (v.z < 15) return;
     for (let i = W.lo; i < W.hi; i++) { const s = S[i], f = s.z - s.hz - r, t = (f - p.z) / v.z; if (s.z - s.hz > p.z + v.z * EDGE.ahead + 2) break; if (t < 0 || t > EDGE.ahead || s.boing || s.cliff || m.breaks(s) || s.side === 0 && s.hy < 1.6 || Math.abs(p.x + v.x * t - s.x) > s.hx + r) continue;
-      const y = p.y + v.y * t, sy = s.y + W.lift(s, f), top = sy + s.hy, bot = sy - s.hy, up = top + r + 0.12 - y, dn = y - (bot - r - 0.12); let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > 4) go = -dn;
+      const y = p.y + v.y * t, sy = s.y + W.lift(s, f), top = sy + s.hy, bot = sy - s.hy, up = top + r + 0.12 - y, dn = y - (bot - r - 0.12); let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > W.ground(p.x, f) + 4) go = -dn;
       if (!go) { if (up <= 0 || dn <= 0) continue; const xp = p.x + v.x * t, R = s.x + s.hx + r + 0.15 - xp, L = xp - (s.x - s.hx - r - 0.15), q = Math.min(R, L), sg = R < L ? 1 : -1, tx = xp + sg * q; if (q <= 0 || q > EDGE.side + r) continue;
         let shut = false; for (let j = W.lo; j < W.hi && !shut; j++) { const o = S[j]; if (o.z - o.hz > f + 6) break; if (o === s || o.z + o.hz < f - 1 || o.side === 0 && o.hy < 1.6) continue; const oy = o.y + W.lift(o, f); shut = Math.abs(tx - o.x) < o.hx + r - 0.05 && Math.abs(y - oy) < o.hy + r; } if (shut) continue; // the other side is walled off
         const k = Math.min(1, dt / Math.max(t, dt)); p.x += clamp(sg * q * k, -EDGE.fast * dt, EDGE.fast * dt); if (v.x * sg < 0) v.x -= v.x * k; return; }
@@ -46,6 +46,6 @@ export function feet(m) {
   m.bounce = (s, nx, ny) => { const v = P.v; if (P.rope) return; const up = s.boing * JUMP; if (v.y < up) v.y = up; v.z = Math.max(v.z, 30) + 5; v.x += nx * 8; if (Math.abs(ny) < 0.5) P.p.y += 1.2; P.jumps = 2; m.flip(); P.glide = false; if (P.kickT > 0) return; P.kickT = 0.4; m.say('bounce', s); };
   // into a cliff face-first: he scrambles up it. It costs his speed, it never stops the run
   m.scramble = s => { const v = P.v, up = s.y + s.hy + W.lift(s, P.p.z) + 2 - P.p.y; if (P.rope) m.release(false); m.WD.t = 0; P.glide = false; v.z = 3; v.x *= 0.4; v.y = Math.max(v.y, Math.sqrt(2 * GRAVITY.up * Math.max(1, up)) + 1); P.inv = 0.3; P.jumps = 2; m.say('scramble'); m.loseStreak(); };
-  m.hillPull = dt => { const p = P.p, v = P.v, sl = (W.slope(p.z - 3) + W.slope(p.z + 3)) / 2; if (sl < 0) { if (v.z < 80) v.z += -sl * 44 * dt; } else v.z -= sl * 8 * dt; if (v.z < 34 && P.inv <= 0) v.z += 16 * dt; }; // downhill turns into speed
+  m.hillPull = dt => { const p = P.p, v = P.v, sl = (W.fall(p.z - 3) + W.fall(p.z + 3)) / 2; if (sl < 0) { if (v.z < 80) v.z += -sl * 44 * dt; } else v.z -= sl * 8 * dt; if (v.z < 34 && P.inv <= 0) v.z += 16 * dt; }; // downhill turns into speed
   m.sinkStep = dt => { for (let i = W.lo; i < W.hi; i++) { const s = S[i]; if (!s.sink || !s.t) continue; s.t += dt; if (s.t < 0.35) continue; const k = s.t - 0.35, v = 6 + k * 34; s.y -= Math.min(v * dt, s.y + s.hy + 1); } }; // roofs that give way: they shake, then go
 }

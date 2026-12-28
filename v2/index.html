@@ -1525,7 +1525,7 @@ function tubeWalls(L, z0, len, hw, R) {
      > < a chimney on a 34 m roof that falls to the right or left and lies there as a bridge   m j p q  milk carton, juice box, parcels, matchbox: big shapes to steer by   K crane, a load swinging from it   X railway right across   G the landmark */
 const CW = 22, CD = 24, HT = { a: 12, b: 22, c: 34, d: 48, e: 64, f: 84, s: 18, '>': 34, '<': 34, '#': 44, K: 22, u: 6 };
 // masts: poles standing in the open where a straight flight found nothing in reach (tests/holes.js), as x and metres from the first row
-const DISTRICTS = [{ masts: [[-32,34],[40,42],[64,98],[-40,170],[40,290],[72,450],[-64,458],[8,466],[64,602],[8,810],[-64,810],[40,842],[56,890],[-8,914],[72,994],[-32,1050],[-16,1106]], picks: [[0,29,90],[22,33,132],[28,26,210],[2,50,216],[-12,51,270],[37,20,330],[-1,50,360],[-6,42,480],[14,17,498],[-14,16,540],[66,29,570],[-11,50,630],[80,29,708],[-21,33,720],[-27,33,810],[68,19,864],[-55,19,900],[65,21,948],[-38,24,1026],[69,17,1050],[-41,23,1080],[-50,42,1176],[-44,17,1194]], medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
+const DISTRICTS = [{ masts: [[-32,34],[40,42],[64,98],[-40,170],[40,290],[72,450],[-64,458],[8,466],[64,602],[8,810],[-64,810],[40,842],[56,890],[-8,914],[72,994],[-32,1050],[-16,1106]], picks: [[28,26,210],[37,20,330],[14,17,498],[80,29,708],[-21,33,720],[-55,19,900],[65,21,948],[-41,23,1080]], medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
 ........
 a......a
 a..o...a
@@ -3199,7 +3199,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 29, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 30, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3501,7 +3501,7 @@ function edgeEase(dt) {
 }
 
 /* charge: reach is measured against the whole line he flew since the last picture, so speed can't skip one, and it flies to him once he's close */
-const PICK = { reach: 7, size: 2.4, fly: 0.16 }, PICKA = new THREE.Vector3(), bigPicks = () => !!PR.line && !PR.pipe;
+const PICK = { reach: 5, size: 2, fly: 0.16 }, PICKA = new THREE.Vector3(), bigPicks = () => !!PR.line && !PR.pipe;
 function pickStep(dt) {
   const p = P.p, a = PICKA, dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, L2 = dx * dx + dy * dy + dz * dz, far = L2 > 900;
   for (const k of pickups) {

@@ -2270,7 +2270,7 @@ function attach(t) {
   const v = P.v, sp = v.length();
   const nx = (P.p.x - s.px) / s.L, ny = (P.p.y - s.py) / s.L, nz = (P.p.z - s.pz) / s.L;
   const vr = v.x * nx + v.y * ny + v.z * nz;
-  if (vr > 0) { v.x -= nx * vr; v.y -= ny * vr; v.z -= nz * vr; }
+  if (vr > 0 && !PR.arc) { v.x -= nx * vr; v.y -= ny * vr; v.z -= nz * vr; }
   const tl = v.length(); if (tl > 1e-3 && tl < sp * 0.92) v.multiplyScalar(sp * 0.92 / tl);
   const MIN = 18;
   if (v.length() < MIN) {
@@ -2303,11 +2303,11 @@ function swingStep(dt) {
   p.addScaledVector(v, dt);
   nx = p.x - s.px; ny = p.y - s.py; nz = p.z - s.pz; d = Math.hypot(nx, ny, nz) || 1;
   if (d > P.ropeL) {
-    nx /= d; ny /= d; nz /= d;
-    p.set(s.px + nx * P.ropeL, s.py + ny * P.ropeL, s.pz + nz * P.ropeL);
+    nx /= d; ny /= d; nz /= d; const give = slackNow(), lim = P.ropeL + give; if (d > lim) p.set(s.px + nx * lim, s.py + ny * lim, s.pz + nz * lim);
     const vo = v.x * nx + v.y * ny + v.z * nz;
-    if (vo > 0) { v.x -= nx * vo; v.y -= ny * vo; v.z -= nz * vo; }
-    P.taut = true;
+    if (vo > 0 && give > 0) { const k = 1 - Math.exp(-26 * dt), sp = v.length(); v.x -= nx * vo * k; v.y -= ny * vo * k; v.z -= nz * vo * k; const now = v.length(); if (now > 1 && now < sp * 0.997) v.multiplyScalar(sp * 0.997 / now); } // turned, not stopped
+    else if (vo > 0) { v.x -= nx * vo; v.y -= ny * vo; v.z -= nz * vo; }
+    P.taut = !give;
   } else P.taut = false;
   P.swingMinY = Math.min(P.swingMinY, p.y);
   // wedged against something: let go so you can grab again
@@ -2481,9 +2481,9 @@ function stepCamera(dt) {
   V3.set(P.p.x - P.v.x * 0.03 * cs, P.p.y + (1.5 + Math.min(sp, 60) * 0.02) * cs * cu + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5; if (PR.pipe) { V3.x = clamp(V3.x, -14, 14); V3.y = Math.max(V3.y, pipeY(V3.x) + 2.2); }
   if (PR.run && WR.side) { V3.x -= WR.side * 2.6; V3.z += 1.6; }  if (PR.combo) { const a = chunkAt(V3.z), b = chunkAt(P.p.z), m = Math.min(a.hw, b.hw) - 1.1; V3.x = clamp(V3.x, -m, m); if (a.tube || b.tube) V3.y = Math.min(V3.y, 34); }
-  camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 3) : 4.5 * (PR === OLD ? 1 : Math.max(1, sp / 34))) * dt)); if (PR.combo) camClear();
+  const camY0 = camPos.y, lookY0 = camLook.y; camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 3) : 4.5 * (PR === OLD ? 1 : Math.max(1, sp / 34))) * dt)); if (PR.arc && mode === 'play' && P.alive) camPos.y = clamp(lerp(camY0, V3.y, 1 - Math.exp(-4.5 * dt)), V3.y - 2.5, V3.y + 1.7); if (PR.combo) camClear();
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + (1.2 + clamp(P.v.y * 0.05, -2.5, 2)) * cs, P.p.z + 16);
-  camLook.lerp(V3b, 1 - Math.exp(-6 * dt));
+  camLook.lerp(V3b, 1 - Math.exp(-6 * dt)); if (PR.arc && mode === 'play' && P.alive) camLook.y = clamp(lerp(lookY0, V3b.y, 1 - Math.exp(-4 * dt)), V3b.y - 3.4, V3b.y + 3); // the camera doesn't climb and drop with him: you see him rise, hang and come down
   { // keep the camera on the player's side of any building in between
     const ox = P.p.x, oy = P.p.y + 0.6, oz = P.p.z, dx = camPos.x - ox, dy = camPos.y - oy, dz = camPos.z - oz;
     let best = 1;
@@ -3160,7 +3160,7 @@ const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movemen
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
 // done: Mark has approved it. It's off the list, the code stays for the levels (still opens with #id in the address)
 const PROTOS = [
-  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
+  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
   { done: 1, id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { done: 1, id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { done: 1, id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3171,7 +3171,7 @@ const PROTOS = [
 ];
 const LISTED = PROTOS.filter(q => !q.done); let PR = OLD;
 release = fling => {
-  const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; oldRelease(fling); if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
+  const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; const up = P.v.y; oldRelease(fling); if (PR.arc && fling && P.v.y > up && up > 0) { const low = P.p.y < 18 ? (18 - P.p.y) * 0.45 : 0, x = Math.max(0, P.v.y - up - low); P.v.y -= x; P.v.z += x * 0.5; } /* the throw goes into forward speed, your climb is exactly what it was on the rope */ if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
   if (PR.chain) { CH.v = Math.min(10, CH.v + 1); CH.best = Math.max(CH.best, CH.v); if (CH.v > 1) pop('x' + CH.v, '#f0c64e'); tone(500 + CH.v * 70, 0.12, 'triangle', 0.12, 0, 0.05); }
 };
 stepPlayer = dt => {
@@ -3180,18 +3180,26 @@ stepPlayer = dt => {
   if (PR.chain) { // top speed climbs with the chain
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
   }
+  if (PR.arc) arcStep(dt);
   if (PR.light && !WR.side && !GR.on) v.y += G * PR.light * (P.glide ? 0.2 : 1) * dt;
   if (PR.combo) for (const f of FASTS) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const m = topSpeed() + 15; if (v.z < m && P.inv <= 0) v.z += Math.min(40, (m - v.z) * 2.4) * dt; break; }
   if (PR.map === 'plunge' || PR.hill) hillPull(dt);
-  const lid = PR.top || 34; if (PR.wall && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
+  const lid = PR.top || 34; if (PR.wall && !PR.arc && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
   if (PR.run) { wallRun(dt); keepIn(); }
   GR.on = false; oldStep(dt); if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
+/* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (27), the air doesn't eat your
+   climb, and around the top you hang for a moment. There's no ceiling any more: up there it's simply too far to the next thing to grab. Holding the stick down still dives */
+const HANG = 0.5, HANGV = 12; // how much of gravity goes away right at the top, and how close to it (in m/s up or down) that starts
+function arcStep(dt) {
+  if (P.rope || WR.side || GR.on || P.glide || P.sling) return; const v = P.v; if (v.y > 0) v.y *= Math.exp(0.0055 * v.length() * dt);
+  if (inp.jy > 0.35) return; const k = Math.max(0, 1 - Math.abs(v.y) / HANGV); v.y += G * HANG * k * k * (3 - 2 * k) * dt;
+}
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
 const HP = {}, HQ2 = {};
 function hillPull(dt) {
-  const p = P.p, v = P.v, a = pathAt(p.z - 3, HP).sl, b = pathAt(p.z + 3, HQ2).sl, sl = (a + b) / 2, bend = (b - a) / 6;
+  const p = P.p, v = P.v, a = pathAt(p.z - 3, HP).sl, b = pathAt(p.z + 3, HQ2).sl, sl = (a + b) / 2, bend = PR.arc ? 0 : (b - a) / 6;
   v.y += clamp(-v.z * v.z * bend, PR.hill ? 0 : -30, 34) * dt; // the district only ever gets lighter, never heavier
   if (sl < 0) { if (v.z < 80) v.z += -sl * 44 * dt; } else v.z -= sl * 8 * dt; if (v.z < 34 && P.inv <= 0) v.z += 16 * dt;
 }
@@ -3244,6 +3252,8 @@ function wallRun(dt) {
   if (f === null) { if (wallFace(sd, p.z + 1.6, p.y) !== null) { v.y += G * dt; return; } off(0, slip ? 3 : 7); WR.cool = 0.1; WR.tired -= slip ? 0 : 0.08; return; } if (inp.jx * sd > 0.5 && WR.t > 0.12) { off(9, slip ? 2 : 9); return; }
   p.x = f - sd * 0.52; v.x = 0; v.y += G * dt; v.y += ((slip ? -5 - slip * 20 : 2.5 - k * 3 + inp.jy * 8) - v.y) * Math.min(1, 4 * dt); const m = PR.combo ? topSpeed() + 9 : 62; if (!slip && v.z < m) v.z += 22 * dt; else if (slip) v.z *= Math.exp(-0.5 * dt);
 }
+/* the rope takes hold over a tenth of a second instead of all at once: it still has a little slack, runs out of it, and turns you onto the circle. No spring in it, so nothing bounces */
+const TAKE = 0.16, SLACK = 2.4, slackNow = () => PR.arc && P.swingT < TAKE ? SLACK * (1 - P.swingT / TAKE) : 0;
 const lipAttach = attach; attach = t => { const lip = PR.roof && GR.on && GR.edge - P.p.z < 0.2 * Math.max(P.v.z, 30); lipAttach(t); if (lip) link('OFF THE LIP'); };
 // which street are you in? Only the walls on your own side of an island count, so a fork is two streets and not one wide one
 const oldLane = laneLim; laneLim = (z0, z1, o = LANE) => { if (!PR.combo) return oldLane(z0, z1, o); const x = P.p.x; let l = PR.open ? -88 : -48, r = -l; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z1) break; if (s.z + s.hz < z0 || (s.side === 0 && !s.open)) continue; const sd = s.open ? (s.x - s.hx > x ? 1 : s.x + s.hx < x ? -1 : 0) : s.side; if (!sd || s.open && (P.p.y > s.y + s.hy || P.p.y < s.y - s.hy)) continue; const e = s.x - sd * s.hx; if (sd > 0) { if (e > x - 1) r = Math.min(r, e); } else if (e < x + 1) l = Math.max(l, e); } o.l = l; o.r = r; return o; };
@@ -3334,6 +3344,30 @@ function camClear() {
     if (ok && t0 > 0) k = Math.min(k, t0); }
   if (k < 1) { k = Math.max(0.3, k); b.set(a.x + (b.x - a.x) * k, a.y + 0.6 + (b.y - a.y - 0.6) * k, a.z + (b.z - a.z) * k); }
 }
+/* the rope you see. The swing itself is exact; this is the line drawn between hand and knob, and it's a real string of points: it's thrown out with a wave running down it,
+   hangs in a belly while it's still slack, snaps straight as it takes your weight, trails a little behind when you swing fast, and whips away loose when you let go */
+const RP = Array.from({ length: RN }, () => new THREE.Vector3()), RO = Array.from({ length: RN }, () => new THREE.Vector3()), R1 = new THREE.Vector3(), R2 = new THREE.Vector3(), R3 = new THREE.Vector3(); let rLen = 0, rWas = 0, rTaut = 0, rTw = 0;
+const inkRope = stepRope;
+stepRope = dt => {
+  if (!PR.combo || mode === 'menu') return inkRope(dt); if (!rope.vis) { RS.m.count = RS.o.count = 0; rWas = 0; if (LK.on) LK.on.rope(R1, R1, null); return; }
+  const h = Math.min(dt, 1 / 30), n = RN - 1; gizmoTip.getWorldPosition(RW); if (save.fp) RW.set(P.p.x + 0.45, P.p.y + 0.15, P.p.z + 1.6);
+  if (rWas === 0 || rope.vis === 1 && rWas === 2) { for (let i = 0; i <= n; i++) { RP[i].copy(RW); RO[i].copy(RW).addScaledVector(P.v, -h); } rTaut = 0; } rWas = rope.vis;
+  if (rope.vis === 1) {
+    if (rope.shot < 1) { rope.shot = Math.min(1, rope.shot + h / 0.1); if (rope.shot >= 1) { sfx.clank(); puff(rope.a.x, rope.a.y, rope.a.z, 0.5, 2, 0.6); } }
+    RT.lerpVectors(RW, rope.a, 1 - Math.pow(1 - rope.shot, 2.2)); if (rope.shot >= 1) { rTaut = Math.min(1, rTaut + h / 0.2); rTw = rTaut < 0.8 ? 0 : rTw + h; }
+  } else { rope.ret = Math.min(1, rope.ret + h / 0.55); if (rope.ret >= 1) { rope.vis = 0; RS.m.count = RS.o.count = 0; if (LK.on) LK.on.rope(R1, R1, null); return; } }
+  const held = rope.vis === 1, d = held ? RW.distanceTo(RT) : 0; if (held) rLen = d; const slack = held ? 1.004 + 0.05 * (1 - rTaut) * (1 - rTaut) : 1, seg = (held ? d * slack : rLen * Math.pow(1 - rope.ret, 1.5)) / n, keep = Math.exp(-(held ? 5 + 9 * rTaut : 2.2) * h);
+  for (let i = 1; i <= n; i++) { if (held && i === n) break; R1.copy(RP[i]); const q = RP[i], o = RO[i], sm = held ? 1 - i / n : 0.35; // part of your own motion comes along, the rest is dragged
+    R2.subVectors(q, o); if (held) R2.sub(R3.copy(P.v).multiplyScalar(h * sm)).multiplyScalar(keep).add(R3); else R2.sub(R3.copy(P.v).multiplyScalar(h * 0.8)).multiplyScalar(keep).add(R3); q.add(R2); q.y -= 22 * h * h; o.copy(R1); }
+  for (let it = 0; it < 14; it++) { RP[0].copy(RW); if (held) RP[n].copy(RT); for (let i = 0; i < n; i++) { const a = RP[i], b = RP[i + 1]; R1.subVectors(b, a); const l = R1.length() || 1e-6; if (held && l < seg) continue; if (!held && l < seg) continue; R1.multiplyScalar((l - seg) / l); if (i === 0) b.sub(R1); else if (held && i === n - 1) a.add(R1); else { a.addScaledVector(R1, 0.5); b.addScaledVector(R1, -0.5); } } } RP[0].copy(RW); if (held) { RP[n].copy(RT); RO[n].copy(RT); } RO[0].copy(RW);
+  if (held) { // a throw has a wave in it, a loaded line doesn't. And however wild it gets, it never strays far from the straight line it stands for
+    const w = (1 - rTaut) * (1 - rTaut), far = 0.12 + 0.9 * w; for (let i = 1; i < n; i++) { const t = i / n; R1.lerpVectors(RW, RT, t); R2.subVectors(RP[i], R1); const l = R2.length(), m = d * far * 0.35 * Math.sin(Math.PI * t) + 0.02; if (l > m) RP[i].copy(R1).addScaledVector(R2, m / l); } }
+  const w = held ? Math.pow(1 - rTaut, 1.5) * Math.min(1, d / 12) : 0; for (let i = 0; i <= n; i++) { const t = i / n, a = w * Math.sin(Math.PI * t); rpt[i].copy(RP[i]); if (held && rTaut > 0) { const b = Math.sin(Math.PI * t) * rTaut, g = Math.min(0.055 * d, P.v.length() * 0.026) * b * (1.25 - 0.5 * t), e = 0.42 * Math.exp(-rTw * 8) * Math.sin(rTw * 62) * Math.sin(TAU * t); rpt[i].addScaledVector(R3.copy(P.v).normalize(), -g); rpt[i].x += e; rpt[i].y -= g * 0.25 - e * 0.5; } // it bows behind you, and hums for a moment when it takes the load
+    if (a) { rpt[i].x += Math.sin(t * 13 - rope.shot * 9 - rTaut * 14) * a * 0.9; rpt[i].y += Math.cos(t * 11 - rope.shot * 8 - rTaut * 12) * a * 0.6; } bend(rpt[i]); }
+  if (LK.on) { LK.on.rope(rpt[0], rpt[n], rpt); return; } let k = 0;
+  for (let i = 0; i < n; i++) { const a = rpt[i], b = rpt[i + 1]; V3.subVectors(b, a); const len = V3.length(); if (len < 1e-4) continue; V3.multiplyScalar(1 / len); RQ.setFromUnitVectors(ZUP, V3); V3b.addVectors(a, b).multiplyScalar(0.5); S3.set(0.075, 0.075, len + 0.04); M4.compose(V3b, RQ, S3); RS.m.setMatrixAt(k++, M4); }
+  RS.m.count = RS.o.count = k; RS.m.instanceMatrix.needsUpdate = true;
+};
 /* ---------- a run: no levels, no waiting. Fall and you're back on a rope at the next knob ---------- */
 function setMap() { MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge || PR.hill ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; groundMat.uniforms.uOpen.value = PR.open ? 1 : 0; }
 function startStreet() { setMap(); playKind = 'street'; streetReset(); secI = 0; resetWorld({ endless: false, flow: true, seed: 5, pal: 0, def: { d: 0, rain: 1, assist: 0.5, theme: 'city', chunks: [] } }); P.skill = save.eskill || 'dash'; falls = 0; CH.v = 0; WR.side = 0; WR.tired = 0; Object.assign(SK, { n: 0, fill: 0, ready: false, slow: 0, ring: 0, bank: 0 }); streakBar(); beginPlay(); hint(PR.line, 5); }

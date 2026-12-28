@@ -13,6 +13,34 @@
 
 Newest entry on top.
 
+## The finished art everywhere: nine areas, five styles, the outfits
+
+**Done**
+- All nine areas are drawn with the finished art, with their light baked into pictures.
+- The 24 places outside the city are the ones the art was made for (`clean/areas/places.mjs`, made by `tools/take-places.mjs`). Each is flown once and then again from the other side (`clean/areas/laid.mjs`), 1,320 to 1,408 m. What came too late was moved or left out: `clean/areas/laid/*.json` by hand and by `tests/tune-laid.mjs` and `tests/tune-late.mjs`, put together in `laid-fixes.mjs`.
+- The city's six places are as they were. The open district keeps every box.
+- The levels made out of ideas keep their own layouts. Their buildings, gates and platforms are the area's own set pieces now (`WEAR` in `clean/areas/ideas.mjs`), and so is what stands behind the edge.
+- Styles: Concrete, Stone giants, Lamplit and Space habitat draw every place with their own finished pieces (live light, no baked pictures). `tools/take-look.mjs <style kit> <look>` takes a look over.
+- Outfits: 20 to earn and wear, and the neon runner, who opens when somebody beats the developer's time. In the game and in the menus, two draws. `tools/take-outfits.mjs` packs them.
+- Hoops with ribbons in the wind, two pencils with a rubber band under a kite as the speed power-up, plain string, gold sweets.
+- Every file is loaded when it is needed: the look once, then 2 to 4 MB for an area. A phone keeps two areas.
+
+**Checks**
+- All of `tests/all.mjs`, `levels1` and `levels2`. 81 recorded runs, largest difference 0.
+- Is something drawn for every box he can hit? Flown along all 33 places in all five styles: yes. This found a style that left out the cliff and the drain's walls; fixed.
+- Ground flicker at 1280x720, share of spots that jump back and forth (limit 1%): district 0.20, canyon 0.90, reef 0.32.
+- Draws in one picture: 58 at most in the city, 18 to 34 elsewhere, 15 more in the pictures where the shadows are made anew. Triangles: 95,000 in the city, up to 141,000 in the shipyard, which is the most of all.
+- Endless: 8 flights of 4 minutes, nobody gets stuck, every area flows into every other.
+
+**Chosen where it was open**
+- Where a set piece came too late, it went. The bone yard lost its skulls, the reef one of its two temples, the clock tower some frames and pendulums.
+- Under a roof every second gate stays, and none stands right behind the mouth.
+- Stars that open each outfit: `clean/styles/outfits.mjs`.
+
+**Not done or not tested**
+- Drawn and measured with a software renderer only. Not seen in a browser, on a graphics card or on a phone.
+- The art has 120 levels of its own, built only from set pieces. In the eight areas outside the city they look fuller than the levels made of ideas. They are in the same form as `places.mjs`, so they can be taken over the same way.
+
 ## The finished art: the city
 
 Branch `rebuild-art`. The finished Cardboard look now draws the game, in all six city places. The shader look from before is still there and shows until the files have come, or if they can't be loaded.

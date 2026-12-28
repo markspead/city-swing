@@ -1,5 +1,5 @@
 // Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
-import { makeStyle } from './base.mjs'; import { kit } from './cardboard-art.mjs'; import { noise, runner } from './forms.mjs'; import { finished } from './finished.mjs';
+import { makeStyle } from './base.mjs'; import { kit } from './cardboard-art.mjs'; import { noise, runner } from './forms.mjs'; 
 export function cardboard(K) {
   const { THREE } = K, tex = noise(THREE), KIT = kit(THREE);
   const style = makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
@@ -42,5 +42,5 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
     }),
     hero: runner
   });
-  style.art = finished(THREE, 'cardboard', ['city', 'ice', 'shipyard']); const plain = style.ropeColor; style.ropeColor = (a, b) => { plain(a, b); style.art.ropeColor(a, b); }; return style;
+  return style;
 }

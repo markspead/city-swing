@@ -1,13 +1,14 @@
 // The interface, loaded and laid over the game: its canvas, fonts, pictures and sounds, and what it needs to know about the levels. What was pressed comes back through go.
-import { createFigure } from './figure.mjs';
+import { createFigure } from './figure.mjs'; import { OUTFITS, COLORS, EXTRA } from '../styles/outfits.mjs';
 export function createFace(THREE, page, o) { // o: save, styles, make(style), medals, open, dev, go(what, data), pc()
   const look = window.CitySwingLook, canvas = document.createElement('canvas'), at = '../../interface/assets/', beep = window.CitySwingSounds(), probe = document.getElementById('safe'); canvas.id = 'glass'; page.appendChild(canvas);
   for (const k of Object.keys(look.THEMES)) if (!o.styles[k]) delete look.THEMES[k]; // a style that isn't built isn't in the list
   let figure = null, worn = ''; const hero = (q, dt) => { const k = ui.theme.id; if (!figure) figure = createFigure(THREE); if (worn !== k) figure.dress(o.make(worn = k)); return figure.draw(q, dt); };
-  const ui = window.CitySwingUI({ canvas, save: o.save, on: o.go, sound: n => beep.play(n), hero, medals: o.medals, devTime: o.dev, isOpen: o.open, stylesFree: false, outfits: [{ id: 'original', name: 'Original', need: 0 }], version: 'Rebuild', fullscreen: !!document.documentElement.requestFullscreen });
+  const fits = OUTFITS.filter(f => f.id !== 'neon' || (o.save.found || {}).neon);
+  const ui = window.CitySwingUI({ canvas, save: o.save, on: o.go, sound: n => beep.play(n), hero, medals: o.medals, devTime: o.dev, isOpen: o.open, stylesFree: false, outfits: fits, defaults: COLORS, extra: EXTRA, version: 'Rebuild', fullscreen: !!document.documentElement.requestFullscreen });
   const F = { ui, canvas, beep, get K() { return ui.size.K; } };
   const pic = n => { const i = new Image(); i.onload = () => ui.picture(n, i); i.src = at + n + (n === 'grain' ? '.jpg' : '.webp'); }, P = look.PICTURES, areas = look.AREAS.map(a => a.id);
-  pic(P.paper); P.home.forEach(pic); areas.map(P.under).forEach(pic); P.marks.forEach(pic); areas.forEach(a => { pic(P.pack(a)); pic(P.label(a)); }); pic(P.fit('original'));
+  pic(P.paper); P.home.forEach(pic); areas.map(P.under).forEach(pic); P.marks.forEach(pic); areas.forEach(a => { pic(P.pack(a)); pic(P.label(a)); }); fits.forEach(f => pic(P.fit(f.id)));
   for (const f in look.FONTS) { const q = new FontFace(f, 'url(' + at + look.FONTS[f] + '.woff2)'); q.load().then(() => { document.fonts.add(q); ui.style(ui.theme.id); }).catch(() => { /* the plain font does */ }); }
   F.size = () => { const s = getComputedStyle(probe), n = k => parseFloat(s['padding' + k]) || 0; ui.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1), { t: n('Top'), r: n('Right'), b: n('Bottom'), l: n('Left') }, o.pc()); };
   // which of the drawn thumb places a press belongs to. Generous round the buttons; on the stick's side the stick comes to the thumb

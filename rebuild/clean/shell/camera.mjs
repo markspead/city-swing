@@ -1,0 +1,28 @@
+// The camera of the frozen game, build 44, with one change: when something stands between him and the lens it never comes closer than 4.5 m. It goes up or aside instead, over a quarter of a second.
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+export const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6, ahead: 8, near: 4.5 };
+export function createCamera(chance = Math.random) {
+  const pos = { x: 0, y: 0, z: 0 }, look = { x: 0, y: 0, z: 0 }, C = { pos, look, eye: { x: 0, y: 0, z: 0 }, roll: 0, fov: 72, shake: 0, flash: 0, wide: false, first: false }, dir = { x: 0, y: 0, z: 20 }, dodge = { x: 0, y: 0, z: 0 }, T = { x: 0, y: 0, z: 0 };
+  // how much of the way from him to a place is free
+  function free(W, ax, ay, az, bx, by, bz, pad) { let k = 1; for (let i = W.lo; i < W.hi; i++) { const s = W.solids[i]; if (s.z - s.hz > Math.max(az, bz) + 1) break; if (s.thin || s.gone || s.hx < 0.8 || s.hy < 1.6 && s.hx < 6 || s.z + s.hz < Math.min(az, bz) - 1) continue; let t0 = 0, t1 = 1, ok = true; for (let j = 0; j < 3; j++) { const o = j ? j === 1 ? ay : az : ax, d = (j ? j === 1 ? by : bz : bx) - o, c = j ? j === 1 ? s.y : s.z : s.x, h = (j ? j === 1 ? s.hy : s.hz : s.hx) + pad; if (Math.abs(d) < 1e-6) { if (Math.abs(o - c) > h) { ok = false; break; } continue; } let p = (c - h - o) / d, q = (c + h - o) / d; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) { ok = false; break; } } if (ok && t0 > 0) k = Math.min(k, t0); } return k; }
+  C.reset = p => { pos.x = p.x; pos.y = p.y + 2.5; pos.z = p.z - 7; look.x = p.x; look.y = p.y + 1; look.z = p.z + 16; dodge.x = dodge.y = dodge.z = 0; C.shake = 0; C.roll = 0; };
+  C.step = (dt, m, p) => { // p: where he is drawn
+    const { P, W, WR, RUS, SK, CH } = m, v = P.v, sp = v.len(), g = W.ground(p.x, p.z), inp = m.inp, playing = m.mode === 'play' && P.alive; const e = r => 1 - Math.exp(-r * dt);
+    if (C.first) { T.x = v.x; T.y = clamp(v.y, -12, 12) * 0.5; T.z = Math.max(v.z, 8); const l = 20 / Math.hypot(T.x, T.y, T.z); for (const k of 'xyz') dir[k] = lerp(dir[k], T[k] * l, e(7)); pos.x = lerp(pos.x, p.x, e(25)); pos.y = lerp(pos.y, p.y + 1, e(25)); pos.z = p.z; look.x = p.x + dir.x; look.y = p.y + 1 + dir.y; look.z = p.z + dir.z; Object.assign(C.eye, pos); if (C.shake > 0) { C.eye.y += (chance() - 0.5) * C.shake * 0.4; C.shake = Math.max(0, C.shake - dt * 2.5); } C.roll = 0; C.fov = lerp(C.fov, 74 + clamp((sp - 18) * 0.35, 0, 14), e(3)); return; }
+    const back = (C.wide ? LENS.size / Math.tan(C.fov * Math.PI / 360) - 3 : 3.6 + Math.min(sp, 60) * 0.045) + (P.sling ? 4 + P.slingT * 3 : 0);
+    T.x = p.x - v.x * 0.03; T.y = Math.max(g + 2.5, p.y + 1.5 + Math.min(sp, 60) * 0.02 - (C.wide ? clamp((sp - 65) * 0.022, 0, 1) : 0) + (P.sling ? 1.5 : 0)); T.z = p.z - back; if (WR.side) { T.x -= WR.side * 2.6; T.z += 1.6; } T.x = clamp(T.x, -W.half + 1.1, W.half - 1.1);
+    const y0 = pos.y, ly = look.y, r = e(Math.max(4.5, sp / 3)); pos.x = lerp(pos.x, T.x, r); pos.y = lerp(pos.y, T.y, r); pos.z = lerp(pos.z, T.z, r); if (playing) pos.y = clamp(lerp(y0, T.y, e(4.5)), T.y - 2.5, T.y + 1.7); // it doesn't climb and drop with him: you see him rise, hang and come down
+    const bx = p.x + v.x * 0.12, by = p.y + 1.2 + clamp(v.y * 0.05, -2.5, 2), bz = p.z + 16; look.x = lerp(look.x, bx, e(6)); look.z = lerp(look.z, bz, e(6)); look.y = playing ? clamp(lerp(ly, by, e(4)), by - 3.4, by + 3) : lerp(look.y, by, e(6)); look.z = Math.max(look.z, p.z + LENS.ahead);
+    { // room between him and the lens
+      const ay = p.y + 0.6, L = Math.hypot(pos.x - p.x, pos.y - ay, pos.z - p.z) || 1, k = free(W, p.x, ay, p.z, pos.x, pos.y, pos.z, 0.35); let dx = 0, dy = 0, dz = 0;
+      if (k < 1) { const q = Math.max(LENS.near / L, k - 0.04); dx = (p.x - pos.x) * (1 - q); dy = (ay - pos.y) * (1 - q); dz = (p.z - pos.z) * (1 - q); if (k * L < LENS.near) { let best = k; for (const [ox, oy, oz] of [[0, 5, 1.5], [4, 2, 1], [-4, 2, 1], [0, 8, 4], [6, 1, 4], [-6, 1, 4]]) { const X = pos.x + dx + ox, Y = pos.y + dy + oy, Z = pos.z + dz + oz, f = free(W, p.x, ay, p.z, X, Y, Z, 0.35); if (f > best + 0.05) { best = f; T.x = dx + ox; T.y = dy + oy; T.z = dz + oz; if (f >= 1) break; } } if (best > k + 0.05) { dx = T.x; dy = T.y; dz = T.z; } } }
+      const w = e(12); dodge.x = lerp(dodge.x, dx, w); dodge.y = lerp(dodge.y, dy, w); dodge.z = lerp(dodge.z, dz, w);
+    }
+    const E = C.eye; E.x = pos.x + dodge.x; E.y = Math.max(g + 1.2, pos.y + dodge.y); E.z = pos.z + dodge.z; { const ax = E.x - p.x, ay = E.y - p.y - 0.6, az = E.z - p.z, l = Math.hypot(ax, ay, az) || 1; if (l < LENS.near) { const f = LENS.near / l; E.x = p.x + ax * f; E.y = p.y + 0.6 + ay * f; E.z = p.z + az * f; } }
+    if (CH.v > 6 && playing) { const j = (CH.v - 6) * 0.007; E.x += (chance() - 0.5) * j; E.y += (chance() - 0.5) * j; }
+    C.jx = C.jy = 0; if (C.shake > 0) { const jx = (chance() - 0.5) * C.shake * 0.8, jy = (chance() - 0.5) * C.shake * 0.8; E.x += jx; E.y += jy; C.jx = jx * RUS.w; C.jy = jy * RUS.w; C.shake = Math.max(0, C.shake - dt * 2.5); } // with the power-up on a jolt moves lens and look point together
+    C.flash = Math.max(0, C.flash - dt * 2.2); C.roll = lerp(C.roll, inp.jx * 0.07 - v.x * 0.004 - WR.side * 0.24, e(5));
+    const tf = (C.wide ? LENS.slow + clamp((sp - 40) * LENS.k, 0, LENS.fast - LENS.slow) : 68 + clamp((sp - 18) * 0.6, 0, 28)) + (P.dashT > 0 ? C.wide ? 3 : 6 : 0) + RUS.w * 5 + (C.wide ? 0 : CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12)) + C.flash * 5 + (SK.slow > 0 ? -20 : 0); C.fov = lerp(C.fov, tf, e(4));
+  };
+  return C;
+}

@@ -198,7 +198,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="screen on" id="menu"><div class="panel in">
   <div class="ph"><h2>Prototypes</h2><button class="back" id="mVer">Versions</button></div>
   <button class="mb big" id="pResume" style="display:none">Resume</button>
-  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Wall chain</b><span class="t">Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.</span></button><button class="card" data-pr="1"><span class="n">B</span><b>The plunge</b><span class="t">Wall chain down streets that drop out from under you.</span></button><button class="card" data-pr="2"><span class="n">C</span><b>Storm drain</b><span class="t">Wall chain where the ground can’t kill you. Surf the bottom, ride up the banks, launch off.</span></button><button class="card" data-pr="3"><span class="n">D</span><b>Tunnel run</b><span class="t">Wall chain in the dark, walls right beside you. Red gates, pick a side.</span></button><button class="card" data-pr="4"><span class="n">E</span><b>Rooftops</b><span class="t">Wall chain over the roofs. Run them, fly off the edge, swing the gaps.</span></button><button class="card" data-pr="5"><span class="n">F</span><b>Speed chain</b><span class="t">Your pick from the first batch, as it was.</span></button><button class="card" data-pr="6"><span class="n">G</span><b>Wall run</b><span class="t">Your pick from the first batch, now with tired legs.</span></button></div>
+  <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Open district</b><span class="t">Reach the clock tower. Roofs, walls, bridges, streets: any way you like.</span></button><button class="card" data-pr="1"><span class="n">B</span><b>Wall chain</b><span class="t">Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.</span></button><button class="card" data-pr="2"><span class="n">C</span><b>The plunge</b><span class="t">Wall chain down streets that drop out from under you.</span></button><button class="card" data-pr="3"><span class="n">D</span><b>Storm drain</b><span class="t">Wall chain where the ground can’t kill you. Surf the bottom, ride up the banks, launch off.</span></button><button class="card" data-pr="4"><span class="n">E</span><b>Tunnel run</b><span class="t">Wall chain in the dark, walls right beside you. Red gates, pick a side.</span></button><button class="card" data-pr="5"><span class="n">F</span><b>Rooftops</b><span class="t">Wall chain over the roofs. Run them, fly off the edge, swing the gaps.</span></button><button class="card" data-pr="6"><span class="n">G</span><b>Speed chain</b><span class="t">Your pick from the first batch, as it was.</span></button><button class="card" data-pr="7"><span class="n">H</span><b>Wall run</b><span class="t">Your pick from the first batch, now with tired legs.</span></button></div>
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button></div>
@@ -308,7 +308,7 @@ renderer.setClearColor(0x000000, 0);
 let pixR = Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(pixR);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.3, 660);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.3, 1700);
 camera.position.set(0, 30, -10);
 
 const U = {
@@ -457,9 +457,9 @@ const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3(), V3b = new THREE.Vector
 
 // ground
 const groundMat = new THREE.ShaderMaterial({
-  uniforms: { uG: { value: new THREE.Color('#1d3a57') }, uFog: U.fog, uFogR: U.fogR, uSh: { value: new THREE.Vector3(0, 0, 20) }, uPx: U.px, uCx: { value: new Float32Array(92) }, uCz0: { value: 0 }, uRoad: { value: 1 } },
+  uniforms: { uG: { value: new THREE.Color('#1d3a57') }, uFog: U.fog, uFogR: U.fogR, uSh: { value: new THREE.Vector3(0, 0, 20) }, uPx: U.px, uCx: { value: new Float32Array(92) }, uCz0: { value: 0 }, uRoad: { value: 1 }, uOpen: { value: 0 } },
   vertexShader: BGL + `uniform float uFlat; varying vec3 vW; varying vec3 vL; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vL = w.xyz; if (uFlat < 0.5) w.xyz = bendP(w.xyz); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform vec3 uG; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uSh; uniform float uFlat; uniform float uPipe; uniform float uTime; varying vec3 vW; varying vec3 vL;
+  fragmentShader: `uniform vec3 uG; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uSh; uniform float uFlat; uniform float uPipe; uniform float uOpen; uniform float uTime; varying vec3 vW; varying vec3 vL;
   void main(){
     vec3 col = uG;
     if (uPipe > 0.5) {
@@ -468,8 +468,9 @@ const groundMat = new THREE.ShaderMaterial({
       float wv = sin(vL.z * 0.5 + uTime * 3.0) * 0.35 + sin(vL.z * 0.21 - uTime * 2.0) * 0.3; if (a < 2.6 + wv) { col = vec3(0.33, 0.52, 0.55); col += 0.09 * step(0.8, sin(vL.x * 5.0 + sin(vL.z * 0.22) * 2.0)) * step(0.2, sin(vL.z * 0.35 + floor(vL.x * 1.6) * 2.1 + uTime * 9.0)); }
       float sd = length(vL.xz - uSh.xy), rad = 0.9 + uSh.z * 0.025; col *= 1.0 - 0.5 * (1.0 - smoothstep(rad * 0.55, rad, sd));
     } else if (uFlat < 0.5) {
-      float lane = step(abs(vL.x), 0.25) * step(fract(vL.z / 9.0), 0.5); col = mix(col, vec3(1.0, 0.82, 0.24), lane * 0.85);
-      float cw = step(abs(mod(vL.z, 60.0) - 30.0), 3.0) * step(fract(vL.x / 2.0), 0.5); col = mix(col, vec3(0.93), cw * 0.6);
+      if (uOpen > 0.5) { vec2 q = abs(fract(vL.xz / vec2(22.0, 24.0) + vec2(0.5, 0.0)) - 0.5); col = mix(col * 1.35 + 0.02, col * 1.9 + 0.05, step(0.488, max(q.x, q.y))); }
+      float lane = (1.0 - uOpen) * step(abs(vL.x), 0.25) * step(fract(vL.z / 9.0), 0.5); col = mix(col, vec3(1.0, 0.82, 0.24), lane * 0.85);
+      float cw = step(abs(mod(vL.z, 60.0) - 30.0), 3.0) * step(fract(vL.x / 2.0), 0.5); col = mix(col, vec3(0.93), cw * 0.6 * (1.0 - uOpen));
       float sd = length(vL.xz - uSh.xy), rad = 0.9 + uSh.z * 0.025; col *= 1.0 - 0.6 * (1.0 - smoothstep(rad * 0.55, rad, sd)) * clamp(1.0 - uSh.z / 80.0, 0.3, 1.0);
     }
     gl_FragColor = vec4(mix(col, uFog, smoothstep(uFogR.x, uFogR.y, distance(vW, cameraPosition))), 1.0);
@@ -479,7 +480,7 @@ Object.assign(groundMat.uniforms, UB, { uFlat: { value: 0 }, uPipe: { value: 0 }
 const flatMat = groundMat.clone(); for (const k in groundMat.uniforms) flatMat.uniforms[k] = groundMat.uniforms[k]; flatMat.uniforms.uFlat = { value: 1 };
 const pipeMat = groundMat.clone(); for (const k in groundMat.uniforms) pipeMat.uniforms[k] = groundMat.uniforms[k]; pipeMat.uniforms.uPipe = { value: 1 }; pipeMat.side = THREE.DoubleSide;
 const pipeMesh = (() => { const g = new THREE.BufferGeometry(), p = [], ix = [], X = []; for (let i = 0; i <= 32; i++) X.push(-19.4 + 38.8 * i / 32); const Y = x => { const a = Math.abs(x) - 4; return a <= 0 ? 0 : a >= 12.9 ? 11.4 : 13 - Math.sqrt(169 - a * a); }; for (let j = 0; j <= 90; j++) for (const x of X) p.push(x, Y(x), j * 7); for (let j = 0; j < 90; j++) for (let i = 0; i < 32; i++) { const a = j * 33 + i; ix.push(a, a + 33, a + 1, a + 1, a + 33, a + 34); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, pipeMat); m.visible = false; scene.add(m); return m; })();
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(124, 700, 1, 90), groundMat), field = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), flatMat); field.rotation.x = -Math.PI / 2; field.frustumCulled = false; scene.add(field);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(214, 700, 1, 90), groundMat), field = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), flatMat); field.rotation.x = -Math.PI / 2; field.frustumCulled = false; scene.add(field);
 ground.rotation.x = -Math.PI / 2; ground.frustumCulled = false; scene.add(ground);
 
 /* ---------- character ---------- */
@@ -1383,8 +1384,7 @@ const STREET = [
   ['Snake', 180, -80, 13, 50, 106, ''], ['Snake', 190, 92, 13, 50, 106, ''], ['Big square', 260, 0, 40, 18, 38, 'plaza'], ['Second fork', 330, -46, 38, 50, 100, 'fork']
 ];
 // other shapes of street. Same tuple, plus an eighth value: metres the street climbs (+) or drops (-) over that part
-const MAPS = { street: STREET,
-  plunge: [['Run up', 130, 0, 15, 40, 90, ''], ['First drop', 200, 26, 16, 36, 92, '', -95], ['Flat out, two ways', 330, -36, 38, 56, 104, 'fork'], ['Climb', 170, 24, 16, 30, 80, '', 42], ['Over the top', 230, -44, 17, 36, 92, '', -130], ['Square at the bottom', 230, 0, 40, 18, 38, 'plaza'], ['Steps', 120, 0, 15, 40, 90, '', -34], ['Steps', 120, 0, 15, 40, 90, '', -34], ['Steps', 120, 20, 15, 40, 90, '', -34], ['Long climb', 240, -60, 17, 30, 76, '', 70]],
+const MAPS = { street: STREET, district: [['Top of the hill', 60, 0, 88, 50, 90, '', -2], ['Down', 300, 0, 88, 50, 90, '', -60], ['Shelf', 200, 10, 88, 50, 90, '', -10], ['Down', 280, -16, 88, 50, 90, '', -52], ['Shelf', 180, 6, 88, 50, 90, '', -4], ['Down', 260, 0, 88, 50, 90, '', -36], ['Bottom', 1500, 0, 88, 50, 90, '', -4]],   plunge: [['Run up', 130, 0, 15, 40, 90, ''], ['First drop', 200, 26, 16, 36, 92, '', -95], ['Flat out, two ways', 330, -36, 38, 56, 104, 'fork'], ['Climb', 170, 24, 16, 30, 80, '', 42], ['Over the top', 230, -44, 17, 36, 92, '', -130], ['Square at the bottom', 230, 0, 40, 18, 38, 'plaza'], ['Steps', 120, 0, 15, 40, 90, '', -34], ['Steps', 120, 0, 15, 40, 90, '', -34], ['Steps', 120, 20, 15, 40, 90, '', -34], ['Long climb', 240, -60, 17, 30, 76, '', 70]],
   drain: [['Storm drain', 200, 0, 19, 12, 30, 'pipe'], ['Left bank', 240, 70, 19, 12, 34, 'pipe', -12], ['Swinging loads', 250, -30, 19, 10, 24, 'pipesite'], ['Under the bridges', 230, 30, 19, 30, 60, 'pipebridge', -14], ['Snake', 190, -80, 19, 12, 40, 'pipe'], ['Snake', 190, 84, 19, 12, 40, 'pipe', 8], ['Pillars', 230, 0, 19, 16, 44, 'pipepillar']],
   tunnel: [['Way in', 110, 0, 12, 70, 104, ''], ['Tunnel', 260, 48, 9.5, 0, 0, 'tube', -20], ['Daylight', 150, 0, 23, 26, 54, 'crossing'], ['Deep tunnel', 330, -84, 9, 0, 0, 'tubegate', -46], ['Daylight', 110, 12, 21, 26, 60, ''], ['Two tunnels', 300, 60, 21, 0, 0, 'tubefork'], ['Daylight', 90, 0, 14, 40, 90, ''], ['Corkscrew', 300, 150, 9.5, 0, 0, 'tube', 30], ['Daylight', 110, -40, 13, 70, 104, '']],
   roofs: [['Rooftops', 240, 0, 27, 60, 96, 'roof'], ['Rooftops', 250, 44, 27, 60, 96, 'roof'], ['Low roofs', 240, -60, 27, 60, 96, 'roof', -20], ['Square', 230, 0, 40, 18, 40, 'plaza'], ['Rooftops', 260, 38, 27, 60, 96, 'roof', 14]] };
@@ -1501,7 +1501,156 @@ function tubeWalls(L, z0, len, hw, R) {
   for (let z = z0 + 5; z < z0 + len; z += 10) { for (const s of [1, -1]) dec(L, s * (hw - 0.08), 18, z, 0.3, 36, 0.9, rib, null); dec(L, 0, 35.6, z, 2 * hw, 0.8, 0.9, rib, null); dec(L, 0, 35, z, hw * 0.5, 0.25, 1.2, light, null); }
   for (const z of [z0 - 0.6, z0 + len + 0.6]) { addB(L, 0, z, 2 * hw + 40, 1.2, 60, { y0: 36, side: 0, col: C('#6b7680') }).face = 1; }
 }
+/* ---------- the open district ----------
+   Not a street with branches: a whole hillside of city, 176 m wide, running down to a landmark you can see from the first second. Anything you can reach is a way there.
+   High up it's roofs and balloons: far from the ground, but little to grab. Low down it's wires, walls and bouncy market awnings: plenty to use, and one miss is the road.
+   Drawn as a map, one letter per 22 x 24 m. Left of the map is your left. The first row is where you start. A row that begins with ~ sits half a cell over, so blocks don't line up into streets.
+     . open     a b c d e f  building 12, 22, 34, 48, 64, 84 m tall. In capitals: with a flagpole and a knob on the roof     = bridge at 24 m, open below   # arch through a big block
+     u market awnings, you bounce   o balloon on a line, a knob under it, bounces you too   R red wall you can smash   s roof that gives way under you
+     > < a chimney on a 34 m roof that falls to the right or left and lies there as a bridge   m j p q  milk carton, juice box, parcels, matchbox: big shapes to steer by   K crane, a load swinging from it   X railway right across   G the landmark */
+const CW = 22, CD = 24, HT = { a: 12, b: 22, c: 34, d: 48, e: 64, f: 84, s: 18, '>': 34, '<': 34, '#': 44, K: 22, u: 6 };
+const DISTRICTS = [{ medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
+........
+a......a
+a..o...a
+...a..j.
+~.b.a...
+~.b..uo.
+u..cc...
+u..cc.u.
+b...C..b
+b.o....b
+...u.c..
+~u...c..
+~u.dd..u
+..uDd.b.
+c..d..b.
+C..m..b.
+c.>..o..
+....uu.c
+~.u.uu..
+~.u...<.
+.bb.o...
+.bB..d..
+.bb..D..
+u..>.d..
+u.....u.
+..cc..u.
+~.cC.o..
+~.cc..<.
+u....q..
+...K...u
+........
+a.......
+XXXXXXXX
+........
+~a.u..u.
+~a.u.ou.
+.....>..
+c......p
+C.ss.u.c
+..sS.u..
+..ss.o..
+........
+.c.RR.c.
+.C.RR.C.
+.c.RR.c.
+u..RR..u
+u......u
+.c.oo.c.
+.C....C.
+........
+....GG..
+....GG..
+........
+f..dd..f
+.d....d.
+..f..e..
+e..dd..f
+.f....d.
+..ddf...
+d......e` }];
+const LMN = { m: 'milk', j: 'juice', p: 'parcels', q: 'matchbox' }; let DI = 0, DST = null;
+const BOING = C('#f0c64e'), CANVAS = C('#f4ecdc'), BALL = ['#f0b03a', '#3f9fb0', '#e8dfc8', '#7a6fb0'].map(c => C(c));
+function genDistrict() {
+  const z0 = genZ, D = DISTRICTS[DI], raw = D.map.trim().split('\n'), half = raw.map(r => r[0] === '~' ? -0.5 : 0), rows = raw.map(r => r.replace('~', '')), N = rows.length, len = N * CD + 60; if (secI++ > 0) { chunks.push({ z0, z1: z0 + 600, hw: 88, rain: 0, pal: 0, type: 'street', name: '', theme: 'city', d: 0 }); genZ = z0 + 600; planStreet(genZ + 2600); return; }
+  const R = world.R, L = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] }, zb = z0 + 34, at = (r, c) => (rows[r] || '')[c] || '.', Zr = r => zb + (r + 0.5) * CD, low = k => k.toLowerCase(); world.genPal = 0; planStreet(genZ + 2600);
+  LINE.x = LINE.y = LINE.n = 0; DST = { rows, z0: zb, zGoal: 0, len, done: null };
+  const used = rows.map(r => [...r].map(() => false)), plain = 'abcdefABCDEF';
+  for (let r = 0; r < N; r++) { const sh = half[r], X = c => (3.5 - c + sh) * CW; for (let c = 0; c < rows[r].length; c++) {
+    const k = at(r, c); if (used[r][c] || k === '.' || k === 'X') continue; let w = 1, d = 1; const same = (a, b) => half[a] === sh && !used[a]?.[b] && (at(a, b) === k || plain.includes(k) && low(at(a, b)) === low(k));
+    if (!'><Komjpq'.includes(k)) { if (same(r, c + 1)) w = 2; while (d < (k === 'R' || k === '#' ? 9 : 3) && [...Array(w)].every((_, i) => same(r + d, c + i))) d++; }
+    let pole = 0; for (let a = r; a < r + d; a++) for (let b = c; b < c + w; b++) { used[a][b] = true; if ('ABCDEF'.includes(at(a, b))) pole = 1; }
+    const x = X(c + (w - 1) / 2), z = zb + (r + d / 2) * CD, wd = w * CW, dp = d * CD, j = R() * 3; let col = palB(R);
+    if (k === 'G') { DST.zGoal = z - dp / 2; DST.xGoal = x; DST.zc = z; landmark(L, x, z, wd, dp); continue; }
+    if (k === 'o') { balloon(L, x, z, BALL[(r + c) % 4]); continue; }
+    if (k === 'u') { market(L, x, z, wd, dp, (r + c) % 2); continue; }
+    if (LMN[k]) { shape(L, LMN[k], x, z); continue; }
+    if (k === 'R') { for (let i = 0; i < d; i += 2) breakable(L, x, zb + (r + i) * CD + 6, wd, 5, 46); fastLane(L, x - wd / 2, x + wd / 2, z - dp / 2, z + dp / 2); wireAt(L, zb + r * CD - 6, 45, x - wd / 2, x + wd / 2, [x]); continue; }
+    if (k === '=') { const b = addB(L, x, z, wd + 0.1, Math.min(dp, 20), 2.6, { y0: 21.4, side: 0, col: DECK.clone() }); b.roof = true; continue; }
+    if (k === '#') { const h = 44; for (const s of [1, -1]) { const b = addB(L, x + s * (wd / 2 - 2), z, 4, dp - 2, 22, { side: 0, col }); b.open = true; } const b = addB(L, x, z, wd - 0.5, dp - 2, h - 22, { y0: 22, side: 0, col }); b.open = b.roof = true; dressB(L, R, b); fastLane(L, x - wd / 2 + 4, x + wd / 2 - 4, z - dp / 2, z + dp / 2); continue; }
+    if (k === 's') col = C('#b9a47c'); const h = (HT[low(k)] || HT[k]) + j, b = addB(L, x + (R() - 0.5) * 3, z, wd - 2 - R() * 3, dp - 2 - R() * 3, h, { side: 0, col }); b.open = true; b.roof = h < 80; dressB(L, R, b);
+    if (k === 's') { b.sink = 1; for (let q = -dp / 2 + 5; q < dp / 2 - 2; q += 9) dec(L, b.x, h + 0.35, z + q, wd * 0.8, 0.5, 1.2, C('#2f3a46'), b); }
+    if (pole) { const px = b.x, pz = b.z + b.hz * 0.55, y = h + 21; dec(L, px, h + 11.5, pz, 0.45, 23, 0.45, STEEL, null); dec(L, px, h + 23, pz + 4, 0.35, 0.35, 8, STEEL, null); anchorPush(L, null, { x: px, y, z: pz + 8, sx: px, sy: y, sz: pz + 8, ex: 0.5, ey: 0.5, ez: 0.5, up: h + 23, pole: [px, h + 23, h, pz] }); }
+    if (k === '>' || k === '<') { const s = k === '>' ? 1 : -1; L.F.push({ x: b.x - s * 4.5, z, w: 9, h: 44, d: 9, y0: h, side: s, bridge: 1, get trig() { return Math.max(200, P.v.z * 5); }, col: C('#a8583f') }); }
+    if (k === 'K') { b.hy = 1; b.y = 1; b.roof = false; crane(L, R, x, z, 64, 46, true); }
+  } if (at(r, 0) === 'X') railway(L, R, Zr(r), 200); }
+  // the way low: a wire across a gap, only where there's a wall on both sides to hold it, never more than one every other row
+  const wallAt = (z, y, from, dir) => { let e = null; for (const s of L.S) if (s.open && z > s.z - s.hz && z < s.z + s.hz && s.y + s.hy > y + 3 && (s.x - from) * dir > 0) { const f = s.x - dir * s.hx; if (e === null || (f - e) * dir < 0) e = f; } return e; };
+  edges(L, R, z0 - 30, len + 120);
+  for (let r = 1; r < N - 3; r++) { const z = Zr(r), y = 33 + (r * 5) % 7, big = 60; for (let x = 82, last = 99; x > -84; x -= 8) { const l = wallAt(z, y, x, 1), q = wallAt(z, y, x, -1); if (l === null || q === null || l - q < 13 || l - q > big || Math.abs(l - last) < 1 || L.S.some(s => s.z - s.hz < z && s.z + s.hz > z && x < s.x + s.hx && x > s.x - s.hx && s.hy > 4)) continue; last = l; if ((r + Math.round(l / 22)) % 2 && l - q < 40) continue; const w = l - q; wireAt(L, z, y, q, l, w < 30 ? [(l + q) / 2] : [l - w * 0.3, q + w * 0.3]); } }
+  L.A.sort((a, b) => a.z - b.z); // two knobs almost on top of each other are one too many
+  for (let r = 3; r < N - 6; r += 4) { const o = []; for (let c = 0; c < 8; c++) if ('.o'.includes(at(r, c))) o.push(c); if (o.length) pickup(L, (3.5 - o[Math.floor(R() * o.length)] + half[r]) * CW, 24 + R() * 16, Zr(r)); }
+  const a0 = anchorPush(L, null, { x: 0, y: 44, z: z0 + 30, sx: 0, sy: 44, sz: z0 + 30, ex: 0.5, ey: 0.5, ez: 0.5, wire: [[-46, 58], [0, 44], [46, 58]] }); a0.start = true; for (const s of [1, -1]) addB(L, s * 46, z0 + 30, 2.4, 2.4, 60, { side: 0, col: STEEL.clone() });
+  L.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); L.A.sort((a, b) => a.z - b.z); L.D.sort((a, b) => a.z - b.z); L.W.sort((a, b) => a.z - b.z);
+  solids.push(...L.S); anchors.push(...L.A); pickups.push(...L.P); decor.push(...L.D); decorW.push(...L.W); sinkers.push(...L.K); for (const f of L.F) { f.state = 0; f.ang = f.angV = 0; f.mesh = null; fallers.push(f); }
+  chunks.push({ z0, z1: z0 + len, hw: 88, rain: 0, pal: 0, type: 'street', name: D.name, theme: 'city', d: 0 }); genZ = z0 + len;
+}
+// the edge: the city just goes on, lower and further apart, so there's sky all round. The nearest row is real and can be run on
+function edges(L, R, z0, len) {
+  for (const s of [1, -1]) { for (let z = z0; z < z0 + len;) { const d = 22 + R() * 22, h = 14 + R() * R() * 46, b = addB(L, s * (88 + 12), z + d / 2, 24, d, h, { side: s, col: palB(R) }); b.roof = true; dressB(L, R, b); z += d + (R() < 0.3 ? 14 : 2); }
+    for (let row = 0; row < 3; row++) for (let z = z0; z < z0 + len; z += 40 + R() * 26) { const h = 10 + R() * 26 + (R() < 0.12 ? 50 : 0); decW(L, s * (134 + row * 48 + R() * 14), h / 2, z, 24 + R() * 14, h, 26 + R() * 14, palB(R)); } }
+}
+function balloon(L, x, z, c) { // big, slow, soft. The knob hangs under the basket
+  const y = 80; const b = addB(L, x, z, 15, 15, 10, { y0: y - 5, side: 0, col: c }); b.boing = 26; b.air = BALL.indexOf(c); for (const [w, h, dy] of [[11, 3.4, 6.6], [6, 2, 9.2], [12, 3.4, -6.6], [7.5, 2.6, -9.4]]) dec(L, x, y + dy, z, w, h, w, dy > 0 ? c : c.clone().lerp(CANVAS, 0.25), null); dec(L, x, y, z, 15.3, 2.6, 15.3, CANVAS, null);
+  dec(L, x, y - 16, z, 3, 2.4, 3, C('#7a5a3a'), null); for (const s of [1, -1]) dec(L, x + s * 1.3, y - 12.6, z, 0.12, 5, 0.12, METAL, null); dec(L, x, (y - 17) / 2, z, 0.12, y - 17, 0.12, METAL, null); anchorPush(L, null, { x, y: y - 19, z, sx: x, sy: y - 19, sz: z, ex: 0.5, ey: 0.5, ez: 0.5, up: y - 17, air: 1 });
+}
+function market(L, x, z, w, d, k) { // a tight canvas roof over the stalls: land on it and it throws you back up
+  const b = addB(L, x, z, w - 5, d - 5, 1.2, { y0: 6, side: 0, col: CANVAS.clone() }); b.hy = 1.61; b.y = 6; b.boing = 31; b.market = 1 + k + (x > 20 ? 1 : 0); const c = k ? C('#3f9fb0') : BOING; for (let q = -b.hx + 2.2; q < b.hx; q += 5) dec(L, x + q, 7.68, z, 2.5, 0.16, b.hz * 2 + 0.2, c, null);
+  for (const a of [1, -1]) for (const e of [1, -1]) dec(L, x + a * (b.hx - 0.4), 2.3, z + e * (b.hz - 0.4), 0.5, 4.6, 0.5, METAL, null); for (let q = -b.hz + 5; q < b.hz - 3; q += 12) dec(L, x, 1.2, z + q, b.hx * 1.3, 2.4, 4, C('#7a5a3a'), null);
+}
+function boing(s, nx, ny, nz) { const v = P.v; if (P.rope) return; if (v.y < s.boing) v.y = s.boing; v.z = Math.max(v.z, 30) + 5; v.x += nx * 8; if (Math.abs(ny) < 0.5) P.p.y += 1.2; P.jumps = 2; P.flip = 0.0001; P.glide = false; if (P.kickT > 0) return; P.kickT = 0.4; tone(160, 0.28, 'sine', 0.4, 420); noise(0.12, 500, 200, 0.2); shake = Math.max(shake, 0.3); pop('BOUNCE', '#ffffff'); }
+function wireRow(L, r, cs, y, X, Zr, c0, c1) { const z = Zr(r), a = c0 === undefined ? cs[0] : c0, b = c1 === undefined ? cs[cs.length - 1] : c1; wireAt(L, z, y, X(b) - CW / 2, X(a) + CW / 2, cs.map(X).sort((p, q) => p - q)); }
+function dressB(L, R, b) { const h = b.hy * 2, y1 = b.y + b.hy; dec(L, b.x, y1 + 0.02, b.z, b.hx * 2 + 0.3, 0.5, b.hz * 2 + 0.3, TRIM.clone().lerp(b.col, 0.45), b); const k = R(); for (const s of [1, -1]) { const x = b.x + s * (b.hx + 0.06); if (k < 0.45) for (let y = b.y - b.hy + 6; y < y1 - 3; y += 8) dec(L, x, y, b.z, 0.2, 1.5, b.hz * 1.7, GLASSD, b); else if (k < 0.75) dec(L, x, b.y, b.z, 0.2, h - 5, 4, GLASSD, b); } const f = b.z - b.hz - 0.06; if (k < 0.7) for (let y = b.y - b.hy + 6; y < y1 - 3; y += 8) dec(L, b.x, y, f, b.hx * 1.6, 1.5, 0.2, GLASSD, b); }
+// the goal: taller than anything else, so you can see it from the start and from every street
+// big shapes you can tell apart from far off: a milk carton, a matchbox, a juice box, a pile of parcels, and the clock tower. Boxes are x, foot, z, width, height, depth
+const LMK = {"milk":[[0,0,0,14,62,14],[0,62,0,10.4,5,14],[0,67,0,5,4,14],[0,71,0,1.4,5,14]],"matchbox":[[0,0,0,20,42,12],[0,42,0,17.6,13,9.8],[0,55,0,14,10,4.4]],"clock":[[0,0,0,13,56,13],[0,56,0,14.2,1.6,14.2],[0,57.6,0,10,4,10],[0,61.6,0,6,5,6],[0,66.6,0,2,5,2]],"parcels":[[0,0,0,19,17,17],[1.6,17,0.5,15,13,14],[-1.4,30,-0.6,17,12,13],[1.0,42,0.3,11,13,11]],"juice":[[0,0,0,14,46,10],[3.6,46,0,1.4,12,1.4]]}, LMC = { milk: '#3f9fa0', matchbox: '#34486a', clock: '#f2ede0', parcels: '#b98a58', juice: '#d9a63a' }, BIG = 3.2;
+function shape(L, name, x, z, k = 1) { return LMK[name].map(([ox, y0, oz, w, h, d], i) => { const b = addB(L, x + ox * k, z + oz * k, w * k, d * k, h * k, { y0: y0 * k, side: 0, col: C(name === 'clock' && i > 1 ? '#ffb01e' : LMC[name]) }); b.part = 1; if (h * k > 6) b.open = true; if (!i) { b.lm = name; b.ox = ox * k; b.oz = oz * k; b.lk = k; } return b; }); }
+function landmark(L, x, z) {
+  const c = C('#f2ede0'), k = C('#24303c'), f = z - 6.5 * BIG, q = 146; for (const b of shape(L, 'clock', x, z, BIG)) b.goal = 1;
+  dec(L, x, q, f - 0.4, 33, 33, 0.8, k, null); dec(L, x, q, f - 0.9, 28, 28, 0.6, c, null); dec(L, x, q + 5, f - 1.4, 2, 12, 0.6, k, null); dec(L, x + 4, q, f - 1.4, 9, 2, 0.6, k, null); for (let h = 14; h < 122; h += 14) dec(L, x, h, f - 0.1, 24, 2.4, 0.3, GLASSD, null);
+}
+/* roofs that give way: they shake, then go. Off quickly and you're fine */
+function sinkStep(dt) { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (!s.sink || !s.t) continue; s.t += dt; if (s.t < 0.35) continue; const k = s.t - 0.35, v = 6 + k * 34, d = Math.min(v * dt, s.y + s.hy + 1); s.y -= d; for (const o of s.dec) o.y -= d; rangesDirty = true; if (FX() < dt * 14) spawnDebris(s.x + (FX() - 0.5) * s.hx * 2, s.y + s.hy + 0.5, s.z + (FX() - 0.5) * s.hz * 2, (FX() - 0.5) * 8, 6 + FX() * 8, (FX() - 0.5) * 8, 1 + FX() * 1.5, s.col); } }
+/* a fallen chimney becomes a bridge you can run, or something to duck */
+function layBridge(f) { // it fell away from its foot, toward -side
+  const s = { tag: 0, x: f.x - f.side * (f.w + f.h) / 2, y: f.y0 + 2.5, z: f.z, hx: f.h / 2, hy: 2.5, hz: f.d / 2, col: f.col, crumble: false, trig: 0, on: false, t: 0, side: 0, dec: [], anc: [], minTop: 0, roof: true };
+  let i = sLo; while (i < solids.length && solids[i].z - solids[i].hz < s.z - s.hz) i++; solids.splice(i, 0, s); if (i < sHi) sHi++; rangesDirty = true; for (let q = 0; q < 8; q++) spawnDebris(s.x + (FX() - 0.5) * f.h, s.y + 3, s.z, (FX() - 0.5) * 12, 6 + FX() * 8, (FX() - 0.5) * 12, 1.2, f.col);
+}
+const farGoal = new THREE.Group(), farMat = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial()]; farFog = new THREE.Color(); farGoal.visible = false; scene.add(farGoal);
+for (const [i, [, y0, , w0, h0]] of LMK.clock.entries()) { const w = w0 * BIG, h = h0 * BIG, y = y0 * BIG, q = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), farMat[i > 1 ? 1 : 0]); q.position.y = y + h / 2; q.frustumCulled = false; farGoal.add(q); }
+const DSTG = { on: false, x: 0, z: 0, k: 1 };
+function farGoalStep() { DSTG.on = PR.open && !!DST; if (DST) { DSTG.x = DST.xGoal; DSTG.z = DST.zc; DSTG.k = BIG; } const on = PR.open && DST && !(LK.on && LK.on.goal) && DST.zc - P.p.z > 430; farGoal.visible = !!on; if (!on) return; const a = pathAt(DST.zc, {}); farGoal.position.set(a.x + a.tz * DST.xGoal, a.y, a.z - a.tx * DST.xGoal); farGoal.rotation.y = a.h; const c = LK.on && LK.on.far; farMat[0].color.set(c ? c[0] : '#f2ede0'); farMat[1].color.set(c ? c[1] : '#ffb01e'); if (c) farFog.set(c[2]); else farFog.copy(U.fog.value); farMat[0].color.lerp(farFog, c ? 0.4 : 0.55); farMat[1].color.lerp(farFog, 0.3); }
+// how you got there, in a word or two, and how fast
+const LINE = { y: 0, x: 0, n: 0 };
+function lineName() { const y = LINE.y / LINE.n, x = LINE.x / LINE.n; return (y > 42 ? 'High' : y < 25 ? 'Low' : 'Middle') + (x > 20 ? ' left' : x < -20 ? ' right' : ' centre'); }
+function districtStep(dt) {
+  LINE.y += P.p.y; LINE.x += P.p.x; LINE.n++; sinkStep(dt); if (!DST || P.p.z < DST.zGoal || mode !== 'play') return;
+  const t = P.time, k = 'D' + DI, old = save.best[k], way = lineName(), W = (save.ways = save.ways || {})[k] = (save.ways[k] || {}), fresh = !W[way], q = DISTRICTS[DI].medals.findIndex(m => t <= m); if (!(old <= t)) save.best[k] = +t.toFixed(2); if (!(W[way] <= t)) W[way] = +t.toFixed(2); persist();
+  DST.done = { t, line: way }; mode = 'clearing'; overT = 1.8; sfx.clear(); release(false); pop(t.toFixed(1) + ' s' + (q < 0 ? '' : '  ' + ['GOLD', 'SILVER', 'BRONZE'][q]), '#f0c64e', true); hint(way + (fresh ? ': a new way through. ' : '. ') + (old && old <= t ? 'Your best is ' + old.toFixed(1) + ' s.' : old ? 'New best time.' : 'Gold is ' + DISTRICTS[DI].medals[0] + ' s.'), 3);
+}
 function genStreet() {
+  if (MAP === MAPS.district) return genDistrict();
   const R = world.R; planStreet(genZ + 2600); const p = PATHS[secI], [name, L, turn, hw, lo, hi, kind, rise = 0] = p.d, z0 = genZ, first = secI === 0; world.genPal = [0, 2, 1][Math.floor(secI / 6) % 3]; secI++;
   const list = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] }, zs = first ? z0 - 30 : z0, len = first ? L + 30 : L, city = /^(crossing|plaza|site|fork|alley|highroad)$/.test(kind); let openZ = 0;
   const crumble = kind === 'crumble' ? 0.7 : 0.05;
@@ -1743,7 +1892,7 @@ function fallerPose(f) {
   const px = f.x - f.side * f.w / 2;
   const ox = f.side * f.w / 2, oy = f.h / 2;
   const c = Math.cos(th), s = Math.sin(th);
-  return { th, px, cx: px + ox * c - oy * s, cy: ox * s + oy * c };
+  return { th, px, cx: px + ox * c - oy * s, cy: ox * s + oy * c + (f.y0 || 0) };
 }
 function fallerMesh(f) {
   f.mesh = new THREE.Mesh(BOX, inkMat('#' + f.col.getHexString())); f.mesh.add(new THREE.Mesh(BOX, lineMat(0.06))); f.mesh.scale.set(f.w, f.h, f.d); f.mesh.traverse(o => { o.frustumCulled = false; }); scene.add(f.mesh);
@@ -1763,7 +1912,7 @@ function stepFallers(dt, fz, play) {
       f.angV += (1.3 * Math.sin(f.ang + 0.06) + 0.15) * dt; f.ang += f.angV * dt;
       if (FX() < dt * 6) puff(f.x - f.side * f.w / 2, 1, f.z + (FX() - 0.5) * f.d, 2.5, 1);
       if (f.ang >= Math.PI / 2 - 0.08) {
-        f.state = 2; if (f.mesh) { scene.remove(f.mesh); f.mesh = null; }
+        f.state = 2; if (f.bridge) { if (f.mesh) { scene.remove(f.mesh); f.mesh = null; } shake = Math.max(shake, 0.6); sfx.crash(); continue; } if (f.mesh) { scene.remove(f.mesh); f.mesh = null; }
         const pp = fallerPose(f), n = 5;
         for (let i = 0; i < n; i++) {
           const t = (i + 0.5) / n, x = pp.px - f.side * t * f.h, z = f.z + (FX() - 0.5) * f.d;
@@ -2081,9 +2230,9 @@ function planSwing(o) {
     if (s.z - s.hz > p.z + (PR.rmax || RMAX)) break;
     if (s.z + s.hz < p.z + 3) continue;
     const zc = clamp(iz, s.z - s.hz + 0.4, s.z + s.hz - 0.4);
-    if (s.side) { // a wall face on the street side
-      const fx = s.x - s.side * s.hx;
-      if (Math.abs(fx - p.x) > 32 || Math.sign(fx - p.x) !== s.side) continue;
+    const wsd = s.open ? Math.sign(s.x - p.x) || 1 : s.side; if (wsd) { // a wall face on the street side
+      const fx = s.x - wsd * s.hx;
+      if (Math.abs(fx - p.x) > 32 || Math.sign(fx - p.x) !== wsd) continue;
       const yc = clamp(iy, s.y - s.hy + 1.5, s.y + s.hy - 1.2);
       consider(fx, yc, zc, s, 'wall');
     }
@@ -2265,6 +2414,7 @@ function stepPlayer(dt) {
       p.z = Math.max(p.z, s.z - s.hz + 0.05);
       continue;
     }
+    if (s.boing) { if (vn < 0) v.addScaledVector(V3b.set(nx, ny, nz), -vn); boing(s, nx, ny, nz); continue; }
     if (vn < 0) {
       const headOn = nz < -0.6 && !(s.side === 0 && s.hy < 1.6);
       // clipping the very edge of a face slides you round it instead of stopping you
@@ -2331,7 +2481,7 @@ function stepCamera(dt) {
   V3.set(P.p.x - P.v.x * 0.03 * cs, P.p.y + (1.5 + Math.min(sp, 60) * 0.02) * cs * cu + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5; if (PR.pipe) { V3.x = clamp(V3.x, -14, 14); V3.y = Math.max(V3.y, pipeY(V3.x) + 2.2); }
   if (PR.run && WR.side) { V3.x -= WR.side * 2.6; V3.z += 1.6; }  if (PR.combo) { const a = chunkAt(V3.z), b = chunkAt(P.p.z), m = Math.min(a.hw, b.hw) - 1.1; V3.x = clamp(V3.x, -m, m); if (a.tube || b.tube) V3.y = Math.min(V3.y, 34); }
-  camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 4.4) : 4.5 * (PR === OLD ? 1 : Math.max(1, sp / 34))) * dt));
+  camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 3) : 4.5 * (PR === OLD ? 1 : Math.max(1, sp / 34))) * dt)); if (PR.combo) camClear();
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + (1.2 + clamp(P.v.y * 0.05, -2.5, 2)) * cs, P.p.z + 16);
   camLook.lerp(V3b, 1 - Math.exp(-6 * dt));
   { // keep the camera on the player's side of any building in between
@@ -2782,9 +2932,9 @@ function update(rdt) {
     }
     if (playKind === 'level' && P.p.z >= world.finish) { mode = 'clearing'; overT = 1.3; sfx.clear(); pop('CLEAR', '#f0c64e', true); release(false); }
   } else if (mode === 'dying') {
-    overT -= rdt; if (overT <= 0) { if (world.flow) backUp(); else finishRun(false); if (!noRender) renderer.render(scene, camera); return; }
+    overT -= rdt; if (overT <= 0) { if (PR.open) { falls++; const f = falls; startStreet(); falls = f; overT = 0.35; } else if (world.flow) backUp(); else finishRun(false); if (!noRender) renderer.render(scene, camera); return; }
   } else if (mode === 'clearing') {
-    P.v.y -= G * 0.3 * dt; P.p.addScaledVector(P.v, dt * 0.5); overT -= rdt; if (overT <= 0) { finishRun(true); if (!noRender) renderer.render(scene, camera); return; }
+    P.v.y -= G * 0.3 * dt; P.p.addScaledVector(P.v, dt * 0.5); overT -= rdt; if (overT <= 0) { if (world.flow) { startStreet(); return; } finishRun(true); if (!noRender) renderer.render(scene, camera); return; }
   }
   const fz = P.p.z;
   { const t0 = performance.now(); while (genZ < fz + 620) genNext(); const dt = performance.now() - t0; if (!(PROF.gen >= dt)) PROF.gen = dt; PF.gen = dt; }
@@ -2804,7 +2954,7 @@ function update(rdt) {
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
   safe(updateHud, rdt);
-  rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
+  farGoalStep(); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
 function groundCurve(fz) {
@@ -2877,7 +3027,7 @@ function updateHud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = 0.06;
   spdEl.firstChild.nodeValue = Math.round(sp);
   if (playKind === 'level') { progEl.style.width = (clamp(P.p.z / world.finish, 0, 1) * 100).toFixed(1) + '%'; distEl.textContent = fmtT(P.time); }
-  else if (world.flow) distEl.textContent = Math.round(P.maxZ) + ' m' + (falls ? '  ·  ' + falls + (falls > 1 ? ' falls' : ' fall') : ''); else distEl.textContent = Math.round(P.maxZ) + ' m' + (save.endless[P.skill] ? '  ·  best ' + save.endless[P.skill] : '');
+  else if (PR.open && DST) distEl.textContent = P.time.toFixed(1) + ' s  ·  ' + Math.max(0, Math.round(DST.zGoal - P.p.z)) + ' m to go'; else if (world.flow) distEl.textContent = Math.round(P.maxZ) + ' m' + (falls ? '  ·  ' + falls + (falls > 1 ? ' falls' : ' fall') : ''); else distEl.textContent = Math.round(P.maxZ) + ' m' + (save.endless[P.skill] ? '  ·  best ' + save.endless[P.skill] : '');
   altI.style.bottom = clamp(P.p.y / 60 * 100, 0, 100) + '%'; altB.textContent = Math.round(P.p.y) + ' m';
   altB.style.bottom = clamp(P.p.y / 60 * 100, 0, 100) + '%';
   skillW.style.setProperty('--m', P.meter.toFixed(1));
@@ -3009,6 +3159,7 @@ const CH = { v: 0, best: 0, wall: 0, wallT: 0 }; // speed chain
 const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movement, kept for checking the port
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
 const PROTOS = [
+  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
   { id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3030,10 +3181,10 @@ stepPlayer = dt => {
   }
   if (PR.light && !WR.side && !GR.on) v.y += G * PR.light * (P.glide ? 0.2 : 1) * dt;
   if (PR.combo) for (const f of FASTS) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const m = topSpeed() + 15; if (v.z < m && P.inv <= 0) v.z += Math.min(40, (m - v.z) * 2.4) * dt; break; }
-  if (PR.map === 'plunge') hillPull(dt);
+  if (PR.map === 'plunge' || PR.hill) hillPull(dt);
   const lid = PR.top || 34; if (PR.wall && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
   if (PR.run) { wallRun(dt); keepIn(); }
-  GR.on = false; oldStep(dt); if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
+  GR.on = false; oldStep(dt); if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
@@ -3054,7 +3205,7 @@ function drainStep(dt) {
 function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up; GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
 function roofStep(dt) {
   const p = P.p, v = P.v; if (P.rope || v.y > 7.5) return;
-  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (s.sink && !s.t) { s.t = 0.001; sfx.creak(); } if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
     p.y = t - 0.03; v.y = 0; GR.on = true; GR.pose = 'sprint'; GR.edge = s.z + s.hz; P.jumps = 2; { const m = topSpeed() + 4; if (v.z < m && P.inv <= 0) v.z += Math.min(30, (m - v.z) * 3) * dt; } groundGrab(17); return; }
 }
 /* wall run: touch a wall and you run along it, legs going, speeding up. Your legs tire. Fresh, you hold your height; tired, your feet slip and you slide down;
@@ -3062,7 +3213,7 @@ function roofStep(dt) {
 const WR = { side: 0, t: 0, cool: 0, held: false, n: 0, tired: 0, step: 0, chip: 0, d: 0 };
 const LEGS = 1.7, SWEET = [0.4, 0.68], SLIP = 0.68; // seconds on a wall from fresh to spent, the window for a perfect kick, when the feet go
 function wallFace(side, z, y) { // the wall you could run on here, if there is one at this height
-  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z + 0.5) break; if (s.side !== side || s.z + s.hz < z || y > s.y + s.hy - 0.8 || y < s.y - s.hy) continue; const f = s.x - side * s.hx; if (Math.abs(P.p.x - f) < 3.2) return f; } return null;
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z + 0.5) break; if ((s.side !== side && !s.open) || s.z + s.hz < z || y > s.y + s.hy - 0.8 || y < s.y - s.hy) continue; const f = s.x - side * s.hx; if (Math.abs(P.p.x - f) < 3.2) return f; } return null;
 }
 // you can't be carried into a side street: its far corner would stop you dead. Running a wall, you leap the gap and land on the next one
 function keepIn() {
@@ -3093,8 +3244,8 @@ function wallRun(dt) {
 }
 const lipAttach = attach; attach = t => { const lip = PR.roof && GR.on && GR.edge - P.p.z < 0.2 * Math.max(P.v.z, 30); lipAttach(t); if (lip) link('OFF THE LIP'); };
 // which street are you in? Only the walls on your own side of an island count, so a fork is two streets and not one wide one
-const oldLane = laneLim; laneLim = (z0, z1, o = LANE) => { if (!PR.combo) return oldLane(z0, z1, o); const x = P.p.x; let l = -48, r = 48; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z1) break; if (s.z + s.hz < z0 || s.side === 0) continue; const e = s.x - s.side * s.hx; if (s.side > 0) { if (e > x - 1) r = Math.min(r, e); } else if (e < x + 1) l = Math.max(l, e); } o.l = l; o.r = r; return o; };
-const oldFall = stepFallers; stepFallers = function stepFallers(dt, fz, play) { oldFall(PR.combo ? dt * 0.7 : dt, fz, play); /* slower, so you can read it */ stepMovers(dt, fz); };
+const oldLane = laneLim; laneLim = (z0, z1, o = LANE) => { if (!PR.combo) return oldLane(z0, z1, o); const x = P.p.x; let l = PR.open ? -88 : -48, r = -l; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > z1) break; if (s.z + s.hz < z0 || (s.side === 0 && !s.open)) continue; const sd = s.open ? (s.x - s.hx > x ? 1 : s.x + s.hx < x ? -1 : 0) : s.side; if (!sd || s.open && (P.p.y > s.y + s.hy || P.p.y < s.y - s.hy)) continue; const e = s.x - sd * s.hx; if (sd > 0) { if (e > x - 1) r = Math.min(r, e); } else if (e < x + 1) l = Math.max(l, e); } o.l = l; o.r = r; return o; };
+const oldFall = stepFallers; stepFallers = function stepFallers(dt, fz, play) { const up = PR.open ? fallers.filter(f => f.bridge && f.state === 1) : 0; oldFall(PR.combo ? dt * 0.7 : dt, fz, play); if (up) for (const f of up) if (f.state === 2) layBridge(f); /* slower, so you can read it */ stepMovers(dt, fz); };
 const oldPick = pickTarget; pickTarget = () => { oldPick(); if (PR.run && WR.side && !P.rope) P.target = null; }; // while you're on a wall, GRAB means kick off
 const oldPose = poseTargets; poseTargets = (name, t) => { if (name === 'surf') { const w = Math.sin(t * 5) * 0.08; setT({ aLx: -0.2, aLz: 1.35 + w, eL: -0.3, aRx: -0.2, aRz: -1.2 + w, eR: -0.35, lLx: -0.95, lLz: 0.25, kL: 1.25, lRx: -0.15, lRz: -0.25, kR: 1.0, tx: 0.35, tz: -inp.jx * 0.45 }); return; }
   if (name !== 'sprint' && !(PR.run && WR.side)) return oldPose(name, t); const sl = PR.run && WR.side ? clamp((WR.tired - SLIP) / (1 - SLIP), 0, 1) : 0; if (sl > 0) { const j = Math.sin(t * 31); setT({ aLx: -2.3 + j * 0.5, aLz: 0.9, eL: -0.6, aRx: -2.0 - j * 0.5, aRz: -0.9, eR: -0.6, lLx: -0.9 + j * 0.45, kL: 0.5, lRx: 0.35 - j * 0.45, kR: 0.3, tx: -0.35 - sl * 0.3 }); return; } // feet going, arms out, leaning back
@@ -3173,12 +3324,20 @@ function streakFeel(dt) { // once a picture: glow, wind, hum
     SK.humG.gain.setTargetAtTime(play ? c * c * 0.11 + (SK.ready ? 0.05 : 0) : 0, t, 0.15); SK.hum.frequency.setTargetAtTime(55 * Math.pow(2, NOTES[CH.v] / 24) * (1 + SK.flash * 0.06), t, 0.08); }
   trailStep(dt);
 }
+// nothing solid may come between you and the camera: it slides in closer instead
+function camClear() {
+  const a = P.p, b = camPos; let k = 1;
+  for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > a.z + 1) break; if (s.thin || s.gone || s.hx < 0.8 || s.z + s.hz < b.z - 1) continue; let t0 = 0, t1 = 1, ok = true;
+    for (let j = 0; j < 3; j++) { const o = j === 0 ? a.x : j === 1 ? a.y + 0.6 : a.z, d = (j === 0 ? b.x : j === 1 ? b.y : b.z) - o, c = j === 0 ? s.x : j === 1 ? s.y : s.z, h = (j === 0 ? s.hx : j === 1 ? s.hy : s.hz) + 0.35; if (Math.abs(d) < 1e-6) { if (Math.abs(o - c) > h) { ok = false; break; } continue; } let p = (c - h - o) / d, q = (c + h - o) / d; if (p > q) { const w = p; p = q; q = w; } if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) { ok = false; break; } }
+    if (ok && t0 > 0) k = Math.min(k, t0); }
+  if (k < 1) { k = Math.max(0.3, k); b.set(a.x + (b.x - a.x) * k, a.y + 0.6 + (b.y - a.y - 0.6) * k, a.z + (b.z - a.z) * k); }
+}
 /* ---------- a run: no levels, no waiting. Fall and you're back on a rope at the next knob ---------- */
-function setMap() { MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; }
+function setMap() { MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge || PR.hill ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; groundMat.uniforms.uOpen.value = PR.open ? 1 : 0; }
 function startStreet() { setMap(); playKind = 'street'; streetReset(); secI = 0; resetWorld({ endless: false, flow: true, seed: 5, pal: 0, def: { d: 0, rain: 1, assist: 0.5, theme: 'city', chunks: [] } }); P.skill = save.eskill || 'dash'; falls = 0; CH.v = 0; WR.side = 0; WR.tired = 0; Object.assign(SK, { n: 0, fill: 0, ready: false, slow: 0, ring: 0, bank: 0 }); streakBar(); beginPlay(); hint(PR.line, 5); }
 let falls = 0;
 function backUp() { // hang from the next knob ahead
-  const a = anchors.find(a => a.z > P.p.z + 6 && a.y > 20 && !a.gone); const t = P.time, m = P.maxZ, k = P.meter, h = P.hits, n = P.perfect; falls++; loseStreak(); WR.side = 0; WR.tired = 0;
+  const free = a => !solids.some(s => s.z - s.hz < a.z + 80 && s.z + s.hz > a.z - 4 && Math.abs(s.x - a.x) < s.hx + 4 && s.y + s.hy > 12 && s.y - s.hy < 40), nx = anchors.filter(a => a.z > P.p.z + 6 && a.z < P.p.z + 400 && a.y > 20 && !a.gone), a = nx.find(free) || nx[0]; /* never facing a wall */ const t = P.time, m = P.maxZ, k = P.meter, h = P.hits, n = P.perfect; falls++; loseStreak(); WR.side = 0; WR.tired = 0;
   for (const o of anchors) o.start = o === a; oldSpawn(); Object.assign(P, { time: t, maxZ: m, meter: k, hits: h, perfect: n }); P.v.z = 30; projReset(); mode = 'ready'; overT = 0.35; timeScale = 1; $('swapN').textContent = PR.name;
 }
 function protoList() { $('pList').innerHTML = PROTOS.map((q, i) => '<button class="card" data-pr="' + i + '"><span class="n">' + 'ABCDEFG'[i] + '</span><b>' + q.name + '</b><span class="t">' + q.line + '</span></button>').join(''); $('skRow').innerHTML = Object.keys(SKILLS).map(k => '<button class="mb' + (k === (save.eskill || 'dash') ? ' sel' : '') + '" data-sk="' + k + '">' + SKILLS[k].name + '</button>').join(''); $('lkRow').innerHTML = LOOKS.map(l => '<button class="mb' + (l.id === LK.id ? ' sel' : '') + '" data-lk="' + l.id + '">' + l.name + '</button>').join(''); $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off'; $('mView').textContent = save.fp ? 'Camera: first person' : 'Camera: behind'; $('pResume').style.display = mode === 'paused' ? '' : 'none'; }
@@ -3194,7 +3353,7 @@ const LK = { defs: {}, made: {}, on: null, id: 'ink', want: 'ink', tier: 0 };
 window.CitySwing = { style(d) { LK.defs[d.id] = d; } };
 const sfx0 = Object.assign({}, sfx);
 const lookKit = { THREE, scene, camera, renderer, UB, BGL, J, hero, heroParts, ground, field, pipeMesh, time: groundMat.uniforms.uTime, sfx, tone, noise, BOX, RED, rope, U,
-  get solids() { return solids; }, get anchors() { return anchors; }, get decorW() { return decorW; }, get chunks() { return chunks; }, get debris() { return debris; }, get pickups() { return pickups; }, get sinkers() { return sinkers; }, get fallers() { return fallers; }, get camPos() { return camPos; }, get player() { return P; }, get movers() { return MOV; }, get fast() { return FASTS; }, get gold() { return SK.gold; }, get sun() { return groundMat.uniforms.uSh.value; }, get flat() { return MAP === MAPS.street; }, get tier() { return LK.tier; }, pathAt, bend };
+  get solids() { return solids; }, get anchors() { return anchors; }, get decorW() { return decorW; }, get chunks() { return chunks; }, get debris() { return debris; }, get pickups() { return pickups; }, get sinkers() { return sinkers; }, get fallers() { return fallers; }, get camPos() { return camPos; }, get player() { return P; }, get movers() { return MOV; }, get fast() { return FASTS; }, get gold() { return SK.gold; }, get sun() { return groundMat.uniforms.uSh.value; }, get flat() { return MAP === MAPS.street; }, get tier() { return LK.tier; }, openU: groundMat.uniforms.uOpen, goal: DSTG, pathAt, bend };
 const inkThings = [BP, BPR, AP, APK, DP, PP, DEC, DECW, SINK, RS].flatMap(p => [p.m, p.o]).concat(Object.values(heroParts));
 function useLook(id) {
   const d = LK.defs[id]; if (LK.on) { LK.on.show(false); LK.on = null; } Object.assign(sfx, sfx0);
@@ -3224,13 +3383,14 @@ resize();
 /* ---------- boot ---------- */
 function boot(data) {
   if (data && data.save) mergeSave(data.save);
-  const want = PROTOS.findIndex(q => q.id === (location.hash.slice(1) || save.proto)); applySkin(save.skin); refreshMenus(); startMenuWorld(); setProto(Math.max(0, want), true); if (save.look && save.look !== 'ink') setLook(save.look); if (location.hash.length > 1 && want >= 0) startStreet();
+  const want = PROTOS.findIndex(q => q.id === (location.hash.slice(1) || save.card && save.proto)); applySkin(save.skin); refreshMenus(); startMenuWorld(); setProto(Math.max(0, want), true); if (!save.card || save.look && save.look !== 'ink') { const l = save.card ? save.look : 'cardboard'; save.card = 1; setLook(l); } // Cardboard and the district once for everyone, then whatever you picked
+ if (location.hash.length > 1 && want >= 0) startStreet();
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 scene.traverse(o => { o.frustumCulled = false; });
 artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
-window.__cs = { PROTOS, OLD, SK, WR, GR, setLook, useLook, LK, U, camera, renderer, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { PROTOS, OLD, SK, WR, GR, setLook, useLook, LK, U, camera, renderer, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>

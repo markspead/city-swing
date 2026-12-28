@@ -23,6 +23,8 @@ export const RJ = { up: 21, late: 0.12, early: 0.12, hold: 0.3 };
 export const SLIDE = { min: 32, warn: 38, foot: 0.5, free: 0.4, drag: 2, bite: 34, lift: 220 };
 export const EDGE = { over: 1.2, ahead: 0.13, max: 20, side: 2.4, fast: 27 };
 export const WALLS = { legs: 3.4, back: 0.5, sweet: [0.45, 1.0], row: 1.8, gain: 14, turn: 0.6, slip: 0.68 };
+// skis: how much of the speed he lands with stays, what the snow takes in a second (stick forward, free, back), the jump, the banked edge
+export const SKI = { stand: 0.5, keep: 0.75, top: 122, tuck: 0.0011, glide: 0.0020, brake: 0.0075, stick: 5, hug: 0.6, hard: 14, jump: 19, fall: 0.7, soft: 7, bank: 5, push: 150, power: 10 };
 export const PICK = { reach: 5, size: 2, fly: 0.16, power: 40 };
 export const HARD = { need: 3, grace: 1 };
 export const SMASH = { off: 1, through: 1.3 };

@@ -14,7 +14,7 @@ export function body(m) {
     const s2 = v.len(), vmax = lerp(SPD.cap, RUSH.cap, RUS.w); if (s2 > vmax) v.scale(vmax / s2); const r = BODY.r; P.kickT -= dt;
     for (let i = W.lo; i < W.hi; i++) { const s = S[i], turned = W.bent && W.enter(s, p, v); const over = touch(s, dt, r); if (turned) W.leave(s, p, v); if (over) return; }
     leanOn(); ropeHolds();
-    { const low = W.ground(p.x, p.z) + (P.rope || SL.off < 0.4 && v.y > 0 ? SLIDE.foot - 0.1 : BODY.stand); if (p.y < low) { p.y = low; m.die('FELL'); } }
+    { const low = W.ground(p.x, p.z) + (P.rope || SL.off < 0.4 && v.y > 0 ? SLIDE.foot - 0.1 : BODY.stand); if (p.y < low && !(W.ski && !P.rope && m.onSnow(p.x, p.z))) { p.y = low; m.die('FELL'); } }
   }
   function touch(s, dt, r) { // one box. On a bend the world hands him over as the box sees him, so a turned box is met exactly
     const v = P.v, p = P.p; { if (Math.abs(p.z - s.z) > s.hz + r || Math.abs(p.x - s.x) > s.hx + r) return; const sy = s.y + W.lift(s, p.z); if (Math.abs(p.y - sy) > s.hy + r) return;
@@ -46,7 +46,7 @@ export function body(m) {
     for (const f of W.fast) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const q = m.topSpeed() + 15; if (v.z < q && P.inv <= 0) v.z += Math.min(40, (q - v.z) * 2.4) * dt; break; }
     if (W.hill) m.hillPull(dt); m.roofPress(dt); if (!P.rope) { if (SL.on && SL.roof) RP.coy = 0; SL.on = false; SL.off += dt; if (SL.off > 0.25) SL.t = 0; }
     if (W.wind) m.windStep(dt); if (air) m.toRoad(); m.edgeEase(dt); m.wallRun(dt); m.keepIn();
-    GR.on = false; AR.on = air && !WR.side && !P.rope; move(dt); AR.on = false; m.roofStep(dt); m.sinkStep(dt); if (W.goal && p.z >= W.goal.z && m.mode === 'play') { m.mode = 'clearing'; m.release(false); m.say('finish', P.time); }
+    GR.on = false; AR.on = air && !WR.side && !P.rope; move(dt); AR.on = false; m.roofStep(dt); if (W.ski && P.alive) m.skiStep(dt); m.sinkStep(dt); if (W.goal && p.z >= W.goal.z && m.mode === 'play') { m.mode = 'clearing'; m.release(false); m.say('finish', P.time); }
     GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   };
   // chimneys that fall across the way

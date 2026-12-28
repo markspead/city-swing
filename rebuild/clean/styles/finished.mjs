@@ -53,7 +53,7 @@ export function finished(THREE, look, has) { // has: the areas that have a baked
     L.U.uGy.value = W.land(p.z); L.frame(dt, { z: p.z, ready: view.ready });
   };
   const ring = r => { const o = r.art = { x: r.x, y: r.y, z: r.z, X: r.X, Y: r.Y, Z: r.Z, Y0: E.W.land(r.z), hit: r.hit }, a = {}, b = {}, w = E.W.wind; w.at(r.z - 1, a); G.way(r.z - 1, a); w.at(r.z + 1, b); G.way(r.z + 1, b); const x = b.X - a.X, y = b.Y - a.Y, z = b.Z - a.Z, l = Math.hypot(x, y, z); o.tx = x / l; o.ty = y / l; o.tz = z / l; return o; };
-  const rc = []; F.ropeColor = (a, b) => { if (a) { rc[0] = a; rc[1] = b; } if (L && rc[0]) [L.U.uRa, L.U.uRb].forEach((u, i) => { const c = new THREE.Color(rc[i]); u.value.set(...[c.r, c.g, c.b].map(v => v * v * (v * 0.305306 + 0.682171) + v * 0.012523)); }); };
+  const rc = []; F.ropeColor = (a, b, r) => { if (a) { rc[0] = a; rc[1] = b; rc[2] = r; } if (L && L.ropeSize) L.ropeSize(rc[2]); if (L && rc[0]) [L.U.uRa, L.U.uRb].forEach((u, i) => { const c = new THREE.Color(rc[i]); u.value.set(...[c.r, c.g, c.b].map(v => v * v * (v * 0.305306 + 0.682171) + v * 0.012523)); }); };
   F.rope = (points, gold) => L.ropeLine(points, gold); F.moved = () => { if (L) { dirty = true; L.shadows(); } };
   return F;
 }

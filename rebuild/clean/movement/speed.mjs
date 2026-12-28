@@ -1,6 +1,6 @@
 // Momentum. While he chains, the air takes almost nothing; stop chaining and it takes it back. A long dive is the comeback. And the speed power-up.
 import { clamp, lerp } from './math.mjs'; import { SPD, DIVE, RUSH, ROLL, POW, WIDE, CLEAN } from './settings.mjs';
-const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
+const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash', 'SKI LANDING': 'ski' };
 export const deepOf = drop => { const q = clamp((drop - DIVE.from) / (DIVE.full - DIVE.from), 0, 1); return q * q * (3 - 2 * q); };
 export function speed(m) {
   const { P, W, CH, SK, BO, RUS, ROL, GR, WR, CW, AR } = m;
@@ -13,6 +13,7 @@ export function speed(m) {
   m.powerMove = why => { if (CH.v > 0 && BO.last !== MOVES[why]) m.link(why); else { BO.last = MOVES[why]; m.say('power', why); } };
   m.reachK = () => clamp(P.v.len() / SPD.reach, 1, 1.45);
   m.airDrag = sp => { // how much of his speed the air takes in a second
+    if (m.SN.on) return m.skiDrag(sp);
     if (!P.rope && AR.on && m.inp.jy < -0.35) return SPD.thick * sp;
     const k = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / lerp(SPD.full, RUSH.full, RUS.w), 0, 1)), o = Math.max(0, sp - lerp(lerp(SPD.soft, DIVE.soft, BO.dive > 0 ? BO.deep : P.v.y < -20 ? deepOf(BO.drop) : 0), RUSH.soft, RUS.w)) / 30; return lerp(SPD.thick, SPD.thin, k) * sp + o * o * 0.5;
   };

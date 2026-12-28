@@ -2310,7 +2310,7 @@ function finished(THREE, look, has) { // has: the areas that have a baked finish
     const R = W.rush && !(view.m.RUS.taken && view.m.rushSeen === W.rush && view.m.RUS.w <= 0) ? W.rush : null; if (R !== seen.rush) { seen.rush = R; if (R) { const o = spot({ x: R.x, z: R.z }); o.y = R.Y - o.Y; o.floor = 0; L.rushSet(o); } else L.rushSet(null); } if (R) L.rushFrame(dt, p.z, !!view.m.RUS.taken);
     const w = W.wind; if (w !== seen.wind) { seen.wind = w; L.windSet(w ? { rings: W.rings.filter(r => r.sec === cur).map(ring), at: (z, o) => { w.at(z, o); }, z0: w.from, z1: w.to } : null); if (w) for (const r of W.rings) if (r.sec === cur) r.art.r = r; }
     if (w || view.m.WD.t > 0) { let next = null; for (const r of W.rings) if (r.art) { r.art.hit = r.hit; if (!next && !r.hit && r.z > p.z) next = r.art; } const t = view.m.WD.t; L.windFrame(dt, { next, z: p.z, k: t / 3, left: t, back: view.back(back), vel: view.vel(vel), bank: view.bank || 0 }); }
-    { const R = cur.spec.ski, k = L.U.uSki.value; if (R) k.set(R.runs[0].from, R.runs[R.runs.length - 1].to, R.runs[0].half); else if (k.z) k.set(0, 0, 0); } // the snow one can ski on
+    if (L.U.uSki) { const R = cur.spec.ski, k = L.U.uSki.value; if (R) k.set(R.runs[0].from, R.runs[R.runs.length - 1].to, R.runs[0].half); else if (k.z) k.set(0, 0, 0); } // the snow one can ski on
     if (parts.get('avalanche') === 'here') { const A = view.m.AV; if (A.on) { const s = A.sec, c = s.chase; L.slide({ at: rolls(s, c), z: A.z, x: 0, half: c.half, s: Math.min(1, 0.7 + A.t * 0.3), t: A.t }); } else if (F.slid) L.slide(null); F.slid = A.on; }
     bits.length = 0; for (const b of view.bits) bits.push(b); L.loose(bits);
     L.U.uGy.value = W.land(p.z); L.frame(dt, { z: p.z, ready: view.ready });

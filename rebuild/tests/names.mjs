@@ -1,0 +1,4 @@
+// No piece name stands in two finished sets that can be loaded together: the one that loads last would draw both, and which one that is changes from visit to visit
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../art/cardboard'), seen = {}; let bad = 0;
+for (const f of fs.readdirSync(dir).filter(f => /^finish-/.test(f))) { const box = {}; new Function('window', fs.readFileSync(path.join(dir, f), 'utf8'))(box); for (const n of Object.keys(Object.values(box.WhiplineArt)[0].json.pieces)) { if (seen[n]) { bad++; console.log('TWICE', n, seen[n], f); } seen[n] = f; } }
+console.log(bad ? 'BAD, ' + bad + ' names twice' : 'good, ' + Object.keys(seen).length + ' names, each once'); process.exit(bad ? 1 : 0);

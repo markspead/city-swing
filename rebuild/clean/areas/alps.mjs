@@ -57,7 +57,7 @@ export const ALPS = {
   pieces: [
     { kit: 'put', at: ROCK.map(solid) },
     { kit: 'set', at: [
-      ['mt_arch', 2, 0, 104, 0, 1], ['mt_curtain', 2, 23, 104, 0, 1],
+      ['mt_vault', 2, 0, 104, 0, 1], ['mt_curtain', 2, 23, 104, 0, 1],
       ...tower(-2, 206, 2),
       ['mt_fin', 15, -20, 292, 0, 1], ['mt_fin', -7, -20, 292, 2, 1], ['mt_beam', 4, 22, 290, 0, 0.6],
       ['mt_overhang', 17, 58, 452, 0, 0.75], ['mt_mast', 62, 72, 346, 0, 1.3],

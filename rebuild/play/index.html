@@ -1259,12 +1259,12 @@ return { default: $d }; })();
 // How high the land lies along each place outside the city: [metres on, height]. Every place goes through several levels, with space above and below him. A place on open water stays level.
 const HEIGHTS = {
   canyon: [[0, 0], [250, -16], [430, -92], [740, -98], [950, -30], [1090, -36], [1260, -112]], gorge: [[0, 0], [260, -8], [390, -62], [690, -68], [820, -120], [1100, -126], [1230, -176]], arches: [[0, 0], [310, 23], [470, 20], [680, -16], [920, -18], [1160, 16], [1300, 10]],
-  ridge: [[0, 0], [270, 46], [430, 42], [610, -12], [780, 4], [1010, 70], [1130, 65], [1330, 11]], slope: [[0, 0], [130, -4], [400, -100], [500, -92], [790, -210], [880, -200], [1230, -326]], cable: [[0, 0], [310, -112], [640, -120], [850, -46], [1010, -88], [1300, 0]],
+  ridge: [[0, 0], [270, 34], [430, 32], [610, -9], [780, 3], [1010, 52], [1130, 49], [1330, 8]], slope: [[0, 0], [130, -4], [400, -100], [500, -92], [790, -210], [880, -200], [1230, -326]], cable: [[0, 0], [310, -112], [640, -120], [850, -46], [1010, -88], [1300, 0]],
   treetops: [[0, 0], [270, 25], [460, -30], [780, -23], [980, 35], [1130, 31], [1330, -22]], river: [[0, 0], [240, -6], [350, -58], [620, -64], [730, -116], [990, -122], [1100, -172], [1300, -178]], temple: [[0, 0], [320, -58], [620, -62], [940, 24], [1210, 62]],
   halls: [[0, 0], [320, -74], [580, -62], [900, -136], [1180, -124]], stream: [[0, 0], [280, -44], [560, -62], [840, -124], [1240, -152]], shaft: [[0, 0], [130, 0], [1190, 236], [1310, 240]],
   docks: [[0, 0], [110, 0], [380, -41], [800, -43], [1090, 0], [1300, 0]], stacks: [[0, 0], [300, 54], [500, 46], [720, -42], [980, -34], [1230, 30]],
   ribs: [[0, 0], [230, 26], [440, -8], [680, 30], [890, -12], [1130, 25], [1310, 2]], sunken: [[0, 0], [330, -96], [700, -104], [980, -20], [1250, -62]], under: [[0, 0], [330, -62], [680, -66], [1010, 6], [1200, 6]],
-  coral: [[0, 0], [310, -84], [550, -74], [820, 14], [990, 4], [1250, -84]], wrecks: [[0, 0], [350, -73], [690, -66], [1000, -6], [1240, -31]], trench: [[0, 0], [440, -137], [800, -143], [1250, -25]],
+  coral: [[0, 0], [310, -59], [550, -52], [820, 10], [990, 3], [1250, -59]], wrecks: [[0, 0], [350, -36], [690, -33], [1000, -3], [1240, -16]], trench: [[0, 0], [440, -82], [800, -86], [1250, -15]],
   airships: [[0, 0], [310, 92], [510, 82], [770, -24], [1010, 62], [1250, 42]], gears: [[0, 0], [330, -66], [590, -54], [910, 54], [1240, 42]], tower: [[0, 0], [120, 0], [1190, 246], [1310, 252]]
 };
 const LEVEL = ['harbor']; // open sea
@@ -1556,7 +1556,7 @@ const MEDALS = {
   'arches-taller': [14.8, 15.5, 18],
   'arches-low': [15.9, 17, 20.5],
   'arches-islands': [15.2, 17, 21.5],
-  'ridge': [20.7, 24.5, 28],
+  'ridge': [20.8, 22, 29.5],
   'ridge-climb': [16.3, 17, 19.5],
   'ridge-thread': [16.1, 16.6, 19],
   'ridge-sides': [16.7, 17.5, 20.5],
@@ -1631,17 +1631,17 @@ const MEDALS = {
   'under-slalom': [12.3, 13, 15.5],
   'under-lifts': [12.5, 14, 16],
   'under-bounce': [12.4, 14, 15],
-  'coral': [19.6, 22.5, 31],
+  'coral': [21.1, 23, 26],
   'coral-trail': [15.6, 16.1, 17.5],
   'coral-bounce': [15.1, 15.6, 19.5],
   'coral-wind': [13.9, 15, 16.5],
   'coral-thread': [15.4, 16, 17.5],
-  'wrecks': [27.2, 27.7, 31.5],
+  'wrecks': [21.4, 28, 30],
   'wrecks-islands': [14.6, 15.5, 17],
   'wrecks-cranes': [15.3, 16, 17.5],
   'wrecks-gates': [15.1, 17, 20.5],
   'wrecks-taller': [15.5, 16, 17.5],
-  'trench': [17.7, 20, 25],
+  'trench': [18.3, 22, 23],
   'trench-drop': [12.8, 13.5, 16],
   'trench-needles': [12.8, 14, 16.5],
   'trench-fast': [13.1, 14, 18.5],
@@ -2293,6 +2293,7 @@ function createFace(THREE, page, o) { // o: save, styles, make(style), medals, o
   // which of the drawn thumb places a press belongs to. Generous round the buttons; on the stick's side the stick comes to the thumb
   F.zone = (x, y) => { const Z = ui.zones, k = F.K; if (!Z || !ui.size) return null; { const b = Z.side, a = x / k - b.x, c = y / k - b.y; if (Math.abs(a) < b.w + 14 && c > -b.h - 26 && c < b.h + 4) return { what: 'side', way: a < 0 ? -1 : 1 }; } let best = null, d = 1.4; for (const what of ['grab', 'power']) { const z = Z[what], q = Math.hypot(x / k - z.x, y / k - z.y) / z.r; if (q < d) { d = q; best = { what }; } } if (best) return best; const s = Z.stick, r = s.r * k * 0.9; if (Math.hypot(x / k - s.x, y / k - s.y) < s.r * 1.6) return { what: 'stick', x: s.x * k, y: s.y * k, r }; return (x / k < ui.size.W / 2) === (s.x < ui.size.W / 2) ? { what: 'stick', x, y, r } : null; };
   // the save as text, to take to another device. The one page of plain letters there is, because it has to be copied and pasted
+  F.tell = text => { const n = document.createElement('div'); n.className = 'note'; n.innerHTML = '<div><b></b><br><button>Close</button></div>'; n.querySelector('b').textContent = text; n.querySelector('button').onclick = () => n.remove(); document.body.appendChild(n); };
   F.code = (text, take) => { const n = document.createElement('div'); n.className = 'note'; n.innerHTML = '<div><b>Save code</b><br>Copy it to keep it. Paste one here to load it. The better result always stays.<textarea spellcheck="false"></textarea><button>Load</button><button>Copy</button><button>Close</button><span></span></div>'; const t = n.querySelector('textarea'), [a, b, c] = n.querySelectorAll('button'), say = n.querySelector('span'); t.value = text; document.body.appendChild(n); t.focus(); t.select(); a.onclick = () => { if (take(t.value)) location.reload(); else say.textContent = 'That is not a save code.'; }; b.onclick = () => { t.select(); const no = () => { say.textContent = 'Copy it by hand.'; }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => { say.textContent = 'Copied.'; }, no); else no(); }; c.onclick = () => n.remove(); };
   return F;
 }
@@ -2330,13 +2331,37 @@ function createGhost(THREE) {
   return G;
 }
 return { createGhost }; })();
-/* clean/shell/main.mjs */ const $67 = (() => { const { createMovement } = $10; const { createWorld } = $15; const { SECTIONS } = $36; const { LOOKS } = $37; const { wardrobe } = $39; const { CHAIN, LEVELS, beyond } = $40; const { level, medals, nextBuilt, OURS } = $42; const { STYLES } = $53; const { createSave } = $54; const { createCamera } = $55; const { createControls } = $56; const { createSound } = $57; const { createHero } = $58; const { createRope } = $59; const { createStage } = $60; const { createFace } = $63; const { createHud } = $64; const { createGhost } = $66; const { tall } = $62;
+/* clean/shell/runs.mjs */ const $67 = (() => { 
+// Keeps his best run of every level on this device: every input as it came, so a check can fly it again to the last digit, and the way he took, twenty times a second, so it can be raced as a ghost.
+// The list comes out as one file. tests/record.mjs reads the inputs of it (RUNS=), tests/track.mjs turns one run into a ghost.
+const GAP = 0.05, n = (v, d) => Math.round(v * d) / d, b64 = a => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+function createRuns(build) {
+  let db = null, cur = null; const R = {}, open = new Promise(ok => { try { const q = indexedDB.open('whipline-runs', 1); q.onupgradeneeded = () => q.result.createObjectStore('best', { keyPath: 'key' }); q.onsuccess = () => { db = q.result; ok(db); }; q.onerror = () => ok(null); } catch (e) { ok(null); } });
+  const ask = (mode, f) => open.then(() => new Promise(ok => { if (!db) { ok(null); return; } try { const q = f(db.transaction('best', mode).objectStore('best')); q.onsuccess = () => ok(q.result ?? true); q.onerror = () => ok(null); } catch (e) { ok(null); } }));
+  // a run starts: what: { key, id, skill, hard, wait, seed }
+  R.start = what => { cur = what.key ? { ...what, dt: [], x: [], y: [], b: [], rows: [], next: 0 } : null; };
+  // one picture: called right before the movement takes the inputs
+  R.input = (dt, i) => { if (!cur) return; cur.dt.push(dt); cur.x.push(i.x); cur.y.push(i.y); cur.b.push((i.grab ? 1 : 0) | (i.skill ? 2 : 0) | (i.press ? 4 : 0) | (i.let ? 8 : 0) | (i.side === 1 ? 16 : i.side === -1 ? 32 : i.side === 2 ? 48 : 0)); if (cur.dt.length > 60000) cur = null; };
+  // and after it
+  R.at = (m, last) => { if (!cur) return; const P = m.P, q = P.rope; while (P.time > 0 && (P.time >= cur.next - 1e-9 || last)) { cur.rows.push([n(P.p.x, 100), n(P.p.y, 100), n(P.p.z, 100), n(P.v.x, 10), n(P.v.y, 10), n(P.v.z, 10), q ? m.SL.on ? 2 : 1 : m.WR.side ? m.WR.side > 0 ? 3 : 4 : m.GR.on ? m.ROL.t > 0 ? 6 : 5 : P.dashT > 0 ? 7 : 0, ...(q ? [n(q.px, 10), n(q.py, 10), n(q.pz, 10)] : [])]); cur.next += GAP; if (last) break; } };
+  // he arrived. Only a better one replaces what is there
+  R.done = async time => { const c = cur; cur = null; if (!c) return false; const old = await ask('readonly', s => s.get(c.key)); if (old && old.time <= time) return false;
+    const { dt, x, y, b, rows, next, ...head } = c; return !!await ask('readwrite', s => s.put({ ...head, time, build, on: new Date().toISOString().slice(0, 16), n: dt.length, dt: b64(new Float64Array(dt)), jx: b64(new Float64Array(x)), jy: b64(new Float64Array(y)), fl: b64(new Uint8Array(b)), gap: GAP, rows })); };
+  R.all = () => ask('readonly', s => s.getAll()).then(l => Array.isArray(l) ? l : []);
+  // the file, on a phone through its own share sheet, on a computer as a download. Says how many runs went into it
+  R.out = async () => { const list = await R.all(); if (!list.length) return 0; const text = JSON.stringify({ game: 'whipline', build, runs: list }), name = 'whipline-runs-' + new Date().toISOString().slice(0, 10) + '.json', file = typeof File === 'function' ? new File([text], name, { type: 'application/json' }) : null;
+    if (navigator.maxTouchPoints > 1 && file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return list.length; } catch (e) { if (e.name === 'AbortError') return -1; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); return list.length; };
+  return R;
+}
+return { createRuns }; })();
+/* clean/shell/main.mjs */ const $68 = (() => { const { createMovement } = $10; const { createWorld } = $15; const { SECTIONS } = $36; const { LOOKS } = $37; const { wardrobe } = $39; const { CHAIN, LEVELS, beyond } = $40; const { level, medals, nextBuilt, OURS } = $42; const { STYLES } = $53; const { createSave } = $54; const { createCamera } = $55; const { createControls } = $56; const { createSound } = $57; const { createHero } = $58; const { createRope } = $59; const { createStage } = $60; const { createFace } = $63; const { createHud } = $64; const { createGhost } = $66; const { tall } = $62; const { createRuns } = $67;
 // Puts the parts together: the world, the movement, the camera, the picture, the sound, the thumbs. This is the only file that knows them all.
         
-         
+          
 const THREE = window.THREE, page = document.getElementById('game'), canvas = document.getElementById('view'), save = createSave(window.localStorage, medals('city', 0)), ask = new URLSearchParams(location.search), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.outputEncoding = THREE.LinearEncoding; renderer.toneMapping = THREE.NoToneMapping; let sharp = Math.min(2, devicePixelRatio || 1); renderer.setPixelRatio(sharp);
-const sound = createSound(), stage = createStage(THREE, renderer, LOOKS), cam = createCamera(), hero = createHero(THREE), rope = createRope(THREE), hud = createHud(page), ghost = createGhost(THREE), fit = wardrobe(THREE, hero.J); stage.scene.add(hero.root, ghost.root, fit.root);
+const sound = createSound(), stage = createStage(THREE, renderer, LOOKS), cam = createCamera(), hero = createHero(THREE), rope = createRope(THREE), hud = createHud(page), ghost = createGhost(THREE), fit = wardrobe(THREE, hero.J), runs = createRuns(document.lastModified); stage.scene.add(hero.root, ghost.root, fit.root);
 let what = null, dashes = 0, taps = null, room = null, calm = false, top = 0, chain = 0, key = ''; let game = null, W = null, id = null, mode = 'menu', style = null, wait = 0, t = 0, last = 0, start = 0, beat = 0, warm = 0; const D = { x: 0, y: 0, z: 0 }, hand = new THREE.Vector3(), vel = new THREE.Vector3(), q = {}, styles = {}, V = new THREE.Vector3();
 const running = () => mode === 'play' || mode === 'ready', kept = () => face ? face.ui.save : save.data, dress = k => { if (!STYLES[k]) k = 'cardboard'; style = styles[k] ||= STYLES[k].make({ THREE }); for (const j of Object.values(hero.J)) for (const c of [...j.children]) if (c.isMesh) j.remove(c); style.hero(hero.J); stage.setStyle(style, hero); string(); fit.again(); clothes(); };
 const clothes = () => { const S = kept(), id = S.outfit || 'original'; fit.wear(id, (S.colors || {})[id]); }; // what he has on, in the colours he picked
@@ -2349,7 +2374,7 @@ const settings = () => { const q = kept().set; C.invert = q.invert !== false; C.
 // what was pressed in the interface. Only load, again, leave, pause and resume change a run
 function pressed(t, d) {
   if (t === 'load') { if (d.kind === 'level') { Object.assign(d, nextBuilt(d.area, d.level)); ui.save.next = { area: d.area, level: d.level }; save.keep(ui.save); } load(d); } else if (t === 'again') load(what); else if (t === 'leave') home(); else if (t === 'pause') { mode = 'paused'; C.release(); sound.sleep(); } else if (t === 'resume') { settings(); mode = ui.state.ready ? 'ready' : 'play'; last = 0; C.clear(); C.hold(); }
-  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); clothes(); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (game) stage.setWorld(W); } string(); clothes(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); clothes(); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (game) stage.setWorld(W); } string(); clothes(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'runs') runs.out().then(n => { if (n >= 0) face.tell(n ? n === 1 ? 'Your best run of 1 level is in the file.' : 'Your best runs of ' + n + ' levels are in the file.' : 'No runs yet. The best run of each level is kept from now on.'); }); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
 }
 face = createFace(THREE, page, { save: save.data, styles: STYLES, make: k => STYLES[k].make({ THREE }), medals, open: ask.has('open') ? () => true : undefined, dev: (a, i) => a === 'city' && i === 0 ? DEV : null, go: pressed, pc: () => C.pc }); const ui = face.ui;
 // what: { kind: 'level', area, level } or { kind: 'endless' }, from the interface. A check names a row of sections instead, and that starts by itself
@@ -2358,7 +2383,7 @@ function play(k) { what = null; key = ''; begin(k, k === 'endless' ? null : LEVE
 function begin(k, list, skill, pause) {
   id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings(); stage.clear(); // the old world goes first: a new one speaks up while it is being made
   W = createWorld({ seed, endless, next: i => endless ? SECTIONS[CHAIN(i + from, seed)] : list[i] ? SECTIONS[list[i]] : i === list.length ? beyond(list[i - 1]) : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } } });
-  game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; goal = 0; beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
+  game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; goal = 0; runs.start({ key, id: k, skill, hard: !!kept().set.hard, wait: pause, seed }); beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
 }
 function home() { mode = 'menu'; soon(); id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
 // the run is over: the numbers go to the interface, which shows them and keeps them
@@ -2366,7 +2391,7 @@ function over(done) {
   mode = 'over'; C.release(); hud.clear(); if (!what) return; const m = game.m, P = m.P, S = ui.save, md = key ? medals(OURS[what.area], what.level) : null, best = key ? S.best[key] ?? null : null, dist = Math.max(0, Math.floor(P.p.z - start)), r = { done, kind: what.kind, time: done ? m.done : P.time, top, chain, hits: P.hits, dist, progress: way() };
   if (done) Object.assign(r, { best, medals: md, medal: ['gold', 'silver', 'bronze'][md.findIndex(t => m.done <= t)] || null, stars: [1, m.done <= md[0] ? 1 : 0, P.hits ? 0 : 1] }); else r.cause = /TRAIN/.test(m.why) ? 'train' : /FELL|EARLY|SLOW/.test(m.why) ? 'ground' : 'hits';
   if (!key) { const q = S.endlessBest[S.skill] || 0; if (dist > q) { S.endlessBest[S.skill] = dist; save.keep(S); } r.record = dist > q; r.bestDist = q; } ui.over(r);
-  if (done) { if (r.medal === 'gold' && !dashes && level(OURS[what.area], what.level).skill === 'dash') award('dashless'); if (key === 'city1' && m.done < DEV) award('dev'); }
+  if (done) { runs.done(m.done); if (r.medal === 'gold' && !dashes && level(OURS[what.area], what.level).skill === 'dash') award('dashless'); if (key === 'city1' && m.done < DEV) award('dev'); }
 }
 // a sticker is given once
 function award(id) { const S = ui.save; if (S.awards[id]) return; S.awards[id] = 1; if (id === 'dev') S.found.neon = 1; save.keep(S); ui.event('unlock', { id }); }
@@ -2378,7 +2403,7 @@ function heard(say, a, b, c, d) {
 function step(dt) { // one picture's worth of the game
   t += dt; if (mode === 'ready' && C.I.grab) { mode = 'play'; ui.go_(); } C.roped = !!(game && game.m.P.rope); C.step(dt); if (!game) return; const m = game.m, P = m.P;
   if (mode === 'ready') { cam.step(dt, m, D); hero.step(dt, t, m, C.I); } // he hangs there and waits
-  if (mode === 'play') { game.frame(dt, stepIn || C.I); C.taken(); W.step(m.mode === 'play' ? m.dt || 0 : dt, P.p.z, P.v.z); const k = clamp(m.acc * 120, 0, 1), far = Math.abs(P.p.z - m.prev.z) > 5; for (const e of 'xyz') D[e] = far ? P.p[e] : m.prev[e] + (P.p[e] - m.prev[e]) * k; top = Math.max(top, P.v.len()); chain = Math.max(chain, m.SK.ready ? 10 : m.SK.n);
+  if (mode === 'play') { if (m.mode === 'play' || m.mode === 'ready') runs.input(dt, stepIn || C.I); game.frame(dt, stepIn || C.I); if (m.mode !== 'dying') runs.at(m, m.mode === 'clearing'); C.taken(); W.step(m.mode === 'play' ? m.dt || 0 : dt, P.p.z, P.v.z); const k = clamp(m.acc * 120, 0, 1), far = Math.abs(P.p.z - m.prev.z) > 5; for (const e of 'xyz') D[e] = far ? P.p[e] : m.prev[e] + (P.p[e] - m.prev[e]) * k; top = Math.max(top, P.v.len()); chain = Math.max(chain, m.SK.ready ? 10 : m.SK.n);
     if (m.mode === 'dying') { wait -= dt; if (wait <= 0) { over(false); return; } }
     if (m.mode === 'clearing') { const slow = Math.exp(-1.5 * dt); for (const e of 'xyz') { P.p[e] += P.v[e] * dt; P.v[e] *= slow; } m.prev.copy(P.p); W.window(P.p.z, m); wait -= dt; if (wait <= 0) { over(true); return; } }
 if (m.RUS.t > 0 && m.RUS.t < 1.6 - beat * 0.5) sound.play('beat', ++beat);

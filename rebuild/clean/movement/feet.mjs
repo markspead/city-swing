@@ -21,7 +21,8 @@ export function feet(m) {
       off(13, best ? 17 : 13); P.grabLock = 0.16; m.boost((best ? 9 : 4) * m.room(v.len())); P.perfect++; P.meter = Math.min(100, P.meter + 8); m.flip(); m.say('jump'); if (best) m.link('PERFECT KICK'); return;
     }
     if (k >= 1) { WR.side = 0; WR.cool = 0.5; v.x = -sd * 4; v.y = Math.min(v.y, -9); v.z *= 0.86; m.say('slipped'); m.sloppy('SLIPPED'); return; }
-    if (f === null) { if (face(sd, p.z + 1.6, p.y) !== null) { v.y += G * dt; return; } off(0, slip ? 3 : 7); WR.cool = 0.1; WR.tired = Math.max(0, WR.tired - (slip ? 0 : 0.08)); return; } if (inp.jx * sd > 0.5 && WR.t > 0.12) { off(9, slip ? 2 : 9); return; }
+    if (f === null) { if (face(sd, p.z + 1.6, p.y) !== null) { v.y += G * dt; return; } WR.side = 0; WR.cool = 0.1; v.x = 0; P.dashT = 0; m.say('wallEnd'); return; } // the wall is over: he falls. The only jump is the one he presses before that
+    if (inp.jx * sd > 0.5 && WR.t > 0.12) { off(9, slip ? 2 : 9); return; }
     p.x = f - sd * 0.52; v.x = 0; v.y += G * dt; v.y += ((slip ? -5 - slip * 20 : 2.5 - k * 3 + inp.jy * 8) - v.y) * Math.min(1, 4 * dt); if (!slip && v.z < WR.top) v.z += 22 * dt; else if (slip) v.z *= Math.exp(-0.5 * dt);
   };
   m.keepIn = () => { const p = P.p, q = W.half - 0.5; if (Math.abs(p.x) > q) { const sd = Math.sign(p.x); p.x = sd * q; if (P.v.x * sd > 0) P.v.x = 0; } };

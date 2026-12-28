@@ -2502,7 +2502,7 @@ function stepCamera(dt) {
     hero.visible = false;
     V3.set(P.p.x, P.p.y + 1.0, P.p.z); camPos.lerp(V3, 1 - Math.exp(-25 * dt));
     V3b.set(P.v.x, clamp(P.v.y, -12, 12) * 0.5, Math.max(P.v.z, 8)).normalize();
-    camLook.lerp(V3.addScaledVector(V3b, 20), 1 - Math.exp(-7 * dt));
+    if (PR.line) { fpDir.lerp(V3b.multiplyScalar(20), 1 - Math.exp(-7 * dt)); camLook.copy(V3).add(fpDir); } else camLook.lerp(V3.addScaledVector(V3b, 20), 1 - Math.exp(-7 * dt));
     camera.position.copy(camPos);
     if (shake > 0) { camera.position.y += (FX() - 0.5) * shake * 0.4; shake = Math.max(0, shake - dt * 2.5); }
     camera.up.set(0, 1, 0); camera.lookAt(camLook);
@@ -2520,7 +2520,7 @@ function stepCamera(dt) {
   if (PR.run && WR.side) { V3.x -= WR.side * 2.6; V3.z += 1.6; }  if (PR.combo) { const a = chunkAt(V3.z), b = chunkAt(P.p.z), m = Math.min(a.hw, b.hw) - 1.1; V3.x = clamp(V3.x, -m, m); if (a.tube || b.tube) V3.y = Math.min(V3.y, 34); }
   const camY0 = camPos.y, lookY0 = camLook.y; camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 3) : 4.5 * (PR === OLD || PR.oldCam ? 1 : Math.max(1, sp / 34))) * dt)); if (PR.arc && !PR.oldCam && mode === 'play' && P.alive) camPos.y = clamp(lerp(camY0, V3.y, 1 - Math.exp(-4.5 * dt)), V3.y - 2.5, V3.y + 1.7); if (PR.combo) camClear();
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + (1.2 + clamp(P.v.y * 0.05, -2.5, 2)) * cs, P.p.z + 16);
-  camLook.lerp(V3b, 1 - Math.exp(-6 * dt)); if (PR.arc && !PR.oldCam && mode === 'play' && P.alive) camLook.y = clamp(lerp(lookY0, V3b.y, 1 - Math.exp(-4 * dt)), V3b.y - 3.4, V3b.y + 3); // the camera doesn't climb and drop with him: you see him rise, hang and come down
+  camLook.lerp(V3b, 1 - Math.exp(-6 * dt)); if (PR.arc && !PR.oldCam && mode === 'play' && P.alive) camLook.y = clamp(lerp(lookY0, V3b.y, 1 - Math.exp(-4 * dt)), V3b.y - 3.4, V3b.y + 3); if (PR.line) camLook.z = Math.max(camLook.z, P.p.z + LENS.ahead); // the camera doesn't climb and drop with him: you see him rise, hang and come down
   { // keep the camera on the player's side of any building in between
     const ln = lvOn(), ox = P.p.x, oy = P.p.y + 0.6 + (ln ? roadY(P.p.z) : 0), oz = P.p.z, dx = camPos.x - ox, dy = camPos.y + (ln ? roadY(camPos.z) : 0) - oy, dz = camPos.z - oz;
     let best = 1;
@@ -2541,14 +2541,14 @@ function stepCamera(dt) {
   }
   camera.position.copy(camPos);
   if (PR.combo && CH.v > 6 && mode === 'play') { const j = (CH.v - 6) * 0.007; camera.position.x += (FX() - 0.5) * j; camera.position.y += (FX() - 0.5) * j; }
-  if (shake > 0) { camera.position.x += (FX() - 0.5) * shake * 0.8; camera.position.y += (FX() - 0.5) * shake * 0.8; shake = Math.max(0, shake - dt * 2.5); }
+  let jx = 0, jy = 0; if (shake > 0) { jx = (FX() - 0.5) * shake * 0.8; jy = (FX() - 0.5) * shake * 0.8; camera.position.x += jx; camera.position.y += jy; jx *= RUS.w; jy *= RUS.w; camLook.x += jx; camLook.y += jy; shake = Math.max(0, shake - dt * 2.5); }
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004 - (PR.run ? WR.side * 0.24 : 0), 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
   const wide = wideCam(), tf = (wide ? LENS.slow + clamp((sp - 40) * LENS.k, 0, LENS.fast - LENS.slow) : 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28)) + (P.dashT > 0 ? wide ? 3 : 6 : 0) + RUS.w * 5 + (PR.combo ? (wide ? 0 : CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12)) + SK.flash * 5 + (SK.slow > 0 ? -20 : SK.glow > 0 ? 12 * SK.glow : 0) - SK.drop * 10 : 0);
   fov = lerp(fov, tf, 1 - Math.exp(-4 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  bendCam(camLook);
+  bendCam(camLook); camLook.x -= jx; camLook.y -= jy;
 }
 
 /* ---------- hero pose (spring-driven joints) ---------- */
@@ -3211,7 +3211,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 43, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 44, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3809,7 +3809,7 @@ const trainHud = updateHud; updateHud = function updateHud(dt) { trainHud(dt); t
 /* ---------- the lens ----------
    One movement for phone and computer. A big wide screen shows the same speed as slower, so there (and only there) the view keeps opening from 40 up to 112 m/s, while the camera
    comes in and down just enough that he stays the same size: what's near rushes by faster the faster you are. The phone's picture is untouched */
-const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6 }; function wideCam() { return root.classList.contains('pc') && camera.aspect > 1.3 && !!PR.line && !save.fp; }
+const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6, ahead: 8 /* m in front of him, at least, for the point the camera looks at */ }, fpDir = new THREE.Vector3(0, 0, 20); function wideCam() { return root.classList.contains('pc') && camera.aspect > 1.3 && !!PR.line && !save.fp; }
 /* ---------- the speed power-up ----------
    One in a run, on a line that asks for it (D.rush: x, y, metres from the start). For RUSH.time seconds the limits on speed from moves are off: every clean move, dash and slingshot
    gives all it has, the air hardly takes any, and the top is 140 instead of 125. Steering is exactly the same, so everything just comes at you faster. Then the limits come back over RUSH.out

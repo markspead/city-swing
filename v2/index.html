@@ -1476,8 +1476,8 @@ function railway(L, R, z, hw) { // the train sets off so that it's right across 
   const y = 21, dir = R() < 0.5 ? 1 : -1, col = C('#c7a13a');
   for (let x = -96; x < 96; x += 24) addB(L, x + 12, z, 24, 9, 2.2, { y0: y, side: 0, col: DECK.clone() });
   for (const x of [-60, -36, 36, 60, hw - 2, 2 - hw]) addB(L, x, z, 3, 5, y, { side: 0, col: CONC2.clone() }); for (const s of [1, -1]) dec(L, 0, y + 3, z + s * 4.2, 190, 0.25, 0.25, METAL, null);
-  for (let i = 0; i < 4; i++) mover(addB(L, dir * 400, z, 23, 5.4, 6.4, { y0: y + 2.2, side: 0, col }), (m, q, fz) => {
-    if (!m.on) { q.x = dir * 400; if (fz > z - Math.max(50, P.v.z) * 4.2) { m.on = true; m.t = 0; if (!i) { tone(311, 0.9, 'sawtooth', 0.06); tone(370, 0.9, 'sawtooth', 0.06); } } return; }
+  for (let i = 0; i < 4; i++) mover(addB(L, dir * 400, z, 23, 5.4, 6.4, { y0: y + 2.2, side: 0, col }), (m, q, fz) => { q.train = true; q.roof = true;
+    if (!m.on) { q.x = dir * 400; if (fz > z - Math.max(50, P.v.z) * 4.2) { m.on = true; m.t = 0; if (!i) trainComes(z); } return; }
     q.x = dir * (150 + i * 24.5 - m.t * 44); if (!i && m.t < 6) rumble();
   });
 }
@@ -1667,8 +1667,8 @@ for (const [i, [, y0, , w0, h0]] of LMK.clock.entries()) { const w = w0 * BIG, h
 const DSTG = { on: false, x: 0, z: 0, k: 1 };
 function farGoalStep() { DSTG.on = PR.open && !!DST; if (DST) { DSTG.x = DST.xGoal; DSTG.z = DST.zc; DSTG.k = DST.k || BIG; DSTG.y = DST.y || 0; } const on = PR.open && DST && !(LK.on && LK.on.goal) && DST.zc - P.p.z > 430; farGoal.visible = !!on; if (!on) return; const a = pathAt(DST.zc, {}); farGoal.scale.setScalar((DST.k || BIG) / BIG); farGoal.position.set(a.x + a.tz * DST.xGoal, a.y + (DST.y || 0), a.z - a.tx * DST.xGoal); farGoal.rotation.y = a.h; const c = LK.on && LK.on.far; farMat[0].color.set(c ? c[0] : '#f2ede0'); farMat[1].color.set(c ? c[1] : '#ffb01e'); if (c) farFog.set(c[2]); else farFog.copy(U.fog.value); farMat[0].color.lerp(farFog, c ? 0.4 : 0.55); farMat[1].color.lerp(farFog, 0.3); }
 // the finish: one plate with the medal, this run's time and your best, each labelled, so no number can be taken for another. It stays up into the next run
-const MEDALS = [['gold', 'Gold'], ['silver', 'Silver'], ['bronze', 'Bronze']], mdEl = $('medal'), medalOf = (d, t) => DISTRICTS[d].medals.findIndex(m => t <= m); let mdT = 0;
-const secsUp = t => (Math.ceil(t * 10 - 1e-6) / 10).toFixed(1); // rounded up, so a time never looks better than the medal it got
+const MEDALS = [['gold', 'Gold'], ['silver', 'Silver'], ['bronze', 'Bronze']], mdEl = $('medal'), shown = t => Math.round(t * 100) / 100, medalOf = (d, t) => DISTRICTS[d].medals.findIndex(m => shown(t) <= m); let mdT = 0; // a medal goes by the time you're shown: 16.00 is 16
+const secsUp = t => shown(t).toFixed(2);
 function showMedal(t, q, old) { const M = DISTRICTS[DI].medals, up = q < 0 ? 2 : q - 1; mdEl.className = 'on ' + (q < 0 ? 'none' : MEDALS[q][0]); $('mdN').textContent = q < 0 ? 'No medal' : MEDALS[q][1]; $('mdT').textContent = 'This run ' + secsUp(t) + ' s'; $('mdB').textContent = !old || t < old ? 'New best' : 'Best ' + secsUp(old) + ' s'; $('mdX').textContent = up < 0 ? '' : MEDALS[up][1] + ' at ' + M[up] + ' s'; mdT = 3.2; if (DV.cur) DV.cur.medal = $('mdN').textContent; }
 function medalStep(dt) { if (mdT > 0 && (mdT -= dt) <= 0) mdEl.classList.remove('on'); }
 function medalLine(q) { const d = q.di || 0, b = save.best['D' + d]; if (!q.open || !b || !DISTRICTS[d]) return ''; const m = medalOf(d, b); return '<span class="md ' + (m < 0 ? 'none' : MEDALS[m][0]) + '"><i></i>' + (m < 0 ? 'No medal yet' : MEDALS[m][1]) + ', best ' + secsUp(b) + ' s</span>'; }
@@ -1677,7 +1677,7 @@ const LINE = { y: 0, x: 0, n: 0 };
 function lineName() { const y = LINE.y / LINE.n, x = LINE.x / LINE.n; return (y > 42 ? 'High' : y < 25 ? 'Low' : 'Middle') + (x > 20 ? ' left' : x < -20 ? ' right' : ' centre'); }
 function districtStep(dt) {
   LINE.y += P.p.y; LINE.x += P.p.x; LINE.n++; sinkStep(dt); if (!DST || P.p.z < DST.zGoal || mode !== 'play') return;
-  const t = P.time, k = 'D' + DI, old = save.best[k], way = PR.wind ? windName() : lineName(), W = (save.ways = save.ways || {})[k] = (save.ways[k] || {}), fresh = !W[way], q = DISTRICTS[DI].medals.findIndex(m => t <= m); if (!(old <= t)) save.best[k] = +t.toFixed(2); if (!(W[way] <= t)) W[way] = +t.toFixed(2); persist();
+  const t = P.time, k = 'D' + DI, old = save.best[k], way = PR.wind ? windName() : lineName(), W = (save.ways = save.ways || {})[k] = (save.ways[k] || {}), fresh = !W[way], q = medalOf(DI, t); if (!(old <= t)) save.best[k] = +t.toFixed(2); if (!(W[way] <= t)) W[way] = +t.toFixed(2); persist();
   DST.done = { t, line: way }; mode = 'clearing'; overT = 1.8; sfx.clear(); release(false); showMedal(t, q, old); hint(way + (fresh ? ': a new way through. ' : '. ') + (old && old <= t ? '' : old ? 'New best time.' : ''), 3);
 }
 function genStreet() {
@@ -2363,7 +2363,7 @@ function hazardAhead(T, pref) {
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.z - s.hz > p.z + v.z * T + 2) break;
-    if (s.z - s.hz < p.z || (s.side === 0 && s.hy < 1.6) || (s.smash && SK.ready)) continue;
+    if (s.z - s.hz < p.z || (s.side === 0 && s.hy < 1.6) || (breaks(s))) continue;
     if (s.side) { const inner = s.x - s.side * s.hx; if ((s.side > 0 && inner >= cr - 0.6) || (s.side < 0 && inner <= cl + 0.6)) continue; } // just more of the same wall
     const sy = s.y + lv(s, P.rope ? s.z - s.hz : p.z); if (p.y > sy + s.hy + 0.5 || p.y < sy - s.hy - 1) continue;
     const t = (s.z - s.hz - p.z) / v.z, xp = p.x + v.x * Math.min(t, T) * 0.8; // where you'll be by the time you reach it
@@ -2385,7 +2385,7 @@ function steerClear(dt) {
   const p = P.p, v = P.v, T = 0.55, dtf = dt * (0.15 + 0.85 * assistAt(p.z)); // helps less on harder levels
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
-    if (s.side === 0 && s.hy < 1.6 || s.smash && SK.ready || s.cliff) continue; // charged: nothing eases you off a red one
+    if (s.side === 0 && s.hy < 1.6 || breaks(s) || s.cliff) continue; // charged: nothing eases you off a red one
     const sy = s.y + lv(s, p.z); if (p.y > sy + s.hy + 1 || p.y < sy - s.hy - 1) continue;
     const zf = p.z + Math.max(v.z, 0) * T;
     if (zf < s.z - s.hz - 1 || p.z > s.z + s.hz + 1) continue;
@@ -2448,6 +2448,7 @@ function stepPlayer(dt) {
       p.z = Math.max(p.z, s.z - s.hz + 0.05);
       continue;
     }
+    if (trainHit(s, p.y, sy + s.hy)) return;
     if (s.boing) { if (vn < 0) v.addScaledVector(V3b.set(nx, ny, nz), -vn); boing(s, nx, ny, nz); continue; }
     if (vn < 0) {
       const headOn = nz < -0.6 && !(s.side === 0 && s.hy < 1.6);
@@ -2512,8 +2513,8 @@ function stepCamera(dt) {
   if ((mode === 'play' || mode === 'ready' || mode === 'clearing') && P.alive) hero.visible = true;
   // closer than before so the city feels bigger; pulls back and widens as you speed up so you can still see ahead
   const cs = ART.cs || 1, cu = ART.cu || 1;
-  const back = (3.6 + Math.min(sp, 60) * (PR.combo ? 0.045 : 0.065)) * cs + (P.sling ? 4 + P.slingT * 3 : 0);
-  V3.set(P.p.x - P.v.x * 0.03 * cs, P.p.y + (1.5 + Math.min(sp, 60) * 0.02) * cs * cu + (P.sling ? 1.5 : 0), P.p.z - back);
+  const back = (wideCam() ? LENS.size / Math.tan(fov * Math.PI / 360) - 3 : 3.6 + Math.min(sp, 60) * (PR.combo ? 0.045 : 0.065)) * cs + (P.sling ? 4 + P.slingT * 3 : 0);
+  V3.set(P.p.x - P.v.x * 0.03 * cs, P.p.y + (1.5 + Math.min(sp, 60) * 0.02 - (wideCam() ? clamp((sp - 65) * 0.022, 0, 1) : 0)) * cs * cu + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5; if (PR.pipe) { V3.x = clamp(V3.x, -14, 14); V3.y = Math.max(V3.y, pipeY(V3.x) + 2.2); }
   if (PR.run && WR.side) { V3.x -= WR.side * 2.6; V3.z += 1.6; }  if (PR.combo) { const a = chunkAt(V3.z), b = chunkAt(P.p.z), m = Math.min(a.hw, b.hw) - 1.1; V3.x = clamp(V3.x, -m, m); if (a.tube || b.tube) V3.y = Math.min(V3.y, 34); }
   const camY0 = camPos.y, lookY0 = camLook.y; camPos.lerp(V3, 1 - Math.exp(-(PR.combo ? Math.max(4.5, sp / 3) : 4.5 * (PR === OLD || PR.oldCam ? 1 : Math.max(1, sp / 34))) * dt)); if (PR.arc && !PR.oldCam && mode === 'play' && P.alive) camPos.y = clamp(lerp(camY0, V3.y, 1 - Math.exp(-4.5 * dt)), V3.y - 2.5, V3.y + 1.7); if (PR.combo) camClear();
@@ -2543,7 +2544,7 @@ function stepCamera(dt) {
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004 - (PR.run ? WR.side * 0.24 : 0), 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
-  const tf = 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0) + (PR.combo ? CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12) + SK.flash * 5 + (SK.slow > 0 ? -20 : SK.glow > 0 ? 12 * SK.glow : 0) - SK.drop * 10 : 0);
+  const wide = wideCam(), tf = (wide ? LENS.slow + clamp((sp - 40) * LENS.k, 0, LENS.fast - LENS.slow) : 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28)) + (P.dashT > 0 ? wide ? 3 : 6 : 0) + (PR.combo ? (wide ? 0 : CH.v * 0.8 - clamp((sp - 45) * 0.45, 0, 12)) + SK.flash * 5 + (SK.slow > 0 ? -20 : SK.glow > 0 ? 12 * SK.glow : 0) - SK.drop * 10 : 0);
   fov = lerp(fov, tf, 1 - Math.exp(-4 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   bendCam(camLook);
@@ -3064,7 +3065,7 @@ function updateHud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = 0.06;
   spdEl.firstChild.nodeValue = Math.round(sp);
   if (playKind === 'level') { progEl.style.width = (clamp(P.p.z / world.finish, 0, 1) * 100).toFixed(1) + '%'; distEl.textContent = fmtT(P.time); }
-  else if (PR.open && DST) distEl.textContent = P.time.toFixed(1) + ' s  ·  ' + Math.max(0, Math.round(DST.zGoal - P.p.z)) + ' m to go'; else if (world.flow) distEl.textContent = Math.round(P.maxZ) + ' m' + (falls ? '  ·  ' + falls + (falls > 1 ? ' falls' : ' fall') : ''); else distEl.textContent = Math.round(P.maxZ) + ' m' + (save.endless[P.skill] ? '  ·  best ' + save.endless[P.skill] : '');
+  else if (PR.open && DST) distEl.textContent = (Math.floor(P.time * 10) / 10).toFixed(1) + ' s  ·  ' + Math.max(0, Math.round(DST.zGoal - P.p.z)) + ' m to go'; else if (world.flow) distEl.textContent = Math.round(P.maxZ) + ' m' + (falls ? '  ·  ' + falls + (falls > 1 ? ' falls' : ' fall') : ''); else distEl.textContent = Math.round(P.maxZ) + ' m' + (save.endless[P.skill] ? '  ·  best ' + save.endless[P.skill] : '');
   altI.style.bottom = clamp(P.p.y / 60 * 100, 0, 100) + '%'; altB.textContent = Math.round(P.p.y) + ' m';
   altB.style.bottom = clamp(P.p.y / 60 * 100, 0, 100) + '%';
   skillW.style.setProperty('--m', P.meter.toFixed(1));
@@ -3208,7 +3209,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 37, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 38, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3526,7 +3527,7 @@ const EDGE = { over: 1.2, ahead: 0.13, max: 20, side: 2.4, fast: 27 };
 function edgeEase(dt) {
   if (!PR.line || PR.pipe || !P.alive || WR.side || GR.on) return; const p = P.p, v = P.v, r = ART.hs ? 0.5 : 0.7; if (v.z < 15) return;
   for (let i = sLo; i < sHi; i++) { const s = solids[i], f = s.z - s.hz - r, t = (f - p.z) / v.z; if (s.z - s.hz > p.z + v.z * EDGE.ahead + 2) break;
-    if (t < 0 || t > EDGE.ahead || s.boing || s.cliff || s.smash && SK.ready || s.side === 0 && s.hy < 1.6 || Math.abs(p.x + v.x * t - s.x) > s.hx + r) continue;
+    if (t < 0 || t > EDGE.ahead || s.boing || s.cliff || breaks(s) || s.side === 0 && s.hy < 1.6 || Math.abs(p.x + v.x * t - s.x) > s.hx + r) continue;
     const y = p.y + v.y * t, sy = s.y + lv(s, f), top = sy + s.hy, bot = sy - s.hy, up = top + r + 0.12 - y, dn = y - (bot - r - 0.12);
     let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > 4) go = -dn;
     if (!go) { // near a corner it's the same sideways, a little more generous: he's eased round it and keeps his pace. If the other side is walled off, it's a hit
@@ -3610,7 +3611,7 @@ function setProto(i, quiet) { const m0 = MAPS[PR.map || 'street']; PR = felt(PRO
    riding high on alternate banks of the drain, grabbing right at the lip of a roof. Easy versions still work, they just don't count.
    Each clean move raises your top speed (up to 10 steps, only a crash takes it away) and fills one tenth of the smash. Sloppy ones cost three tenths.
    Ten earns ONE smash: he lights up, and the next tower or gate you hit breaks. Then it's empty and you earn the next. It can't be stored. */
-const SK = { flash: 0, hum: null, humG: null, preZ: 0, lastS: null, drop: 0, n: 0, fill: 0, ready: false, slow: 0, ring: 0, smashes: 0, gold: false, bank: 0, spin: 0, glow: 0 };
+const SK = { through: 0, flash: 0, hum: null, humG: null, preZ: 0, lastS: null, drop: 0, n: 0, fill: 0, ready: false, slow: 0, ring: 0, smashes: 0, gold: false, bank: 0, spin: 0, glow: 0 };
 const CLEAN = [17, 52]; // degrees above level, on the way up
 const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const topSpeed = () => 38 + CH.v * 4.2;
@@ -3628,11 +3629,12 @@ function loseStreak() { // it stings, then you're off again
   const n = SK.n, had = SK.ready; CH.v = 0; SK.n = 0; SK.fill = 0; SK.ready = false; SK.drop = 1; streakBar(); if (n < 2) return; pop(had ? 'SMASH LOST' : 'x' + n + ' LOST', '#d4463b', true); tone(520, 0.55, 'sawtooth', 0.16, 70); noise(0.5, 2600, 120, 0.35); shake = Math.max(shake, 0.6 + Math.min(n, 10) * 0.05);
 }
 function streakBar() { const b = $('streak'); b.style.display = PR.combo ? 'flex' : 'none'; b.classList.toggle('max', SK.ready); [...b.children].forEach((e, i) => e.classList.toggle('on', i < SK.fill)); }
+const breaks = s => s.smash && (SK.ready || SK.through > 0); // one charge goes through everything red that stands right behind, not only the first wall
 // straight through it: time catches, the thing comes apart, then you're thrown out the far side
 function smash(s) {
   const z = s.z, w = s.hx * 2, y0 = s.y - s.hy, h = Math.min(s.hy * 2, 90), vz = Math.max(P.v.z, 40), col = s.col;
-  for (let i = 0; i < 26; i++) { const a = FX() * TAU, k = 6 + FX() * 22, d = spawnDebris(s.x + Math.cos(a) * w * 0.35, clamp(P.p.y + Math.sin(a) * 5, y0 + 1, y0 + h), z + s.hz + 1, Math.cos(a) * k, Math.sin(a) * k + 4, vz * (0.75 + FX() * 0.9), 1.2 + FX() * 2, col); d.w.multiplyScalar(3); }
-  for (let i = 0; i < 5; i++) { const sh = { x: w * (0.5 + FX() * 0.4), y: h / 7, z: s.hz * 1.6 }, y = y0 + h * (0.35 + i * 0.13); if (Math.abs(y - P.p.y) < 7) continue; const d = spawnDebris(s.x, y, z, (FX() - 0.5) * 9, 1, 5 + FX() * 9, 1, col, sh); d.q.setFromEuler(new THREE.Euler(FX() * 0.3, 0, FX() * 0.3)); } // the top comes down behind you
+  for (let i = 0; i < 26; i++) { const a = FX() * TAU, k = 6 + FX() * 22, d = spawnDebris(s.x + Math.cos(a) * w * 0.35, clamp(P.p.y + Math.sin(a) * 5, y0 + 1, y0 + h), z + s.hz + 1, Math.cos(a) * k, Math.sin(a) * k + 4, vz * (0.75 + FX() * 0.9), 1.2 + FX() * 2, col); d.w.multiplyScalar(3); d.fx = 1; /* your own rubble never gets in your way */ }
+  for (let i = 0; i < 5; i++) { const sh = { x: w * (0.5 + FX() * 0.4), y: h / 7, z: s.hz * 1.6 }, y = y0 + h * (0.35 + i * 0.13); if (Math.abs(y - P.p.y) < 7) continue; const d = spawnDebris(s.x, y, z, (FX() - 0.5) * 9, 1, 5 + FX() * 9, 1, col, sh); d.fx = 1; d.q.setFromEuler(new THREE.Euler(FX() * 0.3, 0, FX() * 0.3)); } // the top comes down behind you
   for (const o of s.dec) o.y = -900; for (const a of s.anc) a.gone = true; s.y = -900; s.gone = true; rangesDirty = true;
   SK.ready = false; SK.fill = 0; SK.smashes++; SK.flash = 1; SK.ring = 1; SK.slow = 0.34; SK.glow = 1; shake = 1.5; flashA = 0; P.inv = 0.8; P.v.z = vz + 16; P.v.y = Math.max(P.v.y, 4); P.flip = 0.0001; streakBar();
   sfx.crash(); noise(0.7, 5200, 500, 0.45, 'highpass'); tone(70, 1.1, 'sine', 0.7, 28); for (let i = 0; i < 7; i++) tone(1400 + FX() * 2600, 0.09 + FX() * 0.12, 'triangle', 0.07, 0, 0.05 + i * 0.045);
@@ -3641,7 +3643,7 @@ function smash(s) {
 const oldHit = hit; hit = (n, big) => {
   if (!PR.combo) return oldHit(n, big); const s = SK.lastS; SK.lastS = null;
   if (!s) { sfx.clank(); P.inv = 0.4; return; } // loose falling pieces only knock you
-  if (SK.ready && s.smash) { P.v.z = Math.max(P.v.z, SK.preZ); smash(s); return; }
+  if (breaks(s)) { P.v.z = Math.max(P.v.z, SK.preZ); smash(s); return; }
   oldHit(n, big); P.grabLock = 0.25; P.v.z = Math.max(P.v.z, -4); loseStreak();
   if (s.side === 0) { const w = s.hx + (Math.abs(s.x) < 1 && s.hx < 6 ? 4.2 : 0) + 2, L = laneLim(P.p.z - 2, P.p.z + 12), a = s.x - w - L.l, b = L.r - s.x - w, go = Math.min(a, b) < 3 ? (a > b ? -1 : 1) : Math.sign(P.p.x - s.x) || 1; P.v.x = go * 19; } // bounced toward the way round, so you don't hit it twice
 };
@@ -3726,14 +3728,17 @@ function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r <
    BO.t: seconds since the last thing that counts. Fresh = the thin air of a chain, old = the thick air it always was.
    Flying free, the air only thins as the chain grows (all the way at x4). In a dive it's thin for everyone, and for the swing you catch it with, so the height you gave up is speed you leave with */
 const SPD = { cap: 125, soft: 92, thin: 0.0011, thick: 0.0055, full: 7, dive: 2.6, sloppy: 0.3, grace: 2.4, fade: 1.4, keep: 4.5, step: 0.7, ease: 0.18, reach: 85, easy: 50, hard: 98, more: 3, least: 0.06, bank: 7, refill: 3.2, flow: 0.35 };
-const BO = { bank: 7, fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open;
+/* the long dive is the comeback: however slow you got, a long drop into a swing makes you fast again, by how far you fell. Up to 40 m of real height it's an ordinary swing. From there to 90 m more and more
+   of it stays: the air lets go of you for longer, the swing gives back more, and the grab itself adds up to 14. It isn't asked by the limit on speed from moves */
+const DIVE = { from: 40, full: 90, soft: 120, air: 3, add: 14 }, deepOf = drop => { const q = clamp((drop - DIVE.from) / (DIVE.full - DIVE.from), 0, 1); return q * q * (3 - 2 * q); };
+const BO = { drop: 0, top: 0, deep: 0, bank: 7, fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open;
 const room = sp => { const top = SPD.hard + SPD.more * CH.v; return Math.max(BO.dive > 0 ? 0.45 : 0, clamp((top - sp) / (top - SPD.easy), SPD.least, 1)); } // the faster you are, the less each thing adds: all of it up to 50, half at 75, next to nothing at 98. A chain of ten moves that up to 128
 /* and there's only so much speed that moves can add in a while (BO.bank, refilled a little every second). Below 60 it's never asked, so a start or a recovery is as quick as ever.
    Height turned into speed doesn't go through here: a long dive still gives everything it has */
 const paid = dv => { const sp = P.v.length(), free = clamp(60 - sp, 0, dv), k = Math.min(dv - free, BO.bank); BO.bank -= k; return free + k; };
 function airDrag(sp) { // how much of his speed the air takes in a second
   if (!fastOn() || !P.rope && AIR.on && inp.jy < -0.35) return SPD.thick * sp; // slow fall costs what it always did
-  const m = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / SPD.full, 0, 1)), o = Math.max(0, sp - SPD.soft) / 30; return lerp(SPD.thick, SPD.thin, m) * sp + o * o * 0.5;
+  const m = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / SPD.full, 0, 1)), o = Math.max(0, sp - lerp(SPD.soft, DIVE.soft, BO.dive > 0 ? BO.deep : P.v.y < -20 ? deepOf(BO.drop) : 0)) / 30; return lerp(SPD.thick, SPD.thin, m) * sp + o * o * 0.5;
 }
 function boost(dv) { dv = paid(dv); if (!(dv > 0.05)) return; BO.left += dv; BO.rate = BO.left / SPD.ease; BO.k = dv; }
 const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
@@ -3744,14 +3749,14 @@ function kickFor(why) {
 }
 const chainLink = link; link = function link(why) { chainLink(why); if (!fastOn()) return; const k = kickFor(why); boost(k); if (k > 1) { const q = clamp(k / 14, 0.15, 1); noise(0.22, 700 + q * 900, 2600 + q * 3600, 0.08 + q * 0.2, 'bandpass'); SK.flash = Math.max(SK.flash, 0.6 + q); } };
 function speedStep(dt, air) { // before everything else in a step
-  if (!fastOn()) return; const v = P.v; BO.bank = Math.min(SPD.bank, BO.bank + SPD.refill * (1 + CH.v * SPD.flow) * dt); BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
+  if (!fastOn()) return; const v = P.v; BO.bank = Math.min(SPD.bank, BO.bank + SPD.refill * (1 + CH.v * SPD.flow) * dt); { const y = P.p.y + roadY(P.p.z), wy = air ? v.y : v.y + hillV(); if (P.rope || GR.on || WR.side || wy > 0) BO.top = y; BO.top = Math.max(BO.top, y); BO.drop = BO.top - y; } BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
   if (BO.t > SPD.keep && CH.v > 0) { BO.t -= SPD.step; CH.v--; SK.n = Math.min(SK.n, CH.v); if (!CH.v) BO.last = BO.prev = ''; } // no move for a while: the chain runs down one by one
   if (ROL.t > 0 && !GR.on && GR.air > 0.05) ROL.t = 0;
   if (BO.left <= 0) return; const dv = Math.min(BO.left, BO.rate * dt), sp = v.length(); BO.left -= dv; if (BO.left < 0.01) BO.left = 0;
   if (P.rope || WR.side) { if (sp > 1) v.multiplyScalar(1 + dv / sp); } else { const x = v.x * 0.2, y = Math.max(0, v.y) * 0.2, z = Math.max(v.z, 5), l = Math.hypot(x, y, z); v.x += x / l * dv; v.y += y / l * dv; v.z += z / l * dv; }
 }
-const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { bank: SPD.bank, dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; ROL.z = 0; return spdSpawn(...a); };
-const spdAttach = attach; attach = t => { if (P.v.y + hillV() < -26) { BO.dive = SPD.dive; BO.bank = SPD.bank; } spdAttach(t); BO.t = Math.min(BO.t, 1); };
+const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { bank: SPD.bank, drop: 0, top: -1e9, deep: 0, dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; ROL.z = 0; return spdSpawn(...a); };
+const spdAttach = attach; attach = t => { if (P.v.y + hillV() < -26) { BO.deep = deepOf(BO.drop); BO.dive = SPD.dive + DIVE.air * BO.deep; BO.bank = SPD.bank; if (fastOn() && BO.deep > 0.02) { const dv = DIVE.add * BO.deep; BO.left += dv; BO.rate = BO.left / 0.5; if (BO.deep > 0.5) { noise(0.5, 500, 3600, 0.22, 'bandpass'); SK.flash = 1.4; pop('LONG DIVE', '#6cc4e0'); } } } spdAttach(t); BO.t = Math.min(BO.t, 1); };
 /* the roll. Landing on a roof in a dive, or falling harder than FALL, he tucks, goes round once and comes up running. A third of the fall becomes speed along the roof. A click jumps out of it at once */
 const ROLL = { fall: 24, dive: 12, time: 0.42, keep: 0.34, max: 16 }, ROL = { t: 0, n: 0 };
 function landRoll(fall) { // fall: how fast he came down on it
@@ -3765,21 +3770,42 @@ const SLING = { full: 0.45, tap: 10, add: 32 };
 // a power is part of the chain when it links two other moves. Twice the same in a row, or with no chain going, it's only what it always was
 function powerMove(why) { if (fastOn() && CH.v > 0 && BO.last !== MOVES[why]) link(why); else if (fastOn()) BO.last = MOVES[why]; }
 const reachK = () => fastOn() ? clamp(P.v.length() / SPD.reach, 1, 1.45) : 1; // at speeds there never were before, you can reach further, or there'd be no time to catch anything
-const spdRelease = release; release = fling => { const sp = P.v.length(), had = P.rope, good = inWindow(); spdRelease(fling); if (!had || !fling || !fastOn() || !P.alive) return; const now = P.v.length(); if (now > sp) P.v.multiplyScalar((sp + paid((now - sp) * room(sp) * (good ? 1 : SPD.sloppy))) / now); };
+const spdRelease = release; release = fling => { const sp = P.v.length(), had = P.rope, good = inWindow(); spdRelease(fling); if (!had || !fling || !fastOn() || !P.alive) return; const now = P.v.length(), deep = BO.dive > 0 ? BO.deep : 0; if (now > sp) P.v.multiplyScalar((sp + (deep ? (now - sp) * deep * clamp((132 - sp) / 45, 0.1, 1) * (good ? 1 : SPD.sloppy) : 0) + paid((now - sp) * (1 - deep) * room(sp) * (good ? 1 : SPD.sloppy))) / now); };
 /* ---------- hard hits ----------
    Flat into a wall at speed already takes nearly all of your speed (hit(), streak.js), your chain and a third of your power. It also leaves you shaken. A second one before three clean moves ends the run.
    Clean moves shake it off. Clipping a corner, a scramble, a graze or loose pieces never count. Hard mode (save.hard, off unless you turn it on) ends the run on the first */
 const HARD = { need: 3, grace: 1 }, HH = { on: false, left: 0, t: -9, n: 0, saved: 0 };
 const hitSign = () => { const e = $('shaken'); e.style.display = HH.on ? 'flex' : 'none'; [...e.querySelectorAll('i')].forEach((d, i) => d.classList.toggle('on', i < HARD.need - HH.left)); $('shakenR').style.display = HH.on ? 'block' : 'none'; };
 const loudHit = hit; hit = (n, big) => {
-  const s = SK.lastS, charged = SK.ready && s && s.smash; loudHit(n, big); if (!fastOn() || !s || charged) return;
+  const s = SK.lastS, charged = s && breaks(s); loudHit(n, big); if (!fastOn() || !s || charged) return;
   if (P.time - HH.t < HARD.grace) return; /* bouncing between two walls is one mistake */ HH.t = P.time; HH.n++;
   if (save.hard || HH.on) { HH.on = false; hitSign(); endRun(save.hard ? 'ONE HIT, HARD MODE' : 'SECOND HARD HIT'); return; }
   HH.on = true; HH.left = HARD.need; hitSign(); hint('One more hard hit ends the run. Three clean moves shake it off.', 3);
 };
 const hitLink = link; link = function link(why) { hitLink(why); if (!HH.on) return; HH.left--; if (HH.left <= 0) { HH.on = false; HH.saved++; pop('SHAKEN OFF', '#4f9a6b'); tone(660, 0.2, 'triangle', 0.16); tone(990, 0.3, 'triangle', 0.12, 0, 0.08); } hitSign(); };
-const hitSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { HH.on = false; HH.t = -9; hitSign(); return hitSpawn(...a); };
+const hitSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { HH.on = false; HH.t = -9; SK.through = 0; hitSign(); return hitSpawn(...a); };
 $('mHard').onclick = () => { save.hard = save.hard ? 0 : 1; persist(); hardName(); }; const hardName = () => { $('mHard').textContent = 'Hard mode: ' + (save.hard ? 'on' : 'off'); }; hardName();
+/* ---------- the smash pays ----------
+   All your speed, 16 more on top, and a second off the clock (once a charge). It isn't asked by the limit on speed from moves */
+const SMASH = { off: 1, through: 1.3 };
+const plainSmash = smash; smash = function smash(s) { const first = SK.ready, vx = P.v.x; plainSmash(s); if (!fastOn()) return; P.v.x = vx; BO.t = 0; if (first) { SK.through = SMASH.through; P.time = Math.max(0, P.time - SMASH.off); pop('SMASH  \u22121.0 s', '#e9609c', true); } else P.v.z -= 16; };
+const smashStep = speedStep; speedStep = function speedStep(dt, air) { SK.through = Math.max(0, SK.through - dt); smashStep(dt, air); };
+/* ---------- the train ----------
+   Its front or its side ends the run, at any speed, in every mode. Its roof is a roof. He used to be pushed along inside it, because only his own speed counted as a hit */
+function trainHit(s, y, top) { if (!s.train || y > top - 0.6) return false; if (P.alive) { P.hits++; sfx.hit(); endRun('HIT BY THE TRAIN'); } return true; }
+/* you hear it when it sets off and once more when it's about to cross, and red lights blink along the bridge from then on */
+const TLV = new THREE.Vector3(), TRED = C('#ff2a1a'), TLAMP = C('#fff6c8'), TRL = { n: 0, z: -1e9, t: 9, late: false, m: new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), 20) }; TRL.m.frustumCulled = false; TRL.m.visible = false; scene.add(TRL.m);
+function trainHorn(loud) { for (const [f, d] of [[311, 0], [370, 0], [466, 0]]) { tone(f, loud ? 0.55 : 0.9, 'sawtooth', loud ? 0.13 : 0.1, 0, d); if (loud) tone(f, 0.7, 'sawtooth', 0.13, 0, 0.65); } }
+function trainComes(z) { TRL.z = z; TRL.t = 0; TRL.late = false; trainHorn(false); }
+function trainLights(dt) { const m = TRL.m; TRL.t += dt; m.visible = TRL.t < 9 && TRL.z > P.p.z - 20 && mode !== 'menu'; if (!m.visible) return; if (!TRL.late && (TRL.z - P.p.z) / Math.max(P.v.z, 20) < 1.7) { TRL.late = true; trainHorn(true); }
+  let n = 0; const on = TRL.t % 0.5 < 0.25, put = (x, y, z, r, c) => { bend(TLV.set(x, y, z)); M4.makeScale(r, r, r); M4.setPosition(TLV.x, TLV.y, TLV.z); m.setMatrixAt(n, M4); m.setColorAt(n++, c); };
+  for (let i = 0; i < 8; i++) put(-77 + i * 22 + (on ? 1.8 : -1.8), 20, TRL.z - 5.6, 1.3, TRED); for (const q of MOV) if (q.s.train && Math.abs(q.s.x) < 200) for (const e of [1, -1]) if (!MOV.some(o => o !== q && o.s.train && Math.abs(o.s.x - q.s.x - e * 24.5) < 2)) put(q.s.x + e * 11.6, q.s.y - 0.6, TRL.z - 2.4, 1.1, TLAMP);
+  m.count = n; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+const trainHud = updateHud; updateHud = function updateHud(dt) { trainHud(dt); trainLights(dt); };
+/* ---------- the lens ----------
+   One movement for phone and computer. A big wide screen shows the same speed as slower, so there (and only there) the view keeps opening from 40 up to 112 m/s, while the camera
+   comes in and down just enough that he stays the same size: what's near rushes by faster the faster you are. The phone's picture is untouched */
+const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6 }; function wideCam() { return root.classList.contains('pc') && camera.aspect > 1.3 && !!PR.line && !save.fp; }
 
 /* ---------- looks ----------
    A look changes what is drawn and heard, never what you hit: movement, collision and the street stay exactly the same.

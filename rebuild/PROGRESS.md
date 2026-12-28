@@ -13,6 +13,17 @@
 
 Newest entry on top.
 
+## The camera at top speed and the road flicker, measured
+
+**Camera** (`tests/camera.mjs`, now part of `all.mjs`): the developer's recordings at about 200 pictures a second, and made-up flights at 140 m/s and 180 pictures a second with side dashes left, right and chained, hard steering, and a slam into a wall. For the phone and the wide view.
+- Usually 0.01 to 0.15 degrees a picture, 1.95 at most (limit 2.5), 4.8 on a slam (limit 7). The point he looks at never comes nearer than 14 m (limit 11), the lens never nearer to him than 5.1 m (limit 4.5).
+
+**Road flicker** (`tests/flicker.mjs`, 5 styles, open district): follows the same ground spots from picture to picture at 140 m/s and counts how often one goes light, dark and back by more than 12 of 255.
+- 0.01 to 0.32% of the looks. The same flight with the filter in the shaders switched off: 0.5 to 2.6%, so the measurement does see flicker.
+- Fixed on the way: the dashes in the painted lines of Cardboard, Concrete and Space habitat were still cut hard. They are filtered by the size of a pixel now, like the lines.
+
+**Not tested:** the flicker outside the open district, and either of the two on a phone.
+
 ## Step 6, fourth part: 135 levels, and the first of the rewards
 
 **Done**

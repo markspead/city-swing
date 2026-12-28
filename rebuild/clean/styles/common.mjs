@@ -10,5 +10,6 @@ export function tools(THREE) {
 export const HEAD = `uniform vec3 uFogA; uniform vec3 uFogB; uniform vec3 uSunW; uniform float uTime; uniform float uDark;
 float h21(vec2 p){ p=fract(p*vec2(0.1031,0.11369)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
 float ln(float d,float w,float p){ p=max(p,1e-4); return max(0.0,min(w,d+0.5*p)-max(-w,d-0.5*p))/p; } // a line w to each side, seen through a pixel p wide: it fades, it never flickers
+float dash(float v,float a,float p){ p=max(p,1e-4); vec2 q=vec2(v-0.5*p,v+0.5*p), i=floor(q)*(1.0-a)+max(vec2(0.0),fract(q)-a); return (i.y-i.x)/p; } // dashes, one for each whole v, the first part a of it empty: the share of the pixel that is painted
 vec3 hazed(vec3 c, vec3 w){ vec3 v=w-cameraPosition; float d=length(v), s=pow(max(dot(v/max(d,0.01),normalize(uSunW)),0.0),4.0); return mix(c,mix(uFogA,uFogB,s*(1.0-uDark)),(1.0-exp(-max(0.0,d-45.0)*0.0034))*0.95); }
 `;

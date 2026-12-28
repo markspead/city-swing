@@ -8,10 +8,35 @@
 | 1. Movement | passed: `THE SAME: 81 runs, largest difference 0` |
 | 2. The world, one stretch | built and playable, gate passed except the points listed below |
 | 3. Cardboard on that stretch | first version playable, inside the budget |
-| 4. Open district and five places | district and wind cliff in; plunge, drain, tunnel, rooftops next |
-| 5. Desert canyon, 6. The game | not started |
+| 4. Open district and five places | all in: district, cliff, plunge, storm drain, tunnel, rooftops |
+| 5. Desert canyon, 6. The game | desert is data only; all nine areas playable in Cardboard and chained in endless. Styles, levels and outfits next |
 
 Newest entry on top.
+
+## Steps 4, 5 and the first part of 6: nine areas in Cardboard, chained
+
+**Done**
+- 30 kinds of place in nine areas, all as data (`clean/areas/*.mjs`), all 176 m wide: City 6, and three each in Desert canyon, Mountains, Jungle temple, Ice caves, Shipyard, Buried desert city, Atlantis and Steampunk.
+- Endless: two or three places of an area, then another area, never the same one twice in a row.
+- New shared pieces for all areas: moving loads, trees, lines from wall to wall, low steps, scenery beyond the edge, water to look at, turning wheels. Each has its own card surface (containers, ships, cut stone, ice, bark, leaves, rivets, coral, bone).
+
+**Checks**
+- `all.mjs`: every place passes width (176 m, joins included), nothing gets through at 140 m/s, nothing comes too late. Movement and ghosts as before.
+- `pairs.mjs`: 216 flights from every area into every other one. All 72 pairs work, speed 77 before the join and 78 after it.
+- `joins.mjs`: ten endless flights of eight minutes, 342 km together, no jump and no dead end. It found two real faults, both fixed: leaving the open district threw him back up to 270 m, and off the edge of the cliff he came out under the next place.
+- Endless for ten minutes in a browser: memory stays at 10 MB, at most 25 draws and 47,000 triangles.
+- Test players got through 16 of 16 in 25 of the 28 new places. Weaker: rooftops 15, sunken city 15, **deep trench 12 of 16**.
+
+**Chosen where it was open**
+- Desert first needed the shared pieces above. After those were in, no line of movement or world code changed for the desert itself.
+- Atlantis stands dry, as the instructions allow.
+- The speed power-up is only in five places for now. In the container stacks and the temple underneath, nobody could see things in time at 140, so it was taken out there.
+- Endless changes colours over the last 220 m before a new area.
+
+**Not done or not tested**
+- The menus are still the plain stand-in.
+- No light baked in Blender; shade is worked out by the game.
+- Nothing was tried on a phone.
 
 ## Steps 1 to 3, and the first half of 4
 

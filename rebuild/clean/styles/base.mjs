@@ -1,11 +1,12 @@
 // What every style is made of: one slot for each thing the world is built from. A style fills in how a slot looks (colour, light, surface, shape); a slot left out is a grey box.
 // It reads the world and never changes it: every box is drawn at exactly the size you can hit.
 import { HEAD, tools } from './common.mjs';
-export const KIND = { block: 1, market: 1, wall: 2, cave: 5, caveroof: 5, tooth: 5, rock: 5, bridge: 6, pillar: 6, post: 7, load: 1, train: 8, break: 9, bouncy: 10, goal: 11, air: 12, metal: 6, hull: 8, ruin: 4, wood: 6 };
+export const KIND = { block: 1, market: 1, wall: 2, cave: 5, caveroof: 5, tooth: 5, rock: 5, bridge: 6, pillar: 6, post: 7, load: 1, train: 8, break: 9, bouncy: 10, goal: 11, air: 12, metal: 6, ruin: 14, wood: 6, stack: 12, hull: 13, stone: 14, ice: 15, trunk: 16, leaves: 17, brass: 18, coral: 19, bone: 20, steel: 6 };
 const PLAIN = { // the grey box
   lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.05,0.6,dot(n,normalize(vec3(0.42,0.80,-0.42)))); vec3 a=mix(vec3(0.40,0.38,0.37),vec3(0.52,0.58,0.64),n.y*0.5+0.5); vec3 r=c*c*(a*ao*1.15+vec3(1.35,1.22,1.02)*d*sun*(1.0-uDark*0.85)); return sqrt(1.0-exp(-r*1.5)); }`,
   box: `vec3 surface(vec3 c, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float px, vec3 view){ float e=min(min(uv.x,wh.x-uv.x),min(uv.y,wh.y-uv.y)); c*=1.0-0.25*ln(e,0.12,px); if(kind>8.5&&kind<9.5) c=mix(c,vec3(1.0),0.5*ln(mod(uv.x+uv.y,4.0)-2.0,0.5,px*1.5)); return c; }`,
   land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ vec2 q=abs(fract(g/vec2(22.0,24.0)+0.5)-0.5)*vec2(22.0,24.0); return mix(c,line,max(ln(q.x,0.22,px.x),ln(q.y,0.22,px.y))*0.6); }`,
+  water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float w=sin(g.y*0.35+sin(g.x*0.2)*1.4-uTime*1.5); return c*(1.0+0.12*w*(1.0-clamp(px.y*0.3,0.0,1.0))); }`,
   piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ return c; }`,
   sky: `vec3 paper(vec3 c, vec2 g){ return c; }`
 };
@@ -21,9 +22,9 @@ void main(){ vec3 an=abs(vN); vec2 uv,wh; vec3 view; if(an.x>0.5){ uv=vP.zy; wh=
   float sun=vI.w>0.5?0.0:smoothstep(2.0,26.0,up)*0.75+0.25; if(vN.y>0.5){ float h=uHim.y-vW.y, r=0.9+max(h,0.0)*0.03; if(h>-0.2) ao*=1.0-0.5*(1.0-smoothstep(r*0.5,r,length(vW.xz-uHim.xz)))*clamp(1.0-h/90.0,0.25,1.0); } vec3 c=surface(vC,uv,wh,an,vI.y,vI.x,px,view); gl_FragColor=vec4(hazed(lit(c,vL,sun,ao),vW),1.0); }`);
   // land: uv is metres to the left and along; the shade is worked out once per section and kept in a picture
   const land = () => mat(`varying vec2 vG; varying vec3 vN; varying vec3 vW; void main(){ vG=uv; vN=normal; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    g.land + `uniform sampler2D uShade; uniform float uLong; uniform vec3 uC; uniform vec3 uLine; uniform float uIn; uniform vec4 uHim; varying vec2 vG; varying vec3 vN; varying vec3 vW;
-void main(){ vec2 px=fwidth(vG); vec3 c=ground(uC,uLine,vG,px); vec2 q=vec2(vG.x/192.0+0.5,vG.y/uLong); float s=texture2D(uShade,q).r; s=mix(s,1.0,smoothstep(0.47,0.5,abs(q.x-0.5))); if(uIn>0.5) s*=0.0; float d=length(vW.xz-uHim.xz), h=max(0.0,uHim.y-vW.y), r=0.9+h*0.03; float b=1.0-0.55*(1.0-smoothstep(r*0.5,r,d))*clamp(1.0-h/90.0,0.25,1.0); vec3 n=normalize(vN); gl_FragColor=vec4(hazed(lit(c,vec3(n.x*0.6,n.y,n.z*0.6),s*b,mix(0.62,0.95,s)*b),vW),1.0); }`,
-    { uShade: { value: null }, uLong: { value: 1 }, uC: { value: C('#888') }, uLine: { value: C('#aaa') }, uIn: { value: 0 } });
+    g.land + g.water + `uniform sampler2D uShade; uniform float uLong; uniform vec3 uC; uniform vec3 uLine; uniform float uIn; uniform float uWater; uniform vec3 uWaterC; uniform vec4 uHim; varying vec2 vG; varying vec3 vN; varying vec3 vW;
+void main(){ vec2 px=fwidth(vG); vec3 c=ground(uC,uLine,vG,px); if(uWater>0.5){ float e=uWater+sin(vG.y*0.045)*5.0+sin(vG.y*0.13)*2.0-abs(vG.x); if(e>-3.0) c=mix(c,mix(water(uWaterC,vG,px,e),uLine,1.0-smoothstep(-0.3,0.3,e)),smoothstep(-3.0,-2.6,e)); } vec2 q=vec2(vG.x/192.0+0.5,vG.y/uLong); float s=texture2D(uShade,q).r; s=mix(s,1.0,smoothstep(0.47,0.5,abs(q.x-0.5))); if(uIn>0.5) s*=0.0; float d=length(vW.xz-uHim.xz), h=max(0.0,uHim.y-vW.y), r=0.9+h*0.03; float b=1.0-0.55*(1.0-smoothstep(r*0.5,r,d))*clamp(1.0-h/90.0,0.25,1.0); vec3 n=normalize(vN); gl_FragColor=vec4(hazed(lit(c,vec3(n.x*0.6,n.y,n.z*0.6),s*b,mix(0.62,0.95,s)*b),vW),1.0); }`,
+    { uShade: { value: null }, uLong: { value: 1 }, uC: { value: C('#888') }, uLine: { value: C('#aaa') }, uIn: { value: 0 }, uWater: { value: 0 }, uWaterC: { value: C('#3f93a6') } });
   // everything cut or turned: posts, points, wheels, the figure
   const pieceVS = `attribute vec3 color; attribute float aG; varying vec3 vN; varying vec3 vO; varying vec3 vC; varying vec3 vW; varying float vG; void main(){ mat4 m=modelMatrix; vC=color;
   #ifdef USE_INSTANCING
@@ -64,7 +65,7 @@ void main(){ vec3 d=normalize(vD); float az=atan(d.x,d.z), s=pow(max(dot(d,norma
   let dim = 0; const lights = () => { U.uDark.value = dim; }; rope.onBeforeRender = () => { lights(); rope.material.uniformsNeedUpdate = true; };
   const palette = new Map(), col = h => { let q = palette.get(h); if (!q) palette.set(h, q = C(h)); return q; }, fixed = { break: '#e02c20', bouncy: '#e8487f', goal: '#f2b632', train: '#c7a13a', load: '#c98a2e', post: '#8a7a66', air: '#d9962c', ...S.fixed };
   return { id: S.id, name: S.name, U, slots, sky, rope, drawRope, hero(J) { heroM.length = 0; hero(J); for (const m of heroM) m.onBeforeRender = () => { lights(); m.material.uniformsNeedUpdate = true; }; }, heroM, tools: T, piece, KIND, ropeGo: v => { rope.material.uniforms.uGo.value = v; }, inside: v => { dim = v; }, glowHero: v => { for (const m of heroM) m.material.uniforms.uGlow.value = v; },
-    color(s, look, out) { const f = fixed[s.kind], list = s.kind === 'rock' || s.kind === 'cave' || s.kind === 'caveroof' || s.kind === 'tooth' || s.land ? look.rock : look.tones; out.copy(col(f || list[(s.tone || 0) % list.length])); if (S.tint) S.tint(out, s, look, C); return out; },
+    color(s, look, out) { const f = fixed[s.kind], list = look[s.kind] || (s.kind === 'rock' || s.kind === 'stone' || s.kind === 'cave' || s.kind === 'caveroof' || s.kind === 'tooth' || s.land ? look.rock : look.tones); out.copy(col(f || list[(s.tone || 0) % list.length])); if (S.tint) S.tint(out, s, look, C); return out; },
     kind: s => s.land ? KIND.rock : KIND[s.kind] || 1, look(l) { return { a: C(l.haze[0]), b: C(l.haze[1]), top: C(l.sky[0]), mid: C(l.sky[1]), far: C(l.far.color), shape: l.far.shape, ...(S.sky ? S.sky(l, C) : {}) }; }, tick: S.tick || (() => {}) };
 }
 export const grey = K => makeStyle(K, { id: 'grey', name: 'Grey boxes', tint: (c, s) => { if (s.kind !== 'break' && s.kind !== 'bouncy' && s.kind !== 'goal') { const g = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.setRGB(0.35 + g * 0.45, 0.36 + g * 0.45, 0.38 + g * 0.45); } } });

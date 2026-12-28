@@ -1,5 +1,9 @@
 // Every place there is. Data only: a place says what stands where, never how it works.
 import district from './district-data.mjs'; import fixes from './district-fixes.mjs'; import cliff from './cliff-data.mjs'; import seeds from './seeds.mjs'; import { PROOF } from './proof.mjs';
+import { CITY } from './city.mjs'; import { DESERT } from './desert.mjs'; import { MOUNTAINS } from './mountains.mjs'; import { JUNGLE } from './jungle.mjs'; import { ICE } from './ice.mjs'; import { SHIPYARD } from './shipyard.mjs'; import { DUNES } from './dunes.mjs'; import { ATLANTIS } from './atlantis.mjs'; import { STEAM } from './steam.mjs';
 for (const [i, change] of fixes) Object.assign(district.pieces[0].at[i], change);
-export const SECTIONS = { district: { area: 'city', name: 'Open district', ...district }, cliff: { area: 'city', name: 'Wind cliff', ...cliff }, ...PROOF };
+// past the goal the top of the cliff closes to its full width, so whoever flies on in endless mode arrives on the next place's ground and not under it
+cliff.pieces.push({ kit: 'put', at: [{ x: -70, z: 1335, w: 42, d: 150, h: 233.9, y0: 0, level: 0, roof: 1, cliff: 1, kind: 'rock', tone: 2 }] });
+export const SECTIONS = { district: { area: 'city', name: 'Open district', ...district }, cliff: { area: 'city', name: 'Wind cliff', ...cliff }, ...CITY, ...DESERT, ...MOUNTAINS, ...JUNGLE, ...ICE, ...SHIPYARD, ...DUNES, ...ATLANTIS, ...STEAM, ...PROOF };
 for (const id in SECTIONS) { SECTIONS[id].id = id; if (seeds[id]) SECTIONS[id].seed = seeds[id]; }
+export const AREAS = [['city', 'City', ['district', 'plunge', 'drain', 'tunnel', 'rooftops', 'cliff']], ['desert', 'Desert canyon', Object.keys(DESERT)], ['mountains', 'Mountains', Object.keys(MOUNTAINS)], ['jungle', 'Jungle temple', Object.keys(JUNGLE)], ['ice', 'Ice caves', Object.keys(ICE)], ['shipyard', 'Shipyard', Object.keys(SHIPYARD)], ['dunes', 'Buried desert city', Object.keys(DUNES)], ['atlantis', 'Atlantis', Object.keys(ATLANTIS)], ['steam', 'Steampunk', Object.keys(STEAM)]];

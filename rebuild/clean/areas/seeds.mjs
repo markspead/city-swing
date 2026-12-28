@@ -1,2 +1,2 @@
 // The seed of each section, found by tests/tune.mjs: with it nothing comes too late and the test players do best.
-export default {"proof-cave":2,"proof-climb":10,"proof-ridge":6};
+export default {"airships":3,"arches":2,"cable":4,"canyon":6,"coral":5,"docks":1,"drain":2,"gears":2,"gorge":1,"halls":3,"harbor":6,"plunge":27,"proof-cave":2,"proof-climb":10,"proof-ridge":6,"ribs":3,"ridge":4,"river":5,"rooftops":7,"shaft":14,"slope":25,"stacks":20,"stream":10,"sunken":16,"temple":1,"tower":4,"treetops":3,"trench":2,"tunnel":2,"under":2,"wrecks":2};

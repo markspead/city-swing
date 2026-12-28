@@ -1,0 +1,12 @@
+// City: the four places beside the open district and the cliff. Laid out again at full width.
+const beyond = (from, to, o = {}) => ({ kit: 'beyond', from, to, h: [24, 90], w: [20, 42], gap: 24, ...o });
+export const CITY = {
+  plunge: { area: 'city', name: 'The plunge', long: 1000, bends: [[260, 460, 26], [560, 800, -34]], heights: [[0, 0], [140, 0], [560, -120], [860, -175], [1000, -178]], land: { wave: 3 }, start: null, rush: [0, 40, 210], goal: [0, 960],
+    pieces: [{ kit: 'points', from: 26, to: 990, gap: 42, h: [40, 52] }, { kit: 'blocks', from: 130, to: 930, gap: 104, n: [1, 3], w: [18, 28], d: [20, 32], h: [16, 44], room: 60 }, { kit: 'steps', from: 120, to: 900 }, { kit: 'red', at: [[-6, 470, 40, 30]] }, beyond(0, 1000), { kit: 'spools', at: [[0, 30, 150], [26, 28, 430], [-24, 28, 720]] }] },
+  drain: { area: 'city', name: 'Storm drain', long: 760, inside: true, bends: [[240, 420, -36], [500, 640, 30]], heights: [[0, 0], [300, -22], [760, -30]], land: { water: 26 }, start: null, goal: [0, 720],
+    pieces: [{ kit: 'cave', from: 0, to: 760, h: 78, gap: 44, points: [42, 52] }, { kit: 'steps', from: 60, to: 700, h: [6, 14], d: [40, 80] }, { kit: 'blocks', from: 130, to: 660, gap: 96, n: [1, 2], w: [12, 16], d: [12, 16], h: [20, 34], room: 60, kind: 'pillar' }, { kit: 'spools', at: [[0, 24, 200], [30, 26, 460], [-30, 24, 640]] }] },
+  tunnel: { area: 'city', name: 'The tunnel', long: 760, inside: true, bends: [[180, 380, 44], [460, 620, -30]], heights: [[0, 0], [380, -14], [760, -6]], start: null, goal: [0, 720],
+    pieces: [{ kit: 'cave', from: 0, to: 760, h: 84, gap: 42, points: [44, 54] }, { kit: 'decks', from: 170, to: 640, gap: 150, h: [22, 28], w: [70, 100] }, { kit: 'movers', from: 240, to: 640, gap: 190, move: 'slide', kind: 'train', w: 34, h: 9, d: 9, y: [6, 10], x: [-20, 20], by: 34, rate: 0.7 }, { kit: 'spools', at: [[20, 30, 180], [-26, 32, 420], [0, 30, 660]] }] },
+  rooftops: { area: 'city', name: 'Rooftops', long: 980, bends: [[200, 420, -32], [560, 780, 38]], heights: [[0, 0], [300, 14], [640, 34], [980, 20]], start: null, goal: [0, 940],
+    pieces: [{ kit: 'blocks', from: 118, to: 930, gap: 68, n: [3, 4], w: [24, 36], d: [30, 44], h: [16, 32], room: 30, top: 0.4, sink: 0.12 }, { kit: 'points', from: 24, to: 970, gap: 48, h: [46, 58] }, { kit: 'bouncy', at: [[-20, 330, 20, 14, 8], [24, 700, 20, 14, 8]] }, { kit: 'red', at: [[10, 520, 36, 40]] }, beyond(0, 980, { h: [30, 70] }), { kit: 'spools', at: [[0, 40, 240], [-30, 42, 500], [30, 40, 800]] }] }
+};

@@ -197,7 +197,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="screen" id="levels"><div class="panel in">
   <div class="ph"><h2>Levels</h2><button class="back" data-go="menu">Back</button></div>
   <div class="grid" id="lvGrid"></div>
-  <div class="soon">8 of the planned 50+ levels are in this build. Each level locks in one skill so you learn it.</div>
+  <div class="soon">10 of the planned 50+ levels are in this build, in two settings: the city and a desert canyon. Each level locks in one skill so you learn it.</div>
 </div></div>
 
 <div class="screen" id="endless"><div class="panel in">
@@ -242,7 +242,8 @@ const FX = mkRng(Date.now() % 100000);
 const PALS = [
   { name: 'Dust blue', sky1: '#8fb0bf', sky2: '#efe8da', fog: '#dad7cd', ground: '#3b4046', walk: '#77756f', b: ['#4f6c80', '#425a6c', '#64808f', '#7a7362', '#8a8478', '#5b6e78', '#7e5d50'], win: '#eed79a' },
   { name: 'Smog violet', sky1: '#9b92ad', sky2: '#efe4e2', fog: '#ddd4d3', ground: '#3b3741', walk: '#77717a', b: ['#605a77', '#514c66', '#79728b', '#7d6e64', '#8c8479', '#685e75', '#7b5854'], win: '#cfe2dc' },
-  { name: 'Haze green', sky1: '#84a29a', sky2: '#eaece0', fog: '#d5dacf', ground: '#31393b', walk: '#70756f', b: ['#46635e', '#54716b', '#65817a', '#7b7665', '#8b877b', '#3f5553', '#6f5b4d'], win: '#ead595' }
+  { name: 'Haze green', sky1: '#84a29a', sky2: '#eaece0', fog: '#d5dacf', ground: '#31393b', walk: '#70756f', b: ['#46635e', '#54716b', '#65817a', '#7b7665', '#8b877b', '#3f5553', '#6f5b4d'], win: '#ead595' },
+  { name: 'Desert', sky1: '#d6a57c', sky2: '#f4e4c8', fog: '#ecd5b2', ground: '#c99c69', walk: '#b88a5c', b: ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'], win: '#ffe1a6' }
 ];
 const SKILLS = {
   dash: { name: 'Air dash', desc: 'Tap to fling forward. Costs a third of the meter.', cost: 30 },
@@ -267,11 +268,13 @@ const LEVELS = [
   { name: 'First swing', skill: 'dash', pal: 0, seed: 11, d: 0.0, rain: 0.5, hint: 'Hold GRAB to swing, let go to fling. Don\'t touch the ground.', chunks: ['avenue', 'avenue', 'girders', 'avenue', 'avenue', 'girders', 'avenue'] },
   { name: 'Low road', skill: 'dash', pal: 0, seed: 12, d: 0.12, rain: 0.7, hint: 'Low anchors are easy to reach, but a low swing can hit the street. Grab the pink charges for skill.', chunks: ['avenue', 'lowrise', 'girders', 'lowrise', 'avenue', 'girders', 'lowrise', 'avenue'] },
   { name: 'Wide open', skill: 'glide', pal: 1, seed: 13, d: 0.22, rain: 0.8, hint: 'Hold SKILL to glide across the open plaza.', chunks: ['avenue', 'plaza', 'girders', 'avenue', 'plaza', 'avenue', 'plaza', 'girders'] },
-  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air. Two jumps before your next grab.', chunks: ['girders', 'towers', 'avenue', 'lowrise', 'towers', 'girders', 'avenue', 'towers', 'girders'] },
+  { name: 'Up and over', skill: 'jump', pal: 1, seed: 14, d: 0.32, rain: 1.0, hint: 'Tap SKILL to jump in mid-air. Two jumps before your next grab.', chunks: ['girders', 'towers', 'avenue', 'fork', 'lowrise', 'towers', 'girders', 'avenue', 'fork', 'towers', 'girders'] },
   { name: 'Timber', skill: 'sling', pal: 2, seed: 15, d: 0.42, rain: 1.2, hint: 'Hold SKILL to pull back in slow motion, release to launch. Watch the falling towers.', chunks: ['avenue', 'toppled', 'girders', 'avenue', 'toppled', 'plaza', 'avenue', 'toppled', 'avenue'] },
   { name: 'Canyon', skill: 'dash', pal: 2, seed: 16, d: 0.56, rain: 1.4, hint: 'The street narrows. Steer with your left thumb.', chunks: ['avenue', 'gap', 'gap', 'girders', 'gap', 'toppled', 'avenue', 'gap', 'gap', 'lowrise'] },
   { name: 'Needle', skill: 'jump', pal: 0, seed: 17, d: 0.72, rain: 1.7, hint: 'Tight gaps and falling steel. Keep your height.', chunks: ['gap', 'towers', 'gap', 'lowrise', 'gap', 'toppled', 'towers', 'girders', 'gap', 'avenue', 'gap'] },
-  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once. Good luck.', chunks: ['avenue', 'toppled', 'gap', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
+  { name: 'Dry wash', skill: 'glide', pal: 3, theme: 'canyon', seed: 19, d: 0.3, rain: 0.8, hint: 'A desert canyon. Swing from ledges, arches, rope bridges and cables.', chunks: ['cwide', 'cbridge', 'cledges', 'cwide', 'cnarrow', 'cbridge', 'cledges', 'cwide'] },
+  { name: 'Red narrows', skill: 'dash', pal: 3, theme: 'canyon', seed: 20, d: 0.7, rain: 1.6, hint: 'Tight rock, falling boulders. Keep steering.', chunks: ['cnarrow', 'cledges', 'cpillars', 'cnarrow', 'cbridge', 'cnarrow', 'cpillars', 'cledges', 'cnarrow', 'cwide'] },
+  { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once. Good luck.', chunks: ['avenue', 'toppled', 'gap', 'fork', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'fork', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
 ];
 
 /* ---------- save ---------- */
@@ -386,6 +389,7 @@ function iPool(n, mat, t, geo = BOX, lm = lineMat) {
 }
 const MAXB = 800;
 const BP = iPool(MAXB, inkMat('#ffffff', { win: true }), 0.06);   // buildings, girders, bridges (collide)
+const BPR = iPool(MAXB, inkMat('#ffffff'), 0.05);                  // canyon rock (collide, no windows)
 const AP = iPool(360, inkMat('#ffffff'), 0.03);                     // anchor stubs
 const DP = iPool(200, inkMat('#ffffff'), 0.04);                    // debris
 const PP = iPool(48, inkMat('#f0609e', { emis: 0.45 }), 0.035);       // pickups
@@ -398,18 +402,19 @@ const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3(), V3b = new THREE.Vector
 
 // ground
 const groundMat = new THREE.ShaderMaterial({
-  uniforms: { uG: { value: new THREE.Color('#1d3a57') }, uFog: U.fog, uFogR: U.fogR, uSh: { value: new THREE.Vector3(0, 0, 20) }, uPx: U.px },
+  uniforms: { uG: { value: new THREE.Color('#1d3a57') }, uFog: U.fog, uFogR: U.fogR, uSh: { value: new THREE.Vector3(0, 0, 20) }, uPx: U.px, uCx: { value: new Float32Array(92) }, uCz0: { value: 0 }, uRoad: { value: 1 } },
   vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform vec3 uG; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uSh; uniform float uPx; varying vec3 vW;
+  fragmentShader: `uniform vec3 uG; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uSh; uniform float uPx; uniform float uCx[92]; uniform float uCz0; uniform float uRoad; varying vec3 vW;
   void main(){
     vec3 col = uG;
-    float lane = step(abs(vW.x), 0.25) * step(fract(vW.z / 9.0), 0.5);
+    float u = clamp((vW.z - uCz0) / 10.0, 0.0, 90.0); int ci = int(floor(u));
+    float cx = mix(uCx[ci], uCx[ci + 1], fract(u)), lx = vW.x - cx;
+    float lane = step(abs(lx), 0.25) * step(fract(vW.z / 9.0), 0.5) * uRoad;
     col = mix(col, vec3(1.0, 0.82, 0.24), lane * 0.85);
-    vec2 g = fract(gl_FragCoord.xy / (6.0 * uPx)) - 0.5;
-    col *= 1.0 - 0.07 * step(length(g), 0.2);
-    float side = step(9.0, abs(mod(vW.z, 60.0) - 30.0));
-    float cw = step(abs(mod(vW.z, 60.0) - 30.0), 3.0) * step(fract(vW.x / 2.0), 0.5);
+    float cw = step(abs(mod(vW.z, 60.0) - 30.0), 3.0) * step(fract(lx / 2.0), 0.5) * uRoad;
     col = mix(col, vec3(0.93), cw * 0.6);
+    float dune = (sin(vW.x * 0.11 + sin(vW.z * 0.05) * 2.0) * 0.5 + 0.5) * (1.0 - uRoad);
+    col *= 1.0 - 0.07 * dune;
     float sd = length(vW.xz - uSh.xy); float rad = 0.9 + uSh.z * 0.025;
     float a = (1.0 - smoothstep(rad * 0.55, rad, sd)) * clamp(1.0 - uSh.z / 80.0, 0.3, 1.0);
     col *= 1.0 - 0.6 * a;
@@ -506,13 +511,6 @@ function faceAnchor(list, b, side, z, y) {
 }
 function zAnchor(list, b, x, y) {
   const fz = b.z - b.hz; anchorPush(list, b, { x, y, z: fz - 2.4, sx: x, sy: y, sz: fz - 1.2, ex: 0.55, ey: 0.55, ez: 2.4 });
-}
-function girder(list, z, y, hw, R, two) {
-  const g = addB(list, 0, z, 2 * hw + 6, 1.4, 1.2, { y0: y - 0.6, col: COL_YEL.clone(), side: 0 });
-  for (const s of [-1, 1]) dec(list, 0, y + s * 0.7, z, 2 * hw + 6, 0.16, 1.9, METAL, null);
-  const xs = two ? [-hw * 0.45, hw * 0.45] : [(R() - 0.5) * hw * 0.7];
-  for (const x of xs) anchorPush(list, g, { x, y: y - 1.6, z, sx: x, sy: y - 1.05, sz: z, ex: 0.45, ey: 1.0, ez: 0.45 });
-  return g;
 }
 function pickup(list, x, y, z) { list.P.push({ x, y, z, taken: false, ph: FX() * TAU }); }
 function roofClutter(L, t, R) {
@@ -642,7 +640,7 @@ function car(L, x, z, R) {
 }
 function streetProps(L, z0, len, hw, R) {
   if (hw >= 6) {
-    for (const s of [1, -1]) dec(L, s * (hw - 1.5), 0.15, z0 + len / 2, 3, 0.3, len, C(PALS[world.genPal].walk), null);
+    for (let z = z0; z < z0 + len; z += 12) for (const s of [1, -1]) dec(L, s * (hw - 1.5), 0.15, z + 6, 3, 0.3, 12.2, C(PALS[world.genPal].walk), null);
     for (let z = z0 + 6 + R() * 6; z < z0 + len; z += 16 + R() * 6) {
       for (const s of [1, -1]) {
         if (R() < 0.25) continue;
@@ -667,8 +665,7 @@ const GEN = {
     sideRow(list, R, z0 - 30, L + 30, hw, 1, 50, 72, 0, 0, d, 0, true);
     sideRow(list, R, z0 - 30, L + 30, hw, -1, 50, 72, 0, 0, d, 0, true);
     rhythm(list, R, z0 + 24, L - 24, hw, 38, 46, 18);
-    const g = addB(list, 0, z0 + 18, 2 * hw + 6, 1.4, 1.2, { y0: 45.4, col: COL_YEL.clone(), side: 0 });
-    anchorPush(list, g, { x: 0, y: 44.6, z: z0 + 18, sx: 0, sy: 45.1, sz: z0 + 18, ex: 0.45, ey: 1.0, ez: 0.45, start: true });
+    girder(list, z0 + 18, 45.4, hw, R, false, 'girder', 1); list.A[list.A.length - 1].start = true;
     return { L, hw, rain: 0.3 };
   },
   avenue(list, z0, d, R) {
@@ -678,9 +675,7 @@ const GEN = {
     rhythm(list, R, z0, L, hw, 26, 38, lerp(17, 20, d));
     if (R() < 0.45) {
       const zb = z0 + 20 + R() * 32, yb = 18 + R() * 14;
-      const b = addB(list, 0, zb, 2 * hw + 4, 4, 2.6, { y0: yb, col: CONC.clone(), side: 0 });
-      dec(list, 0, yb + 2.9, zb, 2 * hw + 4, 0.35, 4.3, CONC2, b);
-      for (const x of [-hw * 0.35, hw * 0.35]) anchorPush(list, b, { x, y: yb - 1.2, z: zb, sx: x, sy: yb - 0.6, sz: zb, ex: 0.5, ey: 1.2, ez: 0.5 });
+      girder(list, zb, yb, hw, R, true, 'walkway');
     }
     pickup(list, (R() - 0.5) * hw, 5 + R() * 5, z0 + 20 + R() * 40);
     return { L, hw, rain: 1 };
@@ -693,7 +688,7 @@ const GEN = {
     let k = (R() * 3) | 0;
     for (let z = z0 + 10 + R() * 3; z < z0 + L - 4; z += 16 + R() * 3 + d * 2) {
       const low = (k++ % 3) === 2;
-      girder(list, z, low ? 19 + R() * 3 : 27 + R() * 8, hw, R, R() < 0.3);
+      if (R() < 0.22) cable(list, z, 28 + R() * 6, hw, R); else girder(list, z, low ? 19 + R() * 3 : 27 + R() * 8, hw, R, R() < 0.3);
     }
     pickup(list, (R() - 0.5) * hw, 4 + R() * 4, z0 + 30 + R() * 30);
     return { L, hw, rain: 1.1 };
@@ -753,8 +748,7 @@ const GEN = {
     }
     if (R() < 0.5) {
       const zb = z0 + 30 + R() * 40, yb = 22 + R() * 14;
-      const b = addB(list, 0, zb, 2 * hw + 4, 3.5, 2.4, { y0: yb, col: CONC.clone(), side: 0 });
-      anchorPush(list, b, { x: 0, y: yb - 1.2, z: zb, sx: 0, sy: yb - 0.6, sz: zb, ex: 0.5, ey: 1.2, ez: 0.5 });
+      girder(list, zb, yb, hw, R, false);
     }
     rhythm(list, R, z0, L, hw, 30, 42, 15);
     pickup(list, 0, 10 + R() * 10, z0 + 30 + R() * 30);
@@ -769,11 +763,12 @@ const GEN = {
     for (let z = z0 + 14; z < z0 + L - 6; z += sp + R() * 5) {
       const mx = (R() < 0.5 ? -1 : 1) * (hw - 5), h = 52 + R() * 16;
       const mast = addB(list, mx, z, 2.4, 2.4, h, { side: 0, col: CRANE.clone() });
-      const jib = addB(list, 0, z, 2 * hw + 10, 1.6, 1.8, { y0: h, col: CRANE.clone(), side: 0 });
+      const jl = hw * (1.1 + R() * 0.4), jx = mx - Math.sign(mx) * jl / 2 + Math.sign(mx) * 3;
+      const jib = addB(list, jx, z, jl, 1.6, 1.8, { y0: h, col: CRANE.clone(), side: 0 });
       dec(list, mx, h + 3, z, 0.4, 5, 0.4, METAL, null);
       dec(list, mx + Math.sign(mx) * 6, h + 1.8, z, 4, 2, 2.6, CONC2, null);
       for (const x of [-hw * 0.55, 0, hw * 0.55]) {
-        if (Math.abs(x - mx) < 6) continue;
+        if (Math.abs(x - mx) < 6 || Math.abs(x - jib.x) > jib.hx - 0.5) continue;
         anchorPush(list, jib, { x, y: h - 1.6, z, sx: x, sy: h - 0.7, sz: z, ex: 0.5, ey: 1.4, ez: 0.5 });
       }
       dec(list, -mx * 0.3, h - 6, z, 0.08, 11, 0.08, METAL, null);
@@ -783,6 +778,22 @@ const GEN = {
     }
     for (let i = 0; i < 3; i++) { const x = (R() * 2 - 1) * (hw - 6), z = z0 + R() * L; dec(list, x, 0.4, z, 3 + R() * 3, 0.8, 3 + R() * 3, CONC2, null); dec(list, x, 2.2, z, 0.5, 3, 0.5, WOOD, null); dec(list, x, 4.2, z, 2.6, 2.2, 2.6, C('#59705a'), null, [0, R(), 0]); }
     return { L, hw, rain: 0.7 };
+  },
+  fork(list, z0, d, R) {
+    // the street splits round a block of buildings in the middle: pick a side
+    const L = 96, hw = lerp(20, 17, d);
+    sideRow(list, R, z0, L, hw, 1, 44, 90, 0, 0.2, d); sideRow(list, R, z0, L, hw, -1, 44, 90, 0, 0.2, d);
+    let z = z0 + 18;
+    while (z < z0 + L - 18) {
+      const dep = 10 + R() * 8, h = 40 + R() * 40, col = palB(R);
+      addB(list, 0, z + dep / 2, 8.8, dep, h, { col, side: 0 }); // one block, so its edges are real edges
+      roofClutter(list, { x: 0, y: h / 2, z: z + dep / 2, hx: 4, hy: h / 2, hz: dep / 2, dec: [] }, R);
+      z += dep + 0.5;
+    }
+    rhythm(list, R, z0, L, hw, 26, 38, 17);
+    for (let zz = z0 + 26; zz < z0 + L - 20; zz += 22 + R() * 6) for (const sd of [1, -1]) if (R() < 0.6) { const y = 24 + R() * 12; anchorPush(list, null, { x: sd * 2.2 + sd * 2.4, y, z: zz, sx: sd * 3.4, sy: y, sz: zz, ex: 2.4, ey: 0.55, ez: 0.55 }); }
+    pickup(list, (R() < 0.5 ? -1 : 1) * hw * 0.55, 12, z0 + 50);
+    return { L, hw, rain: 1 };
   },
   finish(list, z0, d, R) {
     const L = 60, hw = 13;
@@ -797,30 +808,239 @@ const GEN = {
     return { L, hw, rain: 0 };
   }
 };
-const ENDLESS_W = [['avenue', 3, 0], ['girders', 3, 0], ['lowrise', 2, 0.04], ['towers', 2, 0.12], ['plaza', 1.4, 0.18], ['toppled', 1.6, 0.22], ['gap', 2.2, 0.3]];
-function pickEndless(d, R, last) {
-  const opts = ENDLESS_W.filter(o => d >= o[2] && o[0] !== last);
+/* ---------- street bends ----------
+   Each chunk can move the street sideways (a bend, a dogleg). Everything in a chunk is placed on a straight street
+   and then shifted by offAt(z), so buildings, anchors and props follow the bend. */
+const CURVE = [];
+function offAt(z) {
+  const n = CURVE.length; if (!n) return 0;
+  if (z <= CURVE[0].z0) return CURVE[0].x0;
+  let lo = 0, hi = n - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (CURVE[m].z0 <= z) lo = m; else hi = m - 1; }
+  const c = CURVE[lo]; if (z >= c.z1) return c.x1;
+  const t = (z - c.z0) / (c.z1 - c.z0); return c.x0 + (c.x1 - c.x0) * t * t * (3 - 2 * t);
+}
+function shiftList(list) {
+  for (const s of list.S) s.x += offAt(s.z);
+  for (const a of list.A) { const o = offAt(a.z); a.x += o; a.sx += o; }
+  for (const o of list.D) o.x += offAt(o.z);
+  for (const o of list.W) o.x += offAt(o.z);
+  for (const k of list.K) k.x += offAt(k.z);
+  for (const f of list.F) f.x += offAt(f.z);
+  for (const p of list.P) p.x += offAt(p.z);
+}
+function planBend(type, z0, L, d, R) {
+  const x0 = CURVE.length ? CURVE[CURVE.length - 1].x1 : 0;
+  let x1 = x0;
+  const quiet = type === 'start' || type === 'finish' || type === 'plaza' || type === 'cwide';
+  if (!quiet && R() < 0.55 + d * 0.3) {
+    const mag = (R() < 0.5 ? 6 : 10) * (0.8 + d * 0.6);
+    let dir = R() < 0.5 ? -1 : 1; if (Math.abs(x0 + dir * mag) > 34) dir = -dir;
+    x1 = x0 + dir * mag;
+  }
+  const a = z0 + 8 + R() * 6, b = a + Math.max(34, L - 24 - R() * 10);
+  CURVE.push({ z0: a, z1: b, x0, x1 });
+}
+
+/* ---------- beams that stop partway: girders, pipes, signs, walkways, the odd crane ---------- */
+const RUST = C('#8a5a42'), STEEL = C('#6d757d'), PIPE = C('#3f6b6b'), DECK = C('#7d776c');
+function girder(list, z, y, hw, R, two, kindIn, sideIn) {
+  const side = sideIn || (R() < 0.5 ? 1 : -1);
+  const r = R(), kind = kindIn || (r < 0.3 ? 'girder' : r < 0.55 ? 'pipe' : r < 0.75 ? 'sign' : r < 0.9 ? 'walkway' : 'crane');
+  const len = 2 * hw * (0.38 + R() * 0.28) + 2, xw = side * (hw + 2), x0 = xw - side * len, cx = (xw + x0) / 2;
+  let g;
+  if (kind === 'girder' || kind === 'crane') {
+    const col = kind === 'crane' ? COL_YEL.clone() : (R() < 0.5 ? RUST : STEEL).clone();
+    g = addB(list, cx, z, len, 1.4, 1.2, { y0: y - 0.6, col, side: 0 });
+    for (const s of [-1, 1]) dec(list, cx, y + s * 0.7, z, len, 0.16, 1.9, METAL, null);
+    dec(list, x0 + side * 0.6, y - 0.9, z, 1.4, 0.3, 1.2, col, null, [0, 0, side * 0.6]); // torn end
+    if (kind === 'crane') dec(list, (xw + cx) / 2, y + 2.4, z, len * 0.5, 0.18, 0.18, METAL, null, [0, 0, -side * 0.35]);
+  } else if (kind === 'pipe') {
+    g = addB(list, cx, z, len, 1.0, 1.0, { y0: y - 0.5, col: PIPE.clone(), side: 0 });
+    for (let x = x0 + side * 1.5; side * (xw - x) > 0; x += side * 3.2) dec(list, x, y, z, 0.35, 1.35, 1.35, METAL, null);
+    dec(list, xw - side * 1.2, y + 2.2, z, 0.2, 4.4, 0.2, METAL, null);
+  } else if (kind === 'sign') {
+    const arm = Math.min(len, 7 + R() * 4), ax = xw - side * arm;
+    g = addB(list, (xw + ax) / 2, z, arm, 0.6, 0.6, { y0: y + 0.4, col: METAL.clone(), side: 0 });
+    dec(list, ax + side * 2.6, y - 1.9, z, 5, 3.2, 0.3, BILL[(R() * BILL.length) | 0], null);
+    dec(list, ax + side * 2.6, y - 1.9, z - 0.2, 4.4, 2.6, 0.08, WHITE2, null);
+    anchorPush(list, g, { x: ax + side * 0.6, y: y - 0.3, z, sx: ax + side * 0.6, sy: y + 0.1, sz: z, ex: 0.45, ey: 0.9, ez: 0.45 });
+    return g;
+  } else { // walkway: a broken footbridge
+    g = addB(list, cx, z, len, 3.2, 0.6, { y0: y - 0.3, col: DECK.clone(), side: 0 });
+    for (const s of [-1, 1]) dec(list, cx, y + 0.9, z + s * 1.5, len, 0.12, 0.12, METAL, null);
+    dec(list, x0 - side * 0.8, y - 1.3, z, 0.4, 2.6, 2.8, DECK, null, [0, 0, side * 0.5]); // dangling plank
+  }
+  const xs = two ? [x0 + side * 1.4, (x0 + xw) / 2] : [x0 + side * (1.4 + R() * 3)];
+  for (const x of xs) anchorPush(list, g, { x, y: y - 1.6, z, sx: x, sy: y - 1.05, sz: z, ex: 0.45, ey: 1.0, ez: 0.45 });
+  return g;
+}
+// a cable strung across the street: thin, no collision, two grab points
+function cable(list, z, y, hw, R, col) {
+  const n = 10, sag = 2 + R() * 2.5, w = 2 * hw + 4;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, x0 = -w / 2 + w * t0, x1 = -w / 2 + w * t1;
+    const y0 = y - sag * 4 * t0 * (1 - t0), y1 = y - sag * 4 * t1 * (1 - t1);
+    dec(list, (x0 + x1) / 2, (y0 + y1) / 2, z, Math.hypot(x1 - x0, y1 - y0) + 0.05, 0.12, 0.12, col || METAL, null, [0, 0, Math.atan2(y1 - y0, x1 - x0)]);
+  }
+  for (const t of [0.3, 0.7]) { const x = -w / 2 + w * t, yy = y - sag * 4 * t * (1 - t); anchorPush(list, null, { x, y: yy - 0.3, z, sx: x, sy: yy, sz: z, ex: 0.4, ey: 0.4, ez: 0.4, cable: true }); }
+}
+
+/* ---------- desert canyon theme ---------- */
+const ROCKS = ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'].map(C), SAND = C('#d2a874'), SHRUB = C('#7b7a45'), CACT = C('#5e7d4a');
+const rockC = R => ROCKS[(R() * ROCKS.length) | 0].clone();
+// a canyon wall: stacked rock slabs, some jutting out as overhangs you can grab under
+function rockWall(list, R, z0, L, hw, side, hmin, hmax, ledgeP, d) {
+  let z = z0 + R() * 3;
+  while (z < z0 + L - 2) {
+    const dep = 8 + R() * 10, w = 16 + R() * 12, h = hmin + R() * (hmax - hmin);
+    const base = addB(list, side * (hw + w / 2), z + dep / 2, w, dep, h * (0.45 + R() * 0.2), { col: rockC(R), side });
+    base.rock = true;
+    let y0 = base.y + base.hy;
+    while (y0 < h - 4) {
+      const th = 6 + R() * 12, ww = w * (0.7 + R() * 0.3), jut = R() < 0.35 ? 0.6 + R() * 1.6 : -(R() * 3); // some tiers lean out over the canyon
+      const t = addB(list, side * (hw - jut + ww / 2), z + dep / 2 + (R() - 0.5) * 2, ww, dep * (0.8 + R() * 0.3), Math.min(th, h - y0), { y0, col: rockC(R), side });
+      t.rock = true; y0 += t.hy * 2;
+    }
+    dec(list, base.x, y0 + 0.4, base.z, w * 0.9, 0.8, dep * 0.9, rockC(R), null);
+    if (R() < ledgeP) ledge(list, R, z + dep / 2, 20 + R() * 16 + d * 6, hw, side);
+    z += dep + R() * 1.5;
+  }
+}
+function ledge(list, R, z, y, hw, side) {
+  const out = 4 + R() * 4, len = 6 + R() * 5;
+  const s = addB(list, side * (hw - out / 2 + 0.6), z, out + 1.2, len, 2.6, { y0: y, col: rockC(R), side });
+  s.rock = true;
+  const ax = side * (hw - out + 0.8);
+  anchorPush(list, s, { x: ax, y: y - 0.5, z, sx: ax, sy: y - 0.2, sz: z, ex: 0.5, ey: 0.6, ez: 0.5, rock: true });
+}
+function arch(list, R, z, y, hw) {
+  const th = 3.2 + R() * 2, dep = 6 + R() * 5;
+  const s = addB(list, 0, z, 2 * hw + 8, dep, th, { y0: y, col: rockC(R), side: 0 }); s.rock = true;
+  for (const sd of [-1, 1]) { const b = addB(list, sd * (hw + 1.5), z, 5, dep + 1, y, { col: rockC(R), side: sd }); b.rock = true; }
+  for (const x of [-hw * 0.5, hw * 0.1, hw * 0.55]) anchorPush(list, s, { x, y: y - 0.5, z, sx: x, sy: y - 0.2, sz: z, ex: 0.5, ey: 0.6, ez: 0.5, rock: true });
+}
+function ropeBridge(list, R, z, y, hw) {
+  const n = 14, sag = 2.5 + R() * 2, w = 2 * hw + 6;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = -w / 2 + w * t, yy = y - sag * 4 * t * (1 - t);
+    dec(list, x, yy, z, w / n - 0.25, 0.18, 2.2, WOOD, null);
+    for (const s of [-1, 1]) dec(list, x, yy + 1.1, z + s * 1.15, w / n, 0.08, 0.08, C('#6b5a44'), null);
+  }
+  for (const t of [0.25, 0.5, 0.75]) { const x = -w / 2 + w * t, yy = y - sag * 4 * t * (1 - t); anchorPush(list, null, { x, y: yy - 0.4, z, sx: x, sy: yy - 0.1, sz: z, ex: 0.4, ey: 0.4, ez: 0.4 }); }
+}
+function canyonProps(L, z0, len, hw, R) {
+  for (let z = z0 + R() * 8; z < z0 + len; z += 7 + R() * 9) {
+    const x = (R() * 2 - 1) * (hw - 2), k = R();
+    if (k < 0.35) { const s = 0.8 + R() * 2.2; dec(L, x, s * 0.4, z, s, s * 0.8, s * (0.8 + R() * 0.5), rockC(R), null, [R(), R() * 3, R() * 0.5]); }
+    else if (k < 0.6) dec(L, x, 0.4, z, 1.2 + R(), 0.8, 1.2 + R(), SHRUB, null);
+    else if (k < 0.72) { dec(L, x, 1.6, z, 0.6, 3.2, 0.6, CACT, null); dec(L, x + 0.6, 2.2, z, 0.9, 0.4, 0.4, CACT, null); dec(L, x + 0.95, 2.7, z, 0.4, 1.1, 0.4, CACT, null); }
+  }
+}
+function canyonBack(L, z0, len, hw, R) {
+  for (const side of [1, -1]) {
+    let z = z0 + R() * 10;
+    while (z < z0 + len) {
+      const w = 30 + R() * 40, dp = 24 + R() * 30, h = 50 + R() * 70;
+      dec(L, side * (hw + 30 + R() * 40 + w / 2), h / 2, z, w, h, dp, rockC(R), null);
+      dec(L, side * (hw + 30 + w / 2), h + 1, z, w * 1.05, 2, dp * 1.05, rockC(R), null);
+      z += dp * 0.8 + R() * 10;
+    }
+    z = z0 + R() * 40;
+    while (z < z0 + len) { const w = 60 + R() * 80, h = 90 + R() * 110; dec(L, side * (hw + 150 + R() * 120), h / 2, z, w, h, 50 + R() * 50, rockC(R), null); z += 60 + R() * 50; }
+  }
+}
+const CANYON = {
+  cstart(list, z0, d, R) {
+    const L = 46, hw = 12;
+    rockWall(list, R, z0 - 30, L + 30, hw, 1, 55, 75, 0, d); rockWall(list, R, z0 - 30, L + 30, hw, -1, 55, 75, 0, d);
+    girder(list, z0 + 18, 45.4, hw, R, false, 'walkway', 1); list.A[list.A.length - 1].start = true;
+    return { L, hw, rain: 0.2 };
+  },
+  cnarrow(list, z0, d, R) {
+    const L = 90, hw = lerp(10, 7, d) + R();
+    rockWall(list, R, z0, L, hw, 1, 50, 85, 0.45, d); rockWall(list, R, z0, L, hw, -1, 50, 85, 0.45, d);
+    for (let z = z0 + 20 + R() * 10; z < z0 + L - 10; z += 34 + R() * 10) cable(list, z, 30 + R() * 8, hw, R, C('#5b4a3a'));
+    pickup(list, 0, 14, z0 + 45);
+    return { L, hw, rain: 1.2 };
+  },
+  cwide(list, z0, d, R) {
+    const L = 100, hw = lerp(20, 15, d);
+    rockWall(list, R, z0, L, hw, 1, 35, 60, 0.35, d); rockWall(list, R, z0, L, hw, -1, 35, 60, 0.35, d);
+    arch(list, R, z0 + 30 + R() * 20, 30 + R() * 10, hw);
+    if (R() < 0.6) ropeBridge(list, R, z0 + 75 + R() * 10, 26 + R() * 6, hw);
+    pickup(list, (R() - 0.5) * hw, 12, z0 + 60);
+    return { L, hw, rain: 0.9 };
+  },
+  cledges(list, z0, d, R) {
+    const L = 90, hw = lerp(13, 10, d);
+    rockWall(list, R, z0, L, hw, 1, 45, 75, 0.8, d); rockWall(list, R, z0, L, hw, -1, 45, 75, 0.8, d);
+    return { L, hw, rain: 1 };
+  },
+  cbridge(list, z0, d, R) {
+    const L = 96, hw = lerp(16, 12, d);
+    rockWall(list, R, z0, L, hw, 1, 40, 70, 0.25, d); rockWall(list, R, z0, L, hw, -1, 40, 70, 0.25, d);
+    for (let z = z0 + 14 + R() * 6; z < z0 + L - 8; z += 20 + R() * 6) (R() < 0.5 ? ropeBridge : (l, r, zz, y, h) => cable(l, zz, y, h, r, C('#5b4a3a')))(list, R, z, 24 + R() * 10, hw);
+    pickup(list, 0, 18, z0 + 50);
+    return { L, hw, rain: 0.9 };
+  },
+  cpillars(list, z0, d, R) {
+    const L = 96, hw = lerp(17, 13, d);
+    rockWall(list, R, z0, L, hw, 1, 40, 70, 0.3, d); rockWall(list, R, z0, L, hw, -1, 40, 70, 0.3, d);
+    for (let z = z0 + 16 + R() * 6; z < z0 + L - 10; z += 26 + R() * 8) {
+      const w = 5 + R() * 3, h = 40 + R() * 25, x = (R() < 0.5 ? -1 : 1) * R() * (hw - w - 4);
+      const p = addB(list, x, z, w, w, h, { col: rockC(R), side: R() < 0.5 ? 1 : -1 }); p.rock = true;
+      const cap = addB(list, x, z, w * 1.8, w * 1.6, 3, { y0: h, col: rockC(R), side: 0 }); cap.rock = true;
+      for (const sx of [-1, 1]) anchorPush(list, cap, { x: x + sx * (w * 0.9 - 0.4), y: h - 0.5, z, sx: x + sx * (w * 0.9 - 0.4), sy: h - 0.2, sz: z, ex: 0.5, ey: 0.6, ez: 0.5, rock: true });
+    }
+    if (R() < 0.7) { const side = R() < 0.5 ? 1 : -1; list.F.push({ x: side * (hw + 4.5), z: z0 + 60, w: 9, h: 2 * hw + 16, d: 10, side, trig: 64 + R() * 16, col: rockC(R) }); }
+    return { L, hw, rain: 1.3 };
+  },
+  cfinish(list, z0, d, R) {
+    const L = 60, hw = 13;
+    rockWall(list, R, z0, L, hw, 1, 40, 65, 0.3, d); rockWall(list, R, z0, L, hw, -1, 40, 65, 0.3, d);
+    const gz = z0 + 22;
+    for (const s of [1, -1]) addB(list, s * (hw - 1), gz, 3, 3, 52, { col: WHITE2.clone(), side: 0 });
+    for (let i = 0; i < 9; i++) addB(list, -hw + 1 + (i + 0.5) * (2 * hw - 2) / 9, gz, (2 * hw - 2) / 9, 2.4, 3, { y0: 50, col: C(i % 2 ? '#2b3140' : '#e8e4da'), side: 0 });
+    ledge(list, R, gz - 10, 36, hw, 1); ledge(list, R, gz - 18, 34, hw, -1);
+    world.finish = gz;
+    return { L, hw, rain: 0 };
+  }
+};
+Object.assign(GEN, CANYON);
+const ENDLESS_C = [['cnarrow', 2.5, 0], ['cwide', 2, 0], ['cledges', 2.5, 0], ['cbridge', 2, 0.05], ['cpillars', 2, 0.15]];
+const isCanyon = type => type[0] === 'c' && GEN[type] && CANYON[type];
+
+const ENDLESS_W = [['avenue', 3, 0], ['girders', 3, 0], ['lowrise', 2, 0.04], ['towers', 2, 0.12], ['plaza', 1.4, 0.18], ['toppled', 1.6, 0.22], ['gap', 2.2, 0.3], ['fork', 1.8, 0.1]];
+function pickEndless(d, R, last, theme) {
+  const opts = (theme === 'canyon' ? ENDLESS_C : ENDLESS_W).filter(o => d >= o[2] && o[0] !== last);
   let tot = opts.reduce((a, o) => a + o[1], 0), r = R() * tot;
   for (const o of opts) { if ((r -= o[1]) <= 0) return o[0]; }
-  return 'avenue';
+  return theme === 'canyon' ? 'cnarrow' : 'avenue';
 }
 function genNext() {
   const R = world.R;
   let type, d;
+  let theme;
   if (world.endless) {
     d = clamp(genZ / 3200, 0, 1);
-    type = world.gi === 0 ? 'start' : pickEndless(d, R, world.lastType);
-    world.genPal = Math.floor(Math.max(0, genZ) / 1400) % 3;
+    const zone = Math.floor(Math.max(0, genZ) / 1400);
+    theme = zone % 2 ? 'canyon' : 'city';
+    type = world.gi === 0 ? 'start' : pickEndless(d, R, world.lastType, theme);
+    world.genPal = theme === 'canyon' ? 3 : [0, 1, 2][(zone / 2 | 0) % 3];
   } else {
-    d = world.def.d;
+    d = world.def.d; theme = world.def.theme || 'city';
     type = world.queue[world.gi] || (world.gi === world.queue.length ? 'finish' : 'avenue');
+    if (theme === 'canyon') type = type === 'start' ? 'cstart' : type === 'finish' ? 'cfinish' : type;
   }
   world.gi++; world.lastType = type;
   const list = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] };
   const z0 = genZ;
   const info = GEN[type](list, z0, d, R);
-  backRows(list, type === 'start' ? z0 - 30 : z0, type === 'start' ? info.L + 30 : info.L, info.hw, R);
-  streetProps(list, type === 'start' ? z0 - 30 : z0, type === 'start' ? info.L + 30 : info.L, info.hw, R);
+  const st = type === 'start' || type === 'cstart';
+  if (isCanyon(type)) { canyonBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); canyonProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  else { backRows(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); streetProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  planBend(type, z0, info.L, d, R); shiftList(list);
   list.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz));
   list.A.sort((a, b) => a.z - b.z);
   list.D.sort((a, b) => a.z - b.z); list.W.sort((a, b) => a.z - b.z);
@@ -831,7 +1051,7 @@ function genNext() {
   for (const o of list.W) decorW.push(o);
   for (const k of list.K) sinkers.push(k);
   for (const f of list.F) fallers.push(Object.assign(f, { state: 0, ang: 0, angV: 0, mesh: null }));
-  chunks.push({ z0, z1: z0 + info.L, hw: info.hw, rain: info.rain * (world.endless ? lerp(0.6, 3.2, d) : world.def.rain), pal: world.genPal, type });
+  chunks.push({ z0, z1: z0 + info.L, hw: info.hw, rain: info.rain * (world.endless ? lerp(0.6, 3.2, d) : world.def.rain), pal: world.genPal, type, theme: isCanyon(type) ? 'canyon' : 'city', d });
   genZ = z0 + info.L;
 }
 
@@ -845,7 +1065,7 @@ const inp = { jx: 0, jy: 0, grab: false, skill: false, skillPress: false, skillR
 function resetWorld(opts) {
   for (const f of fallers) if (f.mesh) scene.remove(f.mesh);
   solids = []; anchors = []; pickups = []; fallers = []; chunks = []; decor = []; decorW = []; sinkers = [];
-  sLo = sHi = aLo = aHi = dLo = dHi = wLo = wHi = 0; genZ = -20; rangesDirty = true;
+  sLo = sHi = aLo = aHi = dLo = dHi = wLo = wHi = 0; genZ = -20; rangesDirty = true; CURVE.length = 0;
   for (const d of debris) d.live = false;
   for (const o of puffs) o.live = false;
   rope.vis = 0;
@@ -858,12 +1078,12 @@ function resetWorld(opts) {
 }
 function spawnPlayer() {
   const a = anchors.find(a => a.start) || anchors[0];
-  P.p.set(0, a.y - 13, a.z - 11); P.v.set(0, -2, 25);
-  const s0 = Object.assign({}, SWP, { px: 0, py: a.y, pz: a.z, x: a.x, y: a.y, z: a.z, src: a });
-  s0.L = s0.L0 = P.p.distanceTo(V3.set(0, a.y, a.z)); P.rope = s0; P.ropeL = s0.L; P.swingT = 0; P.swingMinY = P.p.y;
+  P.p.set(a.x, a.y - 13, a.z - 11); P.v.set(0, -2, 25);
+  const s0 = Object.assign({}, SWP, { px: a.x, py: a.y, pz: a.z, x: a.x, y: a.y, z: a.z, src: a });
+  s0.L = s0.L0 = s0.Lz = P.p.distanceTo(V3.set(a.x, a.y, a.z)); P.rope = s0; P.ropeL = s0.L; P.swingT = 0; P.swingMinY = P.p.y;
   hero.position.copy(P.p); hero.updateMatrixWorld(true); ropeStart(s0); rope.shot = 1;
   Object.assign(P, { meter: 60, jumps: 2, inv: 0, grabLock: 0, glide: false, sling: false, slingT: 0, hits: 0, alive: true, time: 0, target: null, maxZ: 0, dashT: 0, autoHold: true, flip: 0, perfect: 0, pivOff: 0, pivX: 0, tens: 1, kickT: 0 });
-  hero.position.copy(P.p); hero.quaternion.identity(); hero.visible = true;
+  hero.position.copy(P.p); hero.quaternion.identity(); HQs.identity(); heroTick = 0; hero.visible = true;
   camPos.set(P.p.x, P.p.y + 5, P.p.z - 12); camLook.set(P.p.x, P.p.y, P.p.z + 16);
 }
 
@@ -1148,7 +1368,7 @@ function release(fling) {
 }
 function hit(n, big) {
   P.v.multiplyScalar(big ? 0.45 : 0.6); P.v.addScaledVector(n, big ? 12 : 8); P.v.y += 3;
-  P.meter = Math.max(0, P.meter - (big ? 35 : 25)); release(false); P.inv = 0.9; P.grabLock = 0.35; P.glide = false;
+  P.meter = Math.max(0, P.meter - (big ? 35 : 25)); release(false); P.inv = 0.9; P.grabLock = 0.8; // a crash costs you: no new swing for most of a second P.glide = false;
   if (P.sling) { P.sling = false; $('charge').style.display = 'none'; }
   P.hits++; shake = Math.max(shake, big ? 0.9 : 0.6); flashA = 1; sfx.hit(); puff(P.p.x, P.p.y, P.p.z, 1.2, 3, 1); sqA = 0.75;
   pop(['WHAM!', 'CRUNCH!', 'BONK!', 'THUD!', 'KRAK!'][(FX() * 5) | 0], '#e9609c');
@@ -1189,76 +1409,110 @@ const CLEAR = 4.5;
 // the open street between two points along the run, read from the buildings themselves (towers standing in the street are left out)
 const LANE = { l: -12, r: 12 };
 function laneLim(z0, z1, o = LANE) {
+  // measured from the street's centre line, so a bending street still reads right
   let l = -30, r = 30;
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.z - s.hz > z1) break;
     if (s.z + s.hz < z0 || s.side === 0) continue;
-    const inner = s.x - s.side * s.hx;
+    const inner = s.x - s.side * s.hx - offAt(s.z);
     if (s.side > 0 && inner > 3) r = Math.min(r, inner); else if (s.side < 0 && inner < -3) l = Math.max(l, inner);
   }
-  o.l = l; o.r = r; return o;
+  const c = offAt(Math.max(z0, P.p.z + 4));
+  o.l = l + c; o.r = r + c; return o;
 }
-const SWP = { px: 0, py: 0, pz: 0, L: 0, x: 0, y: 0, z: 0, src: null, dyn: null, gone: false, swing: true };
-function planSwing(o) {
-  const p = P.p, v = P.v, hs = Math.hypot(v.x, v.z);
-  laneLim(p.z - 2, p.z + 40);
-  const want = -inp.jx;
-  // height of the swing point: well above you, higher when you're fast
-  // capped so you stay down among the buildings; above the cap the swing gets weaker and brings you back down
-  let ay = clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 26, 50);
-  if (ay < p.y + 6) ay = p.y + 6;
-  // sideways: toward where the stick leans, pulled back toward the middle of the street
-  const lo = LANE.l + 2.5, hi = LANE.r - 2.5, mid = (LANE.l + LANE.r) / 2;
-  let ax = lo < hi ? clamp(p.x + want * 11 - (p.x - mid) * 0.35, lo, hi) : mid;
-  // keep the swing point off towers standing in the street ahead
+// how much the game helps you steer, from 1 (lots) to 0 (none): eases off on harder levels and further into endless
+function assistAt(z) {
+  if (!world) return 0.5;
+  if (world.endless) return lerp(0.6, 0.08, clamp(z / 3500, 0, 1));
+  return world.def.assist !== undefined ? world.def.assist : lerp(0.65, 0.12, world.def.d);
+}
+/* ---------- swing planning ----------
+   You can only swing from something real and visible: an anchor, a wall face, the underside of a beam, ledge or arch,
+   or a falling piece that has come to rest. The game picks the one nearest an ideal point above and ahead of you,
+   weighted toward where the stick leans. If nothing is in reach there is no swing.
+   The rope pivot sits on that point, pulled a little toward your line so walls don't yank you sideways; the rope
+   then reels to a length that keeps the bottom of the arc clear of the ground. */
+const RMAX = 44;
+const SWP = { px: 0, py: 0, pz: 0, L: 0, Lz: 0, x: 0, y: 0, z: 0, src: null, kind: '', dyn: null, gone: false, swing: true };
+const CAND = { x: 0, y: 0, z: 0, src: null, kind: '', cost: 1e9 };
+const CL = []; for (let i = 0; i < 6; i++) CL.push({ x: 0, y: 0, z: 0, src: null, kind: '', cost: 1e9 });
+// does the line from you to a point pass through a building or rock (other than the one it ends on)?
+function blocked(ax, ay, az, bx, by, bz, skip) {
+  const z0 = Math.min(az, bz), z1 = Math.max(az, bz);
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
-    if (s.z - s.hz > p.z + 42) break;
-    if (s.z + s.hz < p.z + 2 || s.y + s.hy < CLEAR || s.x - s.hx > hi || s.x + s.hx < lo || s.hy < 1.6) continue;
-    if (Math.abs(ax - s.x) < s.hx + 2) {
-      const l = s.x - s.hx - 2.2, r = s.x + s.hx + 2.2;
-      ax = (Math.abs(ax - l) < Math.abs(ax - r) && l > lo - 1) || r > hi + 1 ? l : r;
+    if (s.z - s.hz > z1) break;
+    if (s === skip || s.z + s.hz < z0) continue;
+    let t0 = 0, t1 = 1;
+    const d = [bx - ax, by - ay, bz - az], o = [ax, ay, az], c = [s.x, s.y, s.z], h = [s.hx - 0.05, s.hy - 0.05, s.hz - 0.05];
+    let hit = true;
+    for (let k = 0; k < 3; k++) {
+      if (Math.abs(d[k]) < 1e-6) { if (Math.abs(o[k] - c[k]) > h[k]) { hit = false; break; } continue; }
+      let ta = (c[k] - h[k] - o[k]) / d[k], tb = (c[k] + h[k] - o[k]) / d[k]; if (ta > tb) { const q = ta; ta = tb; tb = q; }
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) { hit = false; break; }
+    }
+    if (hit && t1 > 0.02 && t0 < 0.97) return true;
+  }
+  return false;
+}
+function planSwing(o) {
+  const p = P.p, v = P.v, hs = Math.hypot(v.x, v.z), want = -inp.jx;
+  laneLim(p.z - 2, p.z + 40);
+  const mid = (LANE.l + LANE.r) / 2;
+  const iy = clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 50);
+  const iz = p.z + clamp(9 + hs * 0.4, 10, 26);
+  const ix = p.x + want * 11;
+  const floor = Math.max(CLEAR, p.y - (4 + hs * 0.06));
+  CAND.cost = 1e9; CAND.src = null;
+  const consider = (x, y, z, src, kind) => {
+    if (z < p.z + 3 || y < p.y + 4 || y < floor + 3) return;
+    const dx = x - p.x, dy = y - p.y, dz = z - p.z, dist = Math.hypot(dx, dy, dz); if (dist > RMAX) return;
+    let c = Math.abs(y - iy) + Math.abs(z - iz) * 0.7 + Math.abs(x - ix) * 0.3;
+    c += Math.max(0, dist - (y - floor)) * 0.5; // prefer points that need little reeling to stay off the ground
+    if (want && Math.abs(dx) > 3 && Math.sign(dx) !== Math.sign(want)) c += 6;
+    if (kind === 'wall') c += 2.5; // a proper anchor beats a bare wall
+    // keep the six cheapest, in order
+    if (c >= CL[5].cost) return;
+    let i = 5; while (i > 0 && CL[i - 1].cost > c) { Object.assign(CL[i], CL[i - 1]); i--; }
+    const e = CL[i]; e.cost = c; e.x = x; e.y = y; e.z = z; e.src = src; e.kind = kind;
+  };
+  for (const e of CL) { e.cost = 1e9; e.src = null; }
+  while (aLo < anchors.length && anchors[aLo].z < p.z - 40) aLo++;
+  for (let i = aLo; i < anchors.length; i++) { const a = anchors[i]; if (a.z > p.z + RMAX) break; if (!a.gone) consider(a.x, a.y, a.z, a, 'anchor'); }
+  for (const a of dynA) if (!a.gone && a.dyn && a.dyn.v.lengthSq() < 4) consider(a.x, a.y, a.z, a, 'rest');
+  for (let i = sLo; i < sHi; i++) {
+    const s = solids[i];
+    if (s.z - s.hz > p.z + RMAX) break;
+    if (s.z + s.hz < p.z + 3) continue;
+    const zc = clamp(iz, s.z - s.hz + 0.4, s.z + s.hz - 0.4);
+    if (s.side) { // a wall face on the street side
+      const fx = s.x - s.side * s.hx;
+      if (Math.abs(fx - p.x) > 32 || Math.sign(fx - p.x) !== s.side) continue;
+      const yc = clamp(iy, s.y - s.hy + 1.5, s.y + s.hy - 1.2);
+      consider(fx, yc, zc, s, 'wall');
+    }
+    if (s.y - s.hy > p.y + 4 && s.hx > 1) { // the underside of a beam, ledge or arch
+      consider(clamp(ix, s.x - s.hx + 0.4, s.x + s.hx - 0.4), s.y - s.hy, zc, s, 'under');
     }
   }
-  // forward distance: as far ahead as the ground clearance allows
-  // how deep the swing may dip: never below the clearance, and only a few metres below you, so swings carry you along instead of down
-  const floor = Math.max(CLEAR, p.y - (4 + hs * 0.06));
-  const h = ay - p.y, Lmax = ay - floor;
-  let dx = ax - p.x;
-  const dPref = clamp(9 + hs * 0.4, 10, 26);
-  let room = Lmax * Lmax - h * h - dx * dx;
-  if (room < 0) { dx = Lmax > h ? Math.sign(dx) * Math.sqrt(Math.max(0, Lmax * Lmax - h * h)) : 0; ax = p.x + dx; room = 0; }
-  const d = room > 0 ? Math.min(dPref, Math.sqrt(room)) : 0;
-  o.px = ax; o.py = ay; o.pz = p.z + d;
-  o.L = Math.hypot(dx, h, d);
-  o.dyn = null; o.src = null; o.gone = false;
-  while (aLo < anchors.length && anchors[aLo].z < p.z - 40) aLo++;
-  // where to draw the line: a real anchor, a wall, a beam, or a settled falling piece near that point
-  let best = null, bd = 13 * 13;
-  for (let i = aLo; i < anchors.length; i++) {
-    const a = anchors[i]; if (a.z > o.pz + 14) break; if (a.gone || a.z < p.z + 2) continue;
-    const e = (a.x - o.px) * (a.x - o.px) * 0.25 + (a.y - o.py) * (a.y - o.py) + (a.z - o.pz) * (a.z - o.pz);
-    if (e < bd) { bd = e; best = a; }
+  CAND.src = null;
+  for (const e of CL) { // the cheapest one you can actually see
+    if (!e.src) break;
+    if (blocked(p.x, p.y + 0.8, p.z, e.x, e.y, e.z, e.src.dyn ? null : (e.kind === 'anchor' || e.kind === 'rest' ? e.src.owner : e.src))) continue;
+    Object.assign(CAND, e); break;
   }
-  for (const a of dynA) {
-    if (a.gone || !a.dyn || a.dyn.v.lengthSq() > 9 || a.z < p.z + 2) continue;
-    const e = (a.x - o.px) * (a.x - o.px) * 0.25 + (a.y - o.py) * (a.y - o.py) + (a.z - o.pz) * (a.z - o.pz);
-    if (e < bd) { bd = e; best = a; }
-  }
-  if (best) { o.x = best.x; o.y = best.y; o.z = best.z; o.src = best; o.dyn = best.dyn || null; return o; }
-  // otherwise the nearest wall face on the side you lean to, at the swing point's height
-  const side = Math.sign(want || o.px || 1);
-  let wx = null;
-  for (let i = sLo; i < sHi; i++) {
-    const s = solids[i];
-    if (s.z - s.hz > o.pz + 4) break;
-    if (s.side !== side || s.z + s.hz < o.pz - 4 || s.y + s.hy < o.py + 1 || s.y - s.hy > o.py) continue;
-    const fx = s.x - side * s.hx;
-    if (wx === null || Math.abs(fx) < Math.abs(wx)) wx = fx;
-  }
-  if (wx !== null && Math.abs(wx - o.px) < 26) { o.x = wx; o.y = o.py; o.z = o.pz; return o; }
-  o.x = o.px; o.y = o.py; o.z = o.pz; // open sky: draw to the swing point itself
+  if (!CAND.src) return null;
+  // pivot: on the real point, eased toward your line so a wall anchor doesn't drag you into the wall
+  const k = lerp(0.72, 0.88, assistAt(p.z)); // most of the way toward your line; less help (more pull) on harder levels
+  o.x = CAND.x; o.y = CAND.y; o.z = CAND.z; o.src = CAND.src; o.kind = CAND.kind; o.dyn = CAND.src.dyn || null; o.gone = false;
+  o.px = CAND.x + (p.x - CAND.x) * k; o.py = CAND.y; o.pz = CAND.z;
+  o.L = Math.hypot(p.x - o.px, p.y - o.py, p.z - o.pz);
+  o.Lz = Math.min(o.L, o.py - floor); // reel to this so the arc's bottom stays above the floor
+  if (o.Lz < 3) return null;
+  // how fast to reel: quick enough to beat the ground if you're dropping fast and low
+  const ttg = (v.y + Math.sqrt(v.y * v.y + 4 * 15 * Math.max(0.1, p.y - 1))) / 30; // time until you'd reach the ground falling free
+  o.zip = Math.max(34, (o.L - o.Lz) / Math.max(0.05, ttg * 0.5));
   return o;
 }
 const SWT = Object.assign({}, SWP);
@@ -1268,47 +1522,40 @@ function pickTarget() {
 }
 function attach(t) {
   const s = Object.assign({}, t);
-  P.rope = s; P.ropeL = s.L; s.L0 = s.L;
-  // keep your speed: drop the part of your velocity that pulls away from the swing point, keep the rest
+  P.rope = s; P.ropeL = s.L; s.L0 = s.Lz;
   const v = P.v, sp = v.length();
   const nx = (P.p.x - s.px) / s.L, ny = (P.p.y - s.py) / s.L, nz = (P.p.z - s.pz) / s.L;
   const vr = v.x * nx + v.y * ny + v.z * nz;
   if (vr > 0) { v.x -= nx * vr; v.y -= ny * vr; v.z -= nz * vr; }
   const tl = v.length(); if (tl > 1e-3 && tl < sp * 0.92) v.multiplyScalar(sp * 0.92 / tl);
-  // every swing gets going: below a base speed, add speed along the swing's forward direction
-  const MIN = 20;
+  const MIN = 18;
   if (v.length() < MIN) {
-    let fx = -nx * nz, fy = -ny * nz, fz = 1 - nz * nz; // forward (+z) with the part along the rope taken out
+    let fx = -nx * nz, fy = -ny * nz, fz = 1 - nz * nz;
     const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
     const add = MIN - v.length(); v.x += fx * add; v.y += fy * add; v.z += fz * add;
   }
-  P.jumps = 2; sfx.grab(); ropeStart(s); P.flip = 0; P.swingT = 0; P.swingMinY = P.p.y;
+  P.jumps = 2; sfx.grab(); ropeStart(s); P.flip = 0; P.swingT = 0; P.swingMinY = P.p.y; P.pinT = 0; P.pinX = P.p.x; P.pinY = P.p.y; P.pinZ = P.p.z;
 }
 function swingStep(dt) {
   // rigid rope: a distance limit, no spring, so the length never wobbles
-  const s = P.rope, p = P.p, v = P.v;
+  const s = P.rope, p = P.p, v = P.v, as = assistAt(p.z);
   P.swingT += dt;
-  // the stick slides the swing point sideways; the rope length stays the same so the arc keeps its clearance
-  laneLim(p.z - 2, p.z + Math.max(20, v.z * 0.8));
-  const lo = LANE.l + 2.5, hi = LANE.r - 2.5;
-  s.px = lo < hi ? clamp(s.px - inp.jx * 10 * dt, lo, hi) : (LANE.l + LANE.r) / 2;
-  // steer the swing directly: the stick and the swing point pull you sideways, and sideways drift is damped so you don't sway into walls
-  const hz = hazardAhead(1.1);
-  if (hz.s) {
-    // a block face is coming: slide the swing point and your line to its clear side; the stick still works if it agrees
-    const k = 1 - hz.t / 1.1;
-    s.px = lerp(s.px, hz.x, 1 - Math.exp(-6 * k * dt));
-    v.x += clamp(hz.x - p.x, -1, 1) * (18 + 70 * k) * dt;
-    if (Math.sign(-inp.jx) === Math.sign(hz.x - p.x)) v.x += -inp.jx * 26 * dt;
-  } else { const push = -inp.jx * 26; if (!((push < 0 && p.x < lo) || (push > 0 && p.x > hi))) v.x += push * dt; }
-  v.x += (s.px - p.x) * 2.2 * dt;
-  v.x *= Math.exp(-1.6 * dt);
+  // zip in first if the rope is longer than a safe swing allows
+  if (P.ropeL > s.Lz) P.ropeL = Math.max(s.Lz, P.ropeL - s.zip * dt);
+  // the stick steers: it pushes you sideways and slides the pivot a little within reach of the real point
+  s.px = clamp(s.px - inp.jx * 8 * dt, Math.min(s.x, p.x) - 6, Math.max(s.x, p.x) + 6);
+  v.x += -inp.jx * 24 * dt;
+  // a light hand on easy levels: ease you off a block face coming straight at you. It never overrides the stick.
+  if (as > 0.05) {
+    const hz = hazardAhead(1.0);
+    if (hz.s && !(inp.jx && Math.sign(-inp.jx) !== Math.sign(hz.x - p.x))) { const k = 1 - hz.t; v.x += clamp(hz.x - p.x, -1, 1) * (10 + 40 * k) * as * dt; }
+  }
+  v.x *= Math.exp(-0.9 * dt);
   let nx = p.x - s.px, ny = p.y - s.py, nz = p.z - s.pz, d = Math.hypot(nx, ny, nz) || 1;
   nx /= d; ny /= d; nz /= d;
-  // a gentle forward push along the swing, so a held swing keeps carrying you
   const vr = v.x * nx + v.y * ny + v.z * nz;
   const ttx = v.x - nx * vr, tty = v.y - ny * vr, ttz = v.z - nz * vr, tl = Math.hypot(ttx, tty, ttz);
-  if (tl > 0.5 && ttz > 0) { const k = 9 * dt / tl; v.x += ttx * k; v.y += tty * k; v.z += ttz * k; }
+  if (tl > 0.5 && ttz > 0) { const k = 8 * dt / tl; v.x += ttx * k; v.y += tty * k; v.z += ttz * k; }
   p.addScaledVector(v, dt);
   nx = p.x - s.px; ny = p.y - s.py; nz = p.z - s.pz; d = Math.hypot(nx, ny, nz) || 1;
   if (d > P.ropeL) {
@@ -1319,8 +1566,15 @@ function swingStep(dt) {
     P.taut = true;
   } else P.taut = false;
   P.swingMinY = Math.min(P.swingMinY, p.y);
-  // reel in on the way up: a shorter rope swings you faster and higher, and the arc's lowest point only rises
-  if (P.taut && v.y > 0 && P.ropeL > s.L0 * 0.62) P.ropeL = Math.max(s.L0 * 0.62, P.ropeL - (6 + Math.max(0, 16 - p.y) * 0.4) * dt);
+  // wedged against something: let go so you can grab again
+  // every 0.3 s, check you actually went somewhere; if you're pushing hard but stayed put, you're wedged
+  P.pinT = (P.pinT || 0) + dt;
+  if (P.pinT > 0.3) {
+    const moved = Math.hypot(p.x - (P.pinX || 0), p.y - (P.pinY || 0), p.z - (P.pinZ || 0));
+    P.pinT = 0; P.pinX = p.x; P.pinY = p.y; P.pinZ = p.z;
+    if (P.swingT > 0.35 && moved < 0.4 && v.lengthSq() > 9) { release(false); return; }
+  }
+  if (P.taut && v.y > 0 && P.ropeL > s.L0 * 0.62 && P.ropeL <= s.Lz + 0.01) P.ropeL = Math.max(s.L0 * 0.62, P.ropeL - (6 + Math.max(0, 16 - p.y) * 0.4) * dt);
 }
 // the nearest block face straight ahead of you (a tower in the street, or a street that narrows)
 const HAZ = { x: 0, t: 9, s: null };
@@ -1351,7 +1605,7 @@ function hazardAhead(T, pref) {
 }
 function steerClear(dt) {
   // look a little way ahead and ease the player away from walls before they get there
-  const p = P.p, v = P.v, T = 0.55;
+  const p = P.p, v = P.v, T = 0.55, dtf = dt * (0.15 + 0.85 * assistAt(p.z)); // helps less on harder levels
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
     if (s.side === 0 && s.hy < 1.6) continue;
@@ -1362,14 +1616,14 @@ function steerClear(dt) {
     if (out > 0) {
       if (out > 6) continue;
       const sg = Math.sign(p.x - s.x) || 1, vin = -v.x * sg;
-      if (out < 1.8) v.x += sg * 16 * dt;
-      if (vin > 0) { const tti = Math.max(0, out - 0.9) / vin; if (tti < T) { const k = 1 - tti / T; v.x += sg * k * (42 + vin * 2.4) * dt; } }
+      if (out < 1.8) v.x += sg * 16 * dtf;
+      if (vin > 0) { const tti = Math.max(0, out - 0.9) / vin; if (tti < T) { const k = 1 - tti / T; v.x += sg * k * (42 + vin * 2.4) * dtf; } }
     } else if (p.z < s.z - s.hz && v.z > 0) {
       const tti = Math.max(0, s.z - s.hz - p.z - 0.9) / v.z;
       if (tti < T) {
         const k = 1 - tti / T, l = (s.x - s.hx) - p.x, rr = (s.x + s.hx) - p.x;
-        v.x += (Math.abs(l) < Math.abs(rr) ? -1 : 1) * k * 55 * dt;
-        const over = s.y + s.hy - p.y; if (over > 0 && over < 9) v.y += k * 36 * dt;
+        v.x += (Math.abs(l) < Math.abs(rr) ? -1 : 1) * k * 55 * dtf;
+        const over = s.y + s.hy - p.y; if (over > 0 && over < 9) v.y += k * 36 * dtf;
       }
     }
   }
@@ -1418,6 +1672,10 @@ function stepPlayer(dt) {
     }
     if (vn < 0) {
       const headOn = nz < -0.6 && !(s.side === 0 && s.hy < 1.6);
+      // clipping the very edge of a face slides you round it instead of stopping you
+      const ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = s.y + s.hy - p.y;
+      if (headOn && ex < 1.1 && Math.abs(p.x - s.x) > s.hx - 1.1) { const sg = p.x < s.x ? -1 : 1; p.x = s.x + sg * (s.hx + r + 0.05); v.x = sg * Math.max(Math.abs(v.x), 5); continue; }
+      if (headOn && ey < 1.2) { p.y = s.y + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
       if (headOn && -vn > 15 && P.inv <= 0) { P.lastHit = { x: +s.x.toFixed(1), y: +s.y.toFixed(1), z: +s.z.toFixed(1), hx: +s.hx.toFixed(1), hy: +s.hy.toFixed(1), hz: +s.hz.toFixed(1), side: s.side, px: +p.x.toFixed(1), py: +p.y.toFixed(1), pz: +p.z.toFixed(1) }; v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
       else {
         v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz;
@@ -1458,8 +1716,9 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let shake = 0, camRoll = 0, fov = 72;
 function stepCamera(dt) {
   const sp = P.v.length();
-  const back = 10 + Math.min(sp, 60) * 0.06 + (P.sling ? 4 + P.slingT * 3 : 0);
-  V3.set(P.p.x - P.v.x * 0.04, P.p.y + 4 + (P.sling ? 1.5 : 0), P.p.z - back);
+  // closer than before so the city feels bigger; pulls back and widens as you speed up so you can still see ahead
+  const back = 3.6 + Math.min(sp, 60) * 0.065 + (P.sling ? 4 + P.slingT * 3 : 0);
+  V3.set(P.p.x - P.v.x * 0.03, P.p.y + 1.5 + Math.min(sp, 60) * 0.02 + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5;
   camPos.lerp(V3, 1 - Math.exp(-4.5 * dt));
   V3b.set(P.p.x + P.v.x * 0.12, P.p.y + 1.2 + clamp(P.v.y * 0.05, -2.5, 2), P.p.z + 16);
@@ -1487,7 +1746,7 @@ function stepCamera(dt) {
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004, 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
-  const tf = 70 + clamp((sp - 22) * 0.42, 0, 22) + (P.dashT > 0 ? 6 : 0);
+  const tf = 68 + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0);
   fov = lerp(fov, tf, 1 - Math.exp(-4 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
@@ -1525,6 +1784,10 @@ function poseTargets(name, t) {
     default: setT({});
   }
 }
+// stepped animation: the body is worked out every frame, but the pose shown only changes about 12 times a second
+// (or at once when the pose changes), like a hand-drawn character on 2s. Position and camera stay smooth.
+const HQs = new THREE.Quaternion(); let heroTick = 0, heroLast = '';
+const HERO_FPS = 12;
 function stepHero(dt, t) {
   hero.position.copy(P.p);
   let name = 'fall';
@@ -1547,27 +1810,32 @@ function stepHero(dt, t) {
   HZ.crossVectors(HX, HY).normalize();
   HM.makeBasis(HX, HY, HZ); HQ.setFromRotationMatrix(HM);
   if (name === 'hurt') { hurtSpin += dt * 11; HQ.multiply(tmpQ.setFromAxisAngle(V3.set(1, 0, 0.4).normalize(), hurtSpin)); } else hurtSpin = 0;
-  hero.quaternion.slerp(HQ, 1 - Math.exp(-(name === 'hurt' ? 18 : name === 'swing' ? 9 : 7) * dt));
+  HQs.slerp(HQ, 1 - Math.exp(-(name === 'hurt' ? 18 : name === 'swing' ? 9 : 7) * dt));
   // somersault after a good release
-  if (P.flip > 0) { const k = P.flip, e = 1 - Math.pow(1 - k, 2.2); heroBody.rotation.set(e * TAU, 0, 0); P.flip += dt / 0.62; if (P.flip >= 1) { P.flip = 0; heroBody.rotation.set(0, 0, 0); } }
-  else heroBody.rotation.set(0, 0, 0);
+  let flipA = 0;
+  if (P.flip > 0) { const k = P.flip; flipA = (1 - Math.pow(1 - k, 2.2)) * TAU; P.flip += dt / 0.62; if (P.flip >= 1) { P.flip = 0; flipA = 0; } }
   // head looks toward the target anchor
   poseTargets(name, t);
   const la = P.rope || P.target;
   if (la && name !== 'hurt') {
-    HQi.copy(hero.quaternion).invert(); V3.set(la.x - P.p.x, la.y - P.p.y - 0.8, la.z - P.p.z).applyQuaternion(HQi);
+    HQi.copy(HQs).invert(); V3.set(la.x - P.p.x, la.y - P.p.y - 0.8, la.z - P.p.z).applyQuaternion(HQi);
     tg.hy = clamp(Math.atan2(V3.x, V3.z), -0.9, 0.9); tg.hx = clamp(-Math.atan2(V3.y, Math.hypot(V3.x, V3.z)), -0.6, 0.5);
   }
   const K = name === 'hurt' ? 70 : 165, Cd = 2 * Math.sqrt(K) * (name === 'hurt' ? 0.35 : 0.45), h = Math.min(dt, 1 / 30);
   for (const k of JK) { jV[k] += (K * (tg[k] - jA[k]) - Cd * jV[k]) * h; jA[k] += jV[k] * h; }
-  J.armL.rotation.set(jA.aLx, 0, jA.aLz); J.armR.rotation.set(jA.aRx, 0, jA.aRz);
-  J.elbowL.rotation.x = Math.min(0, jA.eL); J.elbowR.rotation.x = Math.min(0, jA.eR);
-  J.legL.rotation.set(jA.lLx, 0, jA.lLz); J.legR.rotation.set(jA.lRx, 0, jA.lRz);
-  J.kneeL.rotation.x = Math.max(0, jA.kL); J.kneeR.rotation.x = Math.max(0, jA.kR);
-  J.torso.rotation.set(jA.tx, 0, jA.tz); J.head.rotation.set(jA.hx, jA.hy, 0);
   // squash and stretch
   sqV += (170 * (1 - sqA) - 9 * sqV) * h; sqA += sqV * h;
-  hero.scale.set(1 / Math.sqrt(sqA), sqA, 1 / Math.sqrt(sqA));
+  heroTick -= dt;
+  if (heroTick <= 0 || name !== heroLast) {
+    heroTick += 1 / HERO_FPS; if (heroTick < 0) heroTick = 1 / HERO_FPS; heroLast = name;
+    hero.quaternion.copy(HQs); heroBody.rotation.set(flipA, 0, 0);
+    J.armL.rotation.set(jA.aLx, 0, jA.aLz); J.armR.rotation.set(jA.aRx, 0, jA.aRz);
+    J.elbowL.rotation.x = Math.min(0, jA.eL); J.elbowR.rotation.x = Math.min(0, jA.eR);
+    J.legL.rotation.set(jA.lLx, 0, jA.lLz); J.legR.rotation.set(jA.lRx, 0, jA.lRz);
+    J.kneeL.rotation.x = Math.max(0, jA.kL); J.kneeR.rotation.x = Math.max(0, jA.kR);
+    J.torso.rotation.set(jA.tx, 0, jA.tz); J.head.rotation.set(jA.hx, jA.hy, 0);
+    hero.scale.set(1 / Math.sqrt(sqA), sqA, 1 / Math.sqrt(sqA));
+  }
   stepRope(dt);
 }
 /* ---------- grapple line ---------- */
@@ -1623,12 +1891,14 @@ function updateRanges(fz) {
   const key = sLo + ',' + sHi + ',' + aL + ',' + aHi + ',' + dLo + ',' + dHi + ',' + wLo + ',' + wHi;
   if (key !== lastRangeKey || rangesDirty) {
     lastRangeKey = key; rangesDirty = false;
-    let k = 0;
-    for (let i = sLo; i < sHi && k < MAXB; i++) {
+    let k = 0, kr = 0;
+    for (let i = sLo; i < sHi && k < MAXB && kr < MAXB; i++) {
       const s = solids[i]; M4.makeScale(2 * s.hx, 2 * s.hy, 2 * s.hz); M4.setPosition(s.x, s.y, s.z);
-      BP.m.setMatrixAt(k, M4); BP.m.setColorAt(k, s.col); k++;
+      if (s.rock) { BPR.m.setMatrixAt(kr, M4); BPR.m.setColorAt(kr, s.col); kr++; }
+      else { BP.m.setMatrixAt(k, M4); BP.m.setColorAt(k, s.col); k++; }
     }
     BP.m.count = BP.o.count = k; BP.m.instanceMatrix.needsUpdate = true; BP.m.instanceColor.needsUpdate = true;
+    BPR.m.count = BPR.o.count = kr; BPR.m.instanceMatrix.needsUpdate = true; BPR.m.instanceColor.needsUpdate = true;
     k = 0;
     for (let i = aL; i < aHi && k < AP.n; i++) {
       const a = anchors[i]; if (a.gone) continue;
@@ -1793,7 +2063,7 @@ function update(rdt) {
     V3.set(Math.sin(gameT * 0.2) * 4, 30 + Math.sin(gameT * 0.3) * 4, fz); camPos.lerp(V3, 0.05);
     camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(V3b.set(0, 24, fz + 40));
     const c = chunkAt(fz); if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); }
-    stepPal(rdt); groundMat.uniforms.uSh.value.set(0, -999, 80); ground.position.set(0, 0, fz + 150);
+    stepPal(rdt); groundMat.uniforms.uSh.value.set(0, -999, 80); ground.position.set(0, 0, fz + 150); groundCurve(fz);
     uploadDynamic(gameT); if (!noRender) renderer.render(scene, camera); return;
   }
   if (mode === 'paused' || mode === 'over') { if (!noRender) renderer.render(scene, camera); return; }
@@ -1834,7 +2104,7 @@ function update(rdt) {
   { const t0 = performance.now(); while (genZ < fz + 620) genNext(); const dt = performance.now() - t0; if (!(PROF.gen >= dt)) PROF.gen = dt; PF.gen = dt; }
   { const t0 = performance.now(); updateRanges(fz); const dt = performance.now() - t0; if (!(PROF.ranges >= dt)) PROF.ranges = dt; PF.ranges = dt; }
   const c = chunkAt(fz + 20);
-  if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); if (mode === 'play' && world.endless) hint('Zone ' + (Math.floor(P.p.z / 1400) + 1) + ': it gets harder from here.', 3); }
+  if (c && c.pal !== curPal) { curPal = c.pal; setPalette(curPal, false); if (mode === 'play' && world.endless) hint('Zone ' + (Math.floor(P.p.z / 1400) + 1) + (c.theme === 'canyon' ? ': desert canyon.' : ': back in the city.') + ' It gets harder from here.', 3); }
   stepPal(rdt);
   world.rainT -= dt;
   const rc = chunkAt(fz + 80);
@@ -1844,13 +2114,18 @@ function update(rdt) {
   safe(shedding, dt, fz);
   safe(stepDebris, dt, fz); safe(updateDynA);
   safe(stepHero, rdt, gameT); safe(stepCamera, rdt);
-  groundMat.uniforms.uSh.value.set(P.p.x, P.p.z, P.p.y); ground.position.set(0, 0, fz + 150);
+  groundMat.uniforms.uSh.value.set(P.p.x, P.p.z, P.p.y); ground.position.set(0, 0, fz + 150); groundCurve(fz);
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
   safe(updateHud, rdt);
   if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
+function groundCurve(fz) {
+  const g = groundMat.uniforms, z0 = fz - 300; g.uCz0.value = z0;
+  for (let i = 0; i < 92; i++) g.uCx.value[i] = offAt(z0 + i * 10);
+  const c = chunkAt(fz + 30); g.uRoad.value = c && c.theme === 'canyon' ? 0 : 1;
+}
 function safe(fn, ...a) { const t0 = performance.now(); try { fn(...a); } catch (e) { if (!safe.n || safe.n < 5) { safe.n = (safe.n || 0) + 1; console.error(e); } }  const dt = performance.now() - t0, k = fn.name || 'anon'; if (!(PROF[k] >= dt)) PROF[k] = dt; PF[k] = (PF[k] || 0) + dt; }
 function updateDynA() {
   dynA.length = 0;
@@ -1864,7 +2139,7 @@ function updateDynA() {
 }
 function chunkAt(z) { for (let i = chunks.length - 1; i >= 0; i--) if (chunks[i].z0 <= z) return chunks[i]; return chunks[0]; }
 function spawnBig(x, y, z, vx, vy, vz, kind, col) {
-  const shape = kind === 'beam' ? { x: 7 + FX() * 4, y: 0.85, z: 0.85 } : { x: 4.5 + FX() * 3, y: 1.0, z: 3.5 + FX() * 2.5 };
+  const shape = kind === 'beam' ? { x: 7 + FX() * 4, y: 0.85, z: 0.85 } : kind === 'boulder' ? { x: 2.6 + FX() * 1.6, y: 2.2 + FX() * 1.4, z: 2.4 + FX() * 1.6 } : { x: 4.5 + FX() * 3, y: 1.0, z: 3.5 + FX() * 2.5 };
   const d = spawnDebris(x, y, z, vx, vy, vz, 1, col || (kind === 'beam' ? COL_YEL : CONC), shape);
   d.q.setFromEuler(new THREE.Euler((FX() - 0.5) * 0.5, FX() * TAU, (FX() - 0.5) * 0.5));
   d.w.multiplyScalar(0.18); d.big = true;
@@ -1872,8 +2147,9 @@ function spawnBig(x, y, z, vx, vy, vz, kind, col) {
   return d;
 }
 function rainSpawn(fz, hw) {
-  const z = fz + 85 + FX() * 60, x = (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.55;
-  spawnBig(x, 70 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, FX() < 0.6 ? 'beam' : 'slab');
+  const z = fz + 85 + FX() * 60, x = offAt(z) + (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.55, c = chunkAt(z);
+  if (c && c.theme === 'canyon') spawnBig(x, 60 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, 'boulder', ROCKS[(FX() * ROCKS.length) | 0]);
+  else spawnBig(x, 70 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, FX() < 0.6 ? 'beam' : 'slab');
 }
 function shedding(dt, fz) {
   for (let i = sLo; i < sHi; i++) {
@@ -2053,7 +2329,7 @@ function boot(data) {
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.__cs = { PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

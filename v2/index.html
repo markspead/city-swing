@@ -2153,7 +2153,7 @@ function deny() { sfx.deny(); const b = $('skillB'); b.animate([{ transform: 'tr
 function skillInput() {
   const S = P.skill;
   if (S === 'dash' && inp.skillPress) {
-    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); toWorld(); P.v.addScaledVector(V3, 22); if (P.v.y < 3) P.v.y = 3; toRoad(); P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill(); powerMove('DASH');  }
+    if (P.meter >= 30) { P.meter -= 30; release(false); fwdDir(V3); toWorld(); P.v.addScaledVector(V3, 22 * powK()); if (P.v.y < 3) P.v.y = 3; toRoad(); P.inv = Math.max(P.inv, 0.25); P.dashT = 0.35; sfx.skill(); powerMove('DASH');  }
     else deny();
   }
   if (S === 'jump' && inp.skillPress) {
@@ -2167,7 +2167,7 @@ function skillInput() {
   }
   if (S === 'sling') {
     if (inp.skillPress && !P.sling) { if (P.meter >= 40) { P.sling = true; P.slingT = 0; release(false); sfx.creak(); } else deny(); }
-    if (P.sling && fastOn()) { if (!inp.skill || P.slingT > 1) { const k = Math.min(P.slingT, SLING.full) / SLING.full; fwdDir(V3); toWorld(); P.v.addScaledVector(V3, SLING.tap + k * (SLING.add - SLING.tap)); P.v.y = Math.max(P.v.y, 4 + k * 10); toRoad(); BO.dive = Math.max(BO.dive, 1.5 * k); BO.t = 0; P.meter -= 40; P.sling = false; P.dashT = 0.5; P.inv = Math.max(P.inv, 0.3); sfx.skill(); sfx.fling(); $('charge').style.display = 'none'; powerMove('SLINGSHOT'); } }
+    if (P.sling && fastOn()) { if (!inp.skill || P.slingT > 1) { const k = Math.min(P.slingT, SLING.full) / SLING.full; fwdDir(V3); toWorld(); P.v.addScaledVector(V3, (SLING.tap + k * (SLING.add - SLING.tap)) * powK()); P.v.y = Math.max(P.v.y, 4 + k * 10); toRoad(); BO.dive = Math.max(BO.dive, 1.5 * k); BO.t = 0; P.meter -= 40; P.sling = false; P.dashT = 0.5; P.inv = Math.max(P.inv, 0.3); sfx.skill(); sfx.fling(); $('charge').style.display = 'none'; powerMove('SLINGSHOT'); } }
     else if (P.sling && (!inp.skill || P.slingT > 1.6)) {
       const k = Math.min(P.slingT, 1.1) / 1.1; fwdDir(V3); V3.y = 0.32; V3.normalize();
       P.v.copy(V3).multiplyScalar(30 + k * 32); P.meter -= 40; P.sling = false; P.dashT = 0.5; P.inv = Math.max(P.inv, 0.3);
@@ -3208,7 +3208,7 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 36, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 37, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
@@ -3725,14 +3725,17 @@ function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r <
    Momentum is the game. While you chain, the air takes almost nothing, so height and good moves stay in your legs. Stop chaining and it takes it back.
    BO.t: seconds since the last thing that counts. Fresh = the thin air of a chain, old = the thick air it always was.
    Flying free, the air only thins as the chain grows (all the way at x4). In a dive it's thin for everyone, and for the swing you catch it with, so the height you gave up is speed you leave with */
-const SPD = { cap: 125, soft: 92, thin: 0.0011, thick: 0.0055, full: 4, dive: 2.6, sloppy: 0.3, grace: 2.4, fade: 1.4, keep: 4.5, step: 0.7, room: 118, ease: 0.18, reach: 85 };
-const BO = { fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open;
-const room = sp => clamp((SPD.room - sp) / 45, 0.08, 1); // the faster you are, the less each thing adds, so it levels off where you can still read the city
+const SPD = { cap: 125, soft: 92, thin: 0.0011, thick: 0.0055, full: 7, dive: 2.6, sloppy: 0.3, grace: 2.4, fade: 1.4, keep: 4.5, step: 0.7, ease: 0.18, reach: 85, easy: 50, hard: 98, more: 3, least: 0.06, bank: 7, refill: 3.2, flow: 0.35 };
+const BO = { bank: 7, fall: 0, dive: 0, left: 0, rate: 0, t: 9, last: '', prev: '', z: -1e9, row: 0, rowT: 9, k: 0 }, fastOn = () => !!PR.line && !!PR.open;
+const room = sp => { const top = SPD.hard + SPD.more * CH.v; return Math.max(BO.dive > 0 ? 0.45 : 0, clamp((top - sp) / (top - SPD.easy), SPD.least, 1)); } // the faster you are, the less each thing adds: all of it up to 50, half at 75, next to nothing at 98. A chain of ten moves that up to 128
+/* and there's only so much speed that moves can add in a while (BO.bank, refilled a little every second). Below 60 it's never asked, so a start or a recovery is as quick as ever.
+   Height turned into speed doesn't go through here: a long dive still gives everything it has */
+const paid = dv => { const sp = P.v.length(), free = clamp(60 - sp, 0, dv), k = Math.min(dv - free, BO.bank); BO.bank -= k; return free + k; };
 function airDrag(sp) { // how much of his speed the air takes in a second
   if (!fastOn() || !P.rope && AIR.on && inp.jy < -0.35) return SPD.thick * sp; // slow fall costs what it always did
   const m = clamp((SPD.grace + SPD.fade - BO.t) / SPD.fade, 0, 1) * (P.v.y < -20 || BO.dive > 0 ? 1 : clamp(CH.v / SPD.full, 0, 1)), o = Math.max(0, sp - SPD.soft) / 30; return lerp(SPD.thick, SPD.thin, m) * sp + o * o * 0.5;
 }
-function boost(dv) { if (!(dv > 0.05)) return; BO.left += dv; BO.rate = BO.left / SPD.ease; BO.k = dv; }
+function boost(dv) { dv = paid(dv); if (!(dv > 0.05)) return; BO.left += dv; BO.rate = BO.left / SPD.ease; BO.k = dv; }
 const MOVES = { CLEAN: 'swing', WIND: 'wind', 'PERFECT KICK': 'wall', KICK: 'wall', 'OFF THE EDGE': 'roof', 'HIGH BANK': 'bank', 'OFF THE LIP': 'roof', ROLL: 'roll', DASH: 'dash', 'MID-AIR JUMP': 'jump', SLINGSHOT: 'sling', 'SIDE DASH': 'side', SMASH: 'smash' };
 /* what a clean move is worth: more the longer the chain, more for something new, less for the same thing again, nothing for hopping on the spot */
 function kickFor(why) {
@@ -3741,14 +3744,14 @@ function kickFor(why) {
 }
 const chainLink = link; link = function link(why) { chainLink(why); if (!fastOn()) return; const k = kickFor(why); boost(k); if (k > 1) { const q = clamp(k / 14, 0.15, 1); noise(0.22, 700 + q * 900, 2600 + q * 3600, 0.08 + q * 0.2, 'bandpass'); SK.flash = Math.max(SK.flash, 0.6 + q); } };
 function speedStep(dt, air) { // before everything else in a step
-  if (!fastOn()) return; const v = P.v; BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
+  if (!fastOn()) return; const v = P.v; BO.bank = Math.min(SPD.bank, BO.bank + SPD.refill * (1 + CH.v * SPD.flow) * dt); BO.rowT += dt; BO.dive -= dt; BO.fall = -(air ? v.y : v.y + hillV()); if (BO.fall < 20 || P.rope || GR.on) BO.t += dt; // a long dive isn't stalling
   if (BO.t > SPD.keep && CH.v > 0) { BO.t -= SPD.step; CH.v--; SK.n = Math.min(SK.n, CH.v); if (!CH.v) BO.last = BO.prev = ''; } // no move for a while: the chain runs down one by one
   if (ROL.t > 0 && !GR.on && GR.air > 0.05) ROL.t = 0;
   if (BO.left <= 0) return; const dv = Math.min(BO.left, BO.rate * dt), sp = v.length(); BO.left -= dv; if (BO.left < 0.01) BO.left = 0;
   if (P.rope || WR.side) { if (sp > 1) v.multiplyScalar(1 + dv / sp); } else { const x = v.x * 0.2, y = Math.max(0, v.y) * 0.2, z = Math.max(v.z, 5), l = Math.hypot(x, y, z); v.x += x / l * dv; v.y += y / l * dv; v.z += z / l * dv; }
 }
-const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; ROL.z = 0; return spdSpawn(...a); };
-const spdAttach = attach; attach = t => { if (P.v.y + hillV() < -26) BO.dive = SPD.dive; spdAttach(t); BO.t = Math.min(BO.t, 1); };
+const spdSpawn = spawnPlayer; spawnPlayer = function spawnPlayer(...a) { Object.assign(BO, { bank: SPD.bank, dive: 0, left: 0, t: 0, last: '', prev: '', z: -1e9, row: 0, rowT: 9 }); ROL.t = 0; ROL.z = 0; return spdSpawn(...a); };
+const spdAttach = attach; attach = t => { if (P.v.y + hillV() < -26) { BO.dive = SPD.dive; BO.bank = SPD.bank; } spdAttach(t); BO.t = Math.min(BO.t, 1); };
 /* the roll. Landing on a roof in a dive, or falling harder than FALL, he tucks, goes round once and comes up running. A third of the fall becomes speed along the roof. A click jumps out of it at once */
 const ROLL = { fall: 24, dive: 12, time: 0.42, keep: 0.34, max: 16 }, ROL = { t: 0, n: 0 };
 function landRoll(fall) { // fall: how fast he came down on it
@@ -3757,11 +3760,12 @@ function landRoll(fall) { // fall: how fast he came down on it
   if (P.p.z - ROL.z > 30 || !ROL.z) { ROL.z = P.p.z; link('ROLL'); } 
 }
 /* the slingshot adds to what you have, like the dash, only more: it costs 40 where a dash costs 30. Full in 0.45 s, and pulling back doesn't brake you */
+const powK = () => fastOn() ? clamp((POW.none - P.v.length()) / (POW.none - POW.all), POW.least, 1) : 1, POW = { all: 50, none: 106, least: 0.12 }; // a power adds all it has up to 50, half at 78, a nudge at 100
 const SLING = { full: 0.45, tap: 10, add: 32 };
 // a power is part of the chain when it links two other moves. Twice the same in a row, or with no chain going, it's only what it always was
 function powerMove(why) { if (fastOn() && CH.v > 0 && BO.last !== MOVES[why]) link(why); else if (fastOn()) BO.last = MOVES[why]; }
 const reachK = () => fastOn() ? clamp(P.v.length() / SPD.reach, 1, 1.45) : 1; // at speeds there never were before, you can reach further, or there'd be no time to catch anything
-const spdRelease = release; release = fling => { const sp = P.v.length(), had = P.rope, good = inWindow(); spdRelease(fling); if (!had || !fling || !fastOn() || !P.alive) return; const now = P.v.length(); if (now > sp) P.v.multiplyScalar((sp + (now - sp) * room(sp) * (good ? 1 : SPD.sloppy)) / now); };
+const spdRelease = release; release = fling => { const sp = P.v.length(), had = P.rope, good = inWindow(); spdRelease(fling); if (!had || !fling || !fastOn() || !P.alive) return; const now = P.v.length(); if (now > sp) P.v.multiplyScalar((sp + paid((now - sp) * room(sp) * (good ? 1 : SPD.sloppy))) / now); };
 /* ---------- hard hits ----------
    Flat into a wall at speed already takes nearly all of your speed (hit(), streak.js), your chain and a third of your power. It also leaves you shaken. A second one before three clean moves ends the run.
    Clean moves shake it off. Clipping a corner, a scramble, a graze or loose pieces never count. Hard mode (save.hard, off unless you turn it on) ends the run on the first */

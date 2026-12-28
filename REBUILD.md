@@ -27,7 +27,7 @@ $node = "C:\Program Files\nodejs\node.exe"
 & $node rebuild/tests/train.mjs
 ```
 
-The first flies the frozen game against its own 79 recorded runs and must end with `THE SAME: 79 runs, largest difference 0`.
+The first flies the frozen game against its own 81 recorded runs and must end with `THE SAME: 81 runs, largest difference 0`.
 
 - **ONLY ROUNDING:** this computer's Node rounds a sine or a power differently in the last digit. Run `& $node rebuild/tests/record.mjs again`, then the check once more. It must now say 0. Commit the new recordings on `rebuild-pc` and note it in the progress file.
 - **STOP:** anything else. Write down the output, push, and build nothing.
@@ -37,7 +37,7 @@ The first flies the frozen game against its own 79 recorded runs and must end wi
 | Place | What it is |
 |---|---|
 | `rebuild/reference/game.html` | The frozen game, live build 44, one file. The only truth about how he moves. Read it, copy from it, never edit it while the rebuild is being checked |
-| `rebuild/recorded/` | 79 runs: every input, the world he flew through, and 28 numbers of his state at each step |
+| `rebuild/recorded/` | 81 runs: every input, the world he flew through, and 28 numbers of his state at each step |
 | `rebuild/tests/check.mjs` | Compares a build with those runs |
 | `rebuild/tests/record.mjs` | Made them. `again` flies the same inputs once more |
 | `rebuild/tests/cases.mjs` | The short runs, one move each, in small grey scenes |
@@ -82,7 +82,7 @@ Three groups are new and may be tuned after this. That is not a mismatch, and it
 | Group | What it does | Runs that change with it |
 |---|---|---|
 | `WIDE` | How far the window for a clean release opens when he swings round fast. `slow` and `quick` are speed over rope length, `low` and `high` degrees | Anything with a fast swing: `swing-*`, `long-dive*`, `dash`, `phone-frames`, `shaken-off`, `side-dash-rope`, `full-speed`, `district-*`, `hands-*` |
-| `RUSH` | The speed power-up: `time` 5 s, `cap` 140, `span`, `soft`, `full` for the speed gain, `kick`, `out` for the way back | `full-speed*`, `district-full-speed*`, `train-front-140`, `hands-05` |
+| `RUSH` | The speed power-up: `time` 5 s, `cap` 140, `span`, `soft`, `full` for the speed gain, `kick`, `out` for the way back | `full-speed*`, `district-full-speed*`, `train-front-140`, `hands-05`, `hands-12`, `dev-ghost` |
 | Side dash on top of the steering (`own` in `airSteer`) | About 29 m sideways when he steers the same way, 10 m otherwise | `side-dash-with-steering`, `side-dash-steering-roof`, `district-*`, `hands-*` |
 
 To change one: change the same number in `rebuild/reference/game.html`, run `record.mjs again`, look at which runs it marks as changed and compare with the table, then change `settings.mjs` and run the check. Never the other way round.
@@ -113,7 +113,7 @@ Known traps:
 - Several functions are wrapped again further down the file (`release`, `attach`, `link`, `hit`, `smash`, `speedStep`, `spawnPlayer`, `stepDodge`). The last one runs first. Unroll them in that order.
 - The test starts every run with `CLEANW` at zero. The live game forgets to when a run is restarted from the middle of a fast swing, so the first release after a restart can have too wide a window. The clean code starts fresh, which is right.
 
-**Gate:** `& $node rebuild/tests/check.mjs` says `THE SAME: 79 runs, largest difference 0`.
+**Gate:** `& $node rebuild/tests/check.mjs` says `THE SAME: 81 runs, largest difference 0`.
 
 In step 2 hills become real, and slopes can't match to the digit any more. From then on keep both: the old road model behind the check (`ground=flat` and the scenes must stay at 0 for good), and real heights for the game. On real slopes check these against the frozen game instead: swing time, climb after letting go, hang at the top, slow fall 3 to 4 m/s, wall run 3.4 s, top speeds, each within 3%.
 
@@ -138,6 +138,11 @@ Start from `v2/look-cardboard.js` and what is in `style-kit/cardboard/`. Shade i
 Open district, wind cliff, plunge, storm drain, tunnel, rooftops. The letter maps are in the frozen file (`DISTRICTS`, `MAPS`, `genCliff`). Lay the plunge, drain, tunnel and rooftops out again at full width (see below); don't copy their narrow versions.
 
 **Gate:** in the open district the test players finish as often as in the frozen game and within 3% of its times; the wind cliff too. The width check passes.
+
+
+**This one city is frozen, not only the movement.** `rebuild/recorded/dev-ghost.json.gz` is the developer's best run through it, 11.80 s, with side dashes, a smash and the power-up. It gets raced later as a ghost, and a ghost is a list of inputs: move one wall, point to grab, train or timer and it flies into something. So in the open district the layout, the seed, the solid pieces, the points to grab, the pickups and everything that moves stay exactly where and when they are. Only the looks change, and no look may change a collision box.
+
+**Gate for that:** fly the inputs of `dev-ghost` and `hands-12` through the city as you built it, not through the world stored in the recording as `check.mjs` does. Both must reach the goal, at 11.80 and 12.07 s. Run it after every change to that city, and keep it as a test. The developer time of this map is 11.80 s.
 
 ## Step 5. Desert canyon, as data only
 
@@ -166,7 +171,7 @@ In this order. Finish one before the next. It is better to have four areas right
 2. **Menus and interface.** They arrive as one self-contained piece in `interface/` on this branch. The game gives it speed, time, chain, charge, strikes, the power-up and its time left, power, stars, medals and settings, and takes back choices: level, area, style, outfit, skill, settings, restart, pause. Leave that slot clear from the start and put a plain stand-in in it. If the piece isn't there when its turn comes, go on and plug it in later.
 3. **The other four styles** (Concrete, Stone giants, Lamplit, Space habitat). The slots must work for every area, so a style is dropped in without touching an area.
 4. **Levels:** at least 15 in each area, on finished areas only. Each has one idea, a goal you can see, more than one way through, and medal times. A level says which skill he has, whether there is a speed power-up and where, and its medals count it. The gold time of the open district is known to be too easy with the power-up; every medal is set again on the final maps, from test player times. **Gate:** a good test player finishes every level, a beginner most of them, and no hit comes from a building nobody could have avoided.
-5. **Outfits and achievements, last.** Six finished outfits may go in as soon as they are in `style-kit/outfits/`; new ones wait. There are two developer outfits: the cardboard runner is only for the owner's save, the neon runner is unlocked through a hidden place in the open district behind a wall that takes a smash. Known achievements: gold without a dash, and beating the developer's time (12.73 s in the open district for now).
+5. **Outfits and achievements, last.** Six finished outfits may go in as soon as they are in `style-kit/outfits/`; new ones wait. There are two developer outfits: the cardboard runner is only for the owner's save, the neon runner is unlocked through a hidden place in the open district behind a wall that takes a smash. Known achievements: gold without a dash, and beating the developer's time (12.73 s in the open district for now). Racing the developer's ghost belongs here too, after everything else: the run is there, it needs a see-through runner and a switch.
 
 ## Every area, everywhere: width
 
@@ -176,9 +181,9 @@ The playable width is about **176 m** (88 to each side of the guide line), in ev
 
 They are in the live game, and the rebuild shouldn't inherit them.
 
-1. **Buildings he can't see in time.** Flown with a test player who only knows what the camera has already shown him, plus 0.3 s to react, at 100 m/s. In the open district, metres from the start and x (left is plus): 328 (x -20 to 19, hidden behind the one before it), 1073 (red wall, x -22 to 22), 639 to 684 (x 13 to 53), 279, 615, 208, and hits at 302, 759, 790, 820, 879, 902. Move them, lower the one in front, or open a gap. The test is ready: `& $node rebuild/tests/late.mjs <section>`, at 100 and 140 m/s, a second or two a section. Every new section has to pass it. The form a section takes for both checks is at the top of `rebuild/tests/section.mjs`, with a small bent one in `example-section.mjs`; have the world write that form out from its own collision shapes, so the checks see what he can hit. `frozen:district` in place of a file shows what the live city scores: 10 pieces to move.
+1. **Buildings he can't see in time.** Flown with a test player who only knows what the camera has already shown him, plus 0.3 s to react, at 100 m/s. In the open district, metres from the start and x (left is plus): 328 (x -20 to 19, hidden behind the one before it), 1073 (red wall, x -22 to 22), 639 to 684 (x 13 to 53), 279, 615, 208, and hits at 302, 759, 790, 820, 879, 902. Move them, lower the one in front, or open a gap. The test is ready: `& $node rebuild/tests/late.mjs <section>`, at 100 and 140 m/s, a second or two a section. Every new section has to pass it. In the frozen open district a fix is only allowed if `dev-ghost` still reaches the goal in 11.80 s afterwards; try them one at a time, and leave that city alone where a fix breaks the run. The fixes go into the new levels then. The form a section takes for both checks is at the top of `rebuild/tests/section.mjs`, with a small bent one in `example-section.mjs`; have the world write that form out from its own collision shapes, so the checks see what he can hit. `frozen:district` in place of a file shows what the live city scores: 10 pieces to move.
 2. **The road flickers at speed.** Grid lines, lane marks and crossings use a hard `step`. Filter them by the size of a pixel instead: `float ln(float d,float w,float p){p=max(p,1e-4);return max(0.,min(w,d+.5*p)-max(-w,d-.5*p))/p;}` with `p` from `fwidth`. Move the ground mesh only by whole rows, and snap the shadow map to its own pixels on both axes; it jumps every 9 to 10 m now. Prove it by replaying a run and comparing the same ground points from picture to picture.
-3. **The camera hits him in the back after a flat hit.** `camClear` pulls it in to where nothing is in between. Keep at least 4.5 m, go up or to the side instead, and ease over a quarter of a second.
+3. **The camera hits him in the back after a flat hit.** `camClear` pulls it in to where nothing is in between. It also does it in one picture when a roof edge slips between them: in `dev-ghost` at 8.5 s it jumps 3.6 m and ends 1.7 m behind him. Keep at least 4.5 m, go up or to the side instead, and ease over a quarter of a second.
 4. **The camera at top speed.** Up to build 43 the point it looks at (`camLook`) trailed him by a sixth of his speed along the street. At 140 m/s that put it back at the camera, and a few centimetres sideways, a dash or a jolt turned the view by up to 134 degrees in one picture. Build 44, which is now the frozen file, fixes it in `stepCamera`: `camLook.z` never falls below `P.p.z + LENS.ahead` (8 m), first person smooths a direction (`fpDir`) instead of a point, and with the power-up on a jolt moves camera and look point together. Movement is the same to the last digit, so checks already passed still count. Keep those three rules in the clean camera, and only smooth sideways and in height. Limits to hold at 180 pictures a second, 130 to 150 m/s, with side dashes left, right and chained: usually about 0.2 degrees a picture, 2.5 at most, and about 7 on the picture where he slams into something. The point he looks at stays at least 11 m from the camera at that speed.
 
 What stays exactly as it is: the rope (how it shoots, pulls taut, bends and lets go), the streaks, flash, wide view and time ring of the speed power-up, the red lights and the horn before the train, the charge rules, two strikes and hard mode. The wind tunnel and its rings are a style slot: art may change everything about them except the size of the rings, the path of the wind and that you can read how much wind is left.

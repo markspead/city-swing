@@ -131,6 +131,7 @@ const LM = {}; for (const n of ['clock', 'milk', 'juice', 'parcels', 'matchbox']
 const balloonG = c => { const a = new Cut(), pr = [[1.4, -9.6], [3.4, -7.4], [6.2, -3.4], [7.9, 0.8], [7.9, 4.2], [6.4, 7.6], [3.6, 10], [0.001, 10.8]], n = 12; for (let k = 0; k < n; k++) for (let i = 0; i < pr.length - 1; i++) { const p = (q, t) => [Math.cos(t / n * TAU) * q[0], q[1], Math.sin(t / n * TAU) * q[0]], A = p(pr[i], k), B = p(pr[i], k + 1), D = p(pr[i + 1], k + 1), E = p(pr[i + 1], k); a.flat([A, E, D, A, D, B], i === 3 ? COL.cream : k % 2 ? c : c.clone().lerp(COL.cream, 0.55)); }
   a.add(bar(3, 2.4, 3), C('#9a6a3c'), mx([0, -16, 0])).add(bar(3.3, 0.4, 3.3), COL.edge, mx([0, -14.8, 0])); for (const x of [1, -1]) for (const z of [1, -1]) a.add(bar(0.1, 6, 0.1), COL.cream, mx([x * 1.35, -12.2, z * 1.35])); a.add(bar(0.1, 63, 0.1), COL.cream, mx([0, -48.4, 0])); return a.geo; };
 const air = ['#1f7682', '#d9962c', '#7a6a9c', '#cf7f6a'].map(c => pool(8, balloonG(C(c)), cutM));
+const puffs = pool(24, cloudG, cutM);
 const trees = pool(120, KIT.tree, cutM), lamps = pool(120, KIT.match, cutM);
 /* ---- twine ---- */
 const twM = mat(`uniform float uLen; varying vec2 vU; varying vec3 vN; varying vec3 vW; void main(){ vU=uv; vN=normal; vec4 w=vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -159,15 +160,16 @@ const rotY = a => Q0.setFromAxisAngle(Y.set(0, 1, 0), a);
 const wallCol = s => pickC(COL.walls, h1(Math.round(s.x) * 0.37, Math.round(s.z) * 0.11, Math.round(s.y - s.hy)));
 const chunkOf = z => { const c = K.chunks; for (let i = c.length - 1; i >= 0; i--) if (c[i].z0 <= z) return c[i]; return c[0]; };
 function mark(name, x, y, z, sd, ink, k = 1) { const p = PRINTS[name]; if (!p) return; const w = p[4] * k, h = w * p[3] / p[2], q = sd === 0 ? rotY(Math.PI) : rotY(sd > 0 ? -Math.PI / 2 : Math.PI / 2); put(prints, x, y, z, w, h, 1, ink, q, p[0] / 1024, p[1] / 1024, p[2] / 1024, p[3] / 1024); }
-const CHEV = C('#2f9db0'), LAMP = C('#fff0c0'), TUBE = C('#a8703f'), TUBET = C('#8a5a34'), INK = C('#3a2a20'), INKW = C('#fff3da');
+const ROCKS = ['#c4965f', '#b5834f', '#d0a670', '#a97a4c'].map(C), clamp01 = v => Math.max(0, Math.min(1, v)), CHEV = C('#2f9db0'), LAMP = C('#fff0c0'), TUBE = C('#a8703f'), TUBET = C('#8a5a34'), INK = C('#3a2a20'), INKW = C('#fff3da');
 function world(s0, s1, a0, a1, w0, w1) {
-  for (const o of [boxes, far, pins, sticks, flaps, lips, flags, prints, carsA, carsB, trees, lamps]) o.count = 0; for (const k in LM) LM[k].count = 0; for (const o of air) o.count = 0; const S = K.solids, small = LKT < 2;
+  for (const o of [boxes, far, pins, sticks, flaps, lips, flags, prints, carsA, carsB, trees, lamps, puffs]) o.count = 0; for (const k in LM) LM[k].count = 0; for (const o of air) o.count = 0; const S = K.solids, small = LKT < 2;
   for (let i = s0; i < s1; i++) { const s = S[i]; if (s.hide || s.goal || s.part) { if (s.lm && !s.goal) put(LM[s.lm], s.x - (s.ox || 0), 0, s.z - (s.oz || 0), s.lk || 1, s.lk || 1, s.lk || 1, W1); continue; }
     if (s.air !== undefined) { put(air[s.air % 4], s.x, s.y, s.z, 1, 1, 1, W1, rotY(s.x)); continue; }
     if (s.market) { const c = [COL.teal, C('#d9962c'), C('#7f9c6a')][s.market % 3], n = Math.round(s.hx * 2 / 3.4) | 1, w = s.hx * 2 / n, y = s.y + s.hy; put(boxes, s.x, y - 0.55, s.z, s.hx * 2, 0.9, s.hz * 2, COL.cream, null, 0.2, 0); for (let j = 0; j < n; j += 2) put(lips, s.x - s.hx + (j + 0.5) * w, y, s.z, w, 0.12, s.hz * 2 + 0.1, c); for (let j = 0; j < n; j++) put(lips, s.x - s.hx + (j + 0.5) * w, y - 1.5, s.z - s.hz - 0.08, w * 0.96, 1.7, 0.16, j % 2 ? COL.cream : c);
       for (const a of [1, -1]) for (const e of [1, -1]) put(lips, s.x + a * (s.hx - 0.4), y / 2 - 0.5, s.z + e * (s.hz - 0.4), 0.45, y - 1, 0.45, COL.wood); if (small) for (let q = -s.hz + 5; q < s.hz - 3; q += 12) put(boxes, s.x, 1.2, s.z + q, s.hx * 1.3, 2.4, 4, pickC(COL.walls, h1(q, s.x)), null, 0.4, 0); continue; }
     const h = h1(s.x * 0.31, s.z * 0.17, s.y * 0.7), w = s.hx * 2, d = s.hz * 2, ht = s.hy * 2, y0 = s.y - s.hy, y1 = s.y + s.hy, sd = s.side || 0, fx = s.x - sd * s.hx, col = s.smash ? COL.red : s.tube ? (sd ? TUBE : TUBET) : wallCol(s);
     if (s.smash) { put(boxes, s.x, s.y, s.z, w, ht, d, col, null, h, 9); for (let y = y0 + 12.75; y < y1 - 4; y += 17) mark('fragile', s.x, y, s.z - s.hz - 0.06, 0, INKW, Math.min(1.1, w / 8)); continue; }
+    if (s.land) { const c = CC.copy(ROCKS[(s.land + (s.open ? 1 : sd ? 2 : 0)) % ROCKS.length]).lerp(COL.cream, clamp01((s.land - 4) * 0.15)).clone(); put(boxes, s.x, s.y, s.z, w, ht, d, c, null, h, 0, 0); if (s.cliff) { const lo = y1 - 30; for (let y = y1 - 5; y > lo; y -= 5) put(lips, s.x, y, s.z - s.hz - 0.1, w - 1.5, 0.45, 0.3, CC.copy(c).multiplyScalar(0.72)); put(lips, s.x, y1 + 0.02, s.z, w + 0.5, 0.5, d + 0.5, CC.copy(c).lerp(COL.cream, 0.5)); } continue; }
     if (s.thin) { put(lips, s.x, s.y, s.z, 1.3, ht, 1.3, COL.wood); continue; } const wall = ht > 12 && w > 6 && d > 5 && !s.tube, k = !wall ? 0 : h < 0.40 ? 0 : h < 0.66 ? 1 : h < 0.86 ? 2 : 3, tape = !wall || k === 1 || k === 3 ? 0 : h1(h, 3) < 0.6 ? 1 + (h1(h, 9) < 0.35 ? 1 : 0) : 0;
     put(boxes, s.x, s.y, s.z, w, ht, d, col, null, h, k, tape);
     if (s.tube && sd) { const x = fx - sd * 0.1; put(lips, x, 12, s.z, 0.24, 0.8, d * 0.7, LAMP); for (let z = s.z - s.hz + 5; z < s.z + s.hz; z += 10) put(lips, x, 18, z, 0.22, 36, 1.1, COL.edge); }
@@ -190,8 +192,8 @@ function world(s0, s1, a0, a1, w0, w1) {
   if (K.flat) for (const c of K.chunks) for (const s of [1, -1]) { for (let z = c.z0; z < c.z1; z += 12) { const d = Math.min(12, c.z1 - z); put(lips, s * (c.hw - 1.4), 0.12, z + d / 2, 3.4, 0.36, d, COL.path); }
     for (let z = c.z0 + 12; z < c.z1 - 8; z += 19) { const r = h1(z, s); if (r < 0.45 || c.hw < 11) continue; if (r > 0.9) { put(trees, s * (c.hw - 1.6), 0.3, z, 0.8 + r * 0.2, 0.8 + r * 0.2, 0.8 + r * 0.2, W1, rotY(r * 50)); continue; } if (r > 0.8) { put(lamps, s * (c.hw - 1.4), 0.3, z, 1, 1, 1, W1); continue; } put(r < 0.64 ? carsA : carsB, s * (c.hw - 4.6), 0, z, 1.15, 1.15, 1.15, pickC(COL.walls, h1(z, 4)), rotY(s > 0 ? Math.PI : 0)); } }
   for (const k in LM) done(LM[k]); for (const o of air) done(o);
-  const D = K.decorW, step = LKT > 1 ? 2 : 1; for (let i = w0; i < w1; i += step) { const o = D[i], h = h1(o.x, o.z); put(far, o.x, o.y, o.z, o.sx, o.sy, o.sz, pickC(COL.walls, h), null, h, h < 0.5 ? 2 : h < 0.7 ? 1 : 0, h > 0.75 ? 1 : 0); }
-  for (const o of [boxes, far, pins, sticks, flaps, lips, flags, prints, carsA, carsB, trees, lamps]) done(o); smDirty = true;
+  const D = K.decorW, step = LKT > 1 ? 2 : 1; for (let i = w0; i < w1; i += step) { const o = D[i]; if (o.cloud) { put(puffs, o.x, o.y, o.z, o.cloud, o.cloud, 1, W1); continue; } const h = h1(o.x, o.z); put(far, o.x, o.y, o.z, o.sx, o.sy, o.sz, pickC(COL.walls, h), null, h, h < 0.5 ? 2 : h < 0.7 ? 1 : 0, h > 0.75 ? 1 : 0); }
+  for (const o of [boxes, far, pins, sticks, flaps, lips, flags, prints, carsA, carsB, trees, lamps, puffs]) done(o); smDirty = true;
 }
 const GP = {}, goalMesh = new THREE.Mesh(KIT.lm_clock, piece({ near: true, self: true }, { defines: { NOBEND: 1 }, side: THREE.DoubleSide })); goalMesh.frustumCulled = false; goalMesh.visible = false; scene.add(goalMesh);
 const DIR = V(), RB = V(), RA = V(); let rA = null;
@@ -205,7 +207,7 @@ function frame(t) {
   done(loose); spools.count = 0; for (const p of K.pickups) { if (p.taken || p.z < cz - 5 || p.z > cz + 420) continue; put(spools, p.x, p.y + Math.sin(t * 3 + p.ph) * 0.35, p.z, 1, 1, 1, COL.cream, rotY(t * 2 + p.ph)); } done(spools);
   for (const [m, src] of doll) m.material.uniforms.uEmis.value = heroParts[src] ? heroParts[src].material.uniforms.uEmis.value * 0.8 : 0;
   twM.uniforms.uGo.value = K.gold ? 0.85 : 0; if (!K.rope.vis) twine.visible = false; shadows(K.camPos.z);
-  sunDisc.userData.az = K.openU.value ? 0.36 : -0.2; goalMesh.visible = K.goal.on; if (K.goal.on) { K.pathAt(K.goal.z, GP); goalMesh.position.set(GP.x + GP.tz * K.goal.x, GP.y, GP.z - GP.tx * K.goal.x); goalMesh.rotation.y = GP.h; goalMesh.scale.setScalar(K.goal.k); } for (const m of clouds) { const u = m.userData; m.position.set(camera.position.x + Math.sin(u.az) * Math.cos(u.el) * u.d, camera.position.y * 0.6 + Math.sin(u.el) * u.d, camera.position.z + Math.cos(u.az) * Math.cos(u.el) * u.d); m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); }
+  sunDisc.userData.az = K.openU.value ? 0.36 : -0.2; goalMesh.visible = K.goal.on; if (K.goal.on) { K.pathAt(K.goal.z, GP); goalMesh.position.set(GP.x + GP.tz * K.goal.x, GP.y + (K.goal.y || 0), GP.z - GP.tx * K.goal.x); goalMesh.rotation.y = GP.h; goalMesh.scale.setScalar(K.goal.k); } for (const m of clouds) { const u = m.userData; m.position.set(camera.position.x + Math.sin(u.az) * Math.cos(u.el) * u.d, camera.position.y * 0.6 + Math.sin(u.el) * u.d, camera.position.z + Math.cos(u.az) * Math.cos(u.el) * u.d); m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); }
   DIR.subVectors(sunDisc.position, camera.position).normalize(); G.uSunW.value.copy(DIR);
 }
 const TC = Array.from({ length: TK }, () => V()), TT = V(), TX = V(), TY = V(), UPV = V(0.31, 0.95, 0.05); let ropePts = Array.from({ length: TN }, () => V());

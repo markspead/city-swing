@@ -95,9 +95,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #streak{position:absolute;right:calc(16px + var(--sr));top:calc(50px + var(--st));display:none;gap:3px;transform:skewX(-14deg)}#streak i{width:13px;height:9px;background:rgba(13,17,24,.5);box-shadow:0 0 0 1px rgba(255,255,255,.25)}#streak i.on{background:var(--acc);box-shadow:0 0 8px rgba(255,178,46,.8)}#streak.max i{background:var(--pink);box-shadow:0 0 12px var(--pink)}#pop{top:calc(72px + var(--st))}#pop.mid{top:30%}
 #swap{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#swap i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#swap:active{background:var(--acc)}#lookB{pointer-events:auto;height:46px;margin-top:-4px;padding:0 12px 0 14px;background:rgba(13,17,24,.78);color:#fff;font:700 17px var(--D);display:flex;align-items:center;gap:12px;white-space:nowrap}#lookB i{font:700 14px var(--D);font-style:normal;color:var(--acc)}#lookB:active{background:var(--acc)}@media (max-width:1000px){#swap i,#lookB i{display:none}#swap,#lookB{padding:0 14px}#rate{overflow:hidden}}
 #rate{flex:1;font:600 13px var(--B);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
-#pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
+#pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
 #svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
-#keysL,#mPad{display:none}.pc #mPad{display:flex}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
+.rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#keysL,#mPad{display:none}.pc #mPad{display:flex}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
 .pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}.pc:not(.pads) #skillW{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 /* menus */
 .screen{position:fixed;inset:0;display:none;padding:calc(16px + var(--st)) calc(22px + var(--sr)) calc(16px + var(--sb)) calc(22px + var(--sl));overflow:auto;touch-action:pan-y}
@@ -192,7 +192,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="hint"></div>
   <div id="pop"></div>
   <div id="charge"><i></i></div>
-  <div id="joyGhost">Steer here<br>Up: dive · Down: slow fall</div>
+  <div id="joyGhost">Steer here<br>Up: dive · Down: air brake</div>
   <div id="joy"><i></i></div>
   <div id="skillW"><button class="btn" id="skillB"></button></div>
   <button class="btn" id="grabB">GRAB</button>
@@ -204,9 +204,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="grid" id="pList"><button class="card" data-pr="0"><span class="n">A</span><b>Open district</b><span class="t">Reach the clock tower. Roofs, walls, bridges, streets: any way you like.</span></button></div>
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
+  <p class="rl" id="gvL">Gravity: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>A D</kbd>Steer</span><span><kbd>W</kbd>Dive</span><span><kbd>S</kbd>Slow fall</span><span><kbd>Space or left click</kbd>Hold to grab, let go to fly</span><span><kbd>E, Shift or right click</kbd>Skill</span><span><kbd>R</kbd>Start over</span><span><kbd>Esc</kbd>Pause</span></div>
+  <div id="keysL"><span><kbd>A D</kbd>Steer</span><span><kbd>W</kbd>Dive</span><span><kbd>S</kbd>Air brake</span><span><kbd>Space or left click</kbd>Hold to grab, let go to fly</span><span><kbd>E, Shift or right click</kbd>Skill</span><span><kbd>R</kbd>Start over</span><span><kbd>Esc</kbd>Pause</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -300,7 +301,7 @@ function mergeSave(s) {
   for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
   for (const k in s.endless || {}) save.endless[k] = Math.max(save.endless[k] || 0, s.endless[k] || 0);
   for (const k in s.ways || {}) { const w = (save.ways = save.ways || {})[k] = save.ways[k] || {}; for (const n in s.ways[k]) if (!(w[n] <= s.ways[k][n])) w[n] = s.ways[k][n]; }
-  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card']) if (k in s) save[k] = s[k];
+  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card', 'grav']) if (k in s) save[k] = s[k];
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -1626,7 +1627,7 @@ function market(L, x, z, w, d, k) { // a tight canvas roof over the stalls: land
   const b = addB(L, x, z, w - 5, d - 5, 1.2, { y0: 6, side: 0, col: CANVAS.clone() }); b.hy = 1.61; b.y = 6; b.boing = 31; b.market = 1 + k + (x > 20 ? 1 : 0); const c = k ? C('#3f9fb0') : BOING; for (let q = -b.hx + 2.2; q < b.hx; q += 5) dec(L, x + q, 7.68, z, 2.5, 0.16, b.hz * 2 + 0.2, c, null);
   for (const a of [1, -1]) for (const e of [1, -1]) dec(L, x + a * (b.hx - 0.4), 2.3, z + e * (b.hz - 0.4), 0.5, 4.6, 0.5, METAL, null); for (let q = -b.hz + 5; q < b.hz - 3; q += 12) dec(L, x, 1.2, z + q, b.hx * 1.3, 2.4, 4, C('#7a5a3a'), null);
 }
-function boing(s, nx, ny, nz) { const v = P.v; if (P.rope) return; if (v.y < s.boing) v.y = s.boing; v.z = Math.max(v.z, 30) + 5; v.x += nx * 8; if (Math.abs(ny) < 0.5) P.p.y += 1.2; P.jumps = 2; P.flip = 0.0001; P.glide = false; if (P.kickT > 0) return; P.kickT = 0.4; tone(160, 0.28, 'sine', 0.4, 420); noise(0.12, 500, 200, 0.2); shake = Math.max(shake, 0.3); pop('BOUNCE', '#ffffff'); }
+function boing(s, nx, ny, nz) { const v = P.v; if (P.rope) return; const up = s.boing * jumpK(); if (v.y < up) v.y = up; v.z = Math.max(v.z, 30) + 5; v.x += nx * 8; if (Math.abs(ny) < 0.5) P.p.y += 1.2; P.jumps = 2; P.flip = 0.0001; P.glide = false; if (P.kickT > 0) return; P.kickT = 0.4; tone(160, 0.28, 'sine', 0.4, 420); noise(0.12, 500, 200, 0.2); shake = Math.max(shake, 0.3); pop('BOUNCE', '#ffffff'); }
 function wireRow(L, r, cs, y, X, Zr, c0, c1) { const z = Zr(r), a = c0 === undefined ? cs[0] : c0, b = c1 === undefined ? cs[cs.length - 1] : c1; wireAt(L, z, y, X(b) - CW / 2, X(a) + CW / 2, cs.map(X).sort((p, q) => p - q)); }
 function dressB(L, R, b) { const h = b.hy * 2, y1 = b.y + b.hy; dec(L, b.x, y1 + 0.02, b.z, b.hx * 2 + 0.3, 0.5, b.hz * 2 + 0.3, TRIM.clone().lerp(b.col, 0.45), b); const k = R(); for (const s of [1, -1]) { const x = b.x + s * (b.hx + 0.06); if (k < 0.45) for (let y = b.y - b.hy + 6; y < y1 - 3; y += 8) dec(L, x, y, b.z, 0.2, 1.5, b.hz * 1.7, GLASSD, b); else if (k < 0.75) dec(L, x, b.y, b.z, 0.2, h - 5, 4, GLASSD, b); } const f = b.z - b.hz - 0.06; if (k < 0.7) for (let y = b.y - b.hy + 6; y < y1 - 3; y += 8) dec(L, b.x, y, f, b.hx * 1.6, 1.5, 0.2, GLASSD, b); }
 // the goal: taller than anything else, so you can see it from the start and from every street
@@ -1647,17 +1648,17 @@ function layBridge(f) { // it fell away from its foot, toward -side
 const farGoal = new THREE.Group(), farMat = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial()]; farFog = new THREE.Color(); farGoal.visible = false; scene.add(farGoal);
 for (const [i, [, y0, , w0, h0]] of LMK.clock.entries()) { const w = w0 * BIG, h = h0 * BIG, y = y0 * BIG, q = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), farMat[i > 1 ? 1 : 0]); q.position.y = y + h / 2; q.frustumCulled = false; farGoal.add(q); }
 const DSTG = { on: false, x: 0, z: 0, k: 1 };
-function farGoalStep() { DSTG.on = PR.open && !!DST; if (DST) { DSTG.x = DST.xGoal; DSTG.z = DST.zc; DSTG.k = BIG; } const on = PR.open && DST && !(LK.on && LK.on.goal) && DST.zc - P.p.z > 430; farGoal.visible = !!on; if (!on) return; const a = pathAt(DST.zc, {}); farGoal.position.set(a.x + a.tz * DST.xGoal, a.y, a.z - a.tx * DST.xGoal); farGoal.rotation.y = a.h; const c = LK.on && LK.on.far; farMat[0].color.set(c ? c[0] : '#f2ede0'); farMat[1].color.set(c ? c[1] : '#ffb01e'); if (c) farFog.set(c[2]); else farFog.copy(U.fog.value); farMat[0].color.lerp(farFog, c ? 0.4 : 0.55); farMat[1].color.lerp(farFog, 0.3); }
+function farGoalStep() { DSTG.on = PR.open && !!DST; if (DST) { DSTG.x = DST.xGoal; DSTG.z = DST.zc; DSTG.k = DST.k || BIG; DSTG.y = DST.y || 0; } const on = PR.open && DST && !(LK.on && LK.on.goal) && DST.zc - P.p.z > 430; farGoal.visible = !!on; if (!on) return; const a = pathAt(DST.zc, {}); farGoal.scale.setScalar((DST.k || BIG) / BIG); farGoal.position.set(a.x + a.tz * DST.xGoal, a.y + (DST.y || 0), a.z - a.tx * DST.xGoal); farGoal.rotation.y = a.h; const c = LK.on && LK.on.far; farMat[0].color.set(c ? c[0] : '#f2ede0'); farMat[1].color.set(c ? c[1] : '#ffb01e'); if (c) farFog.set(c[2]); else farFog.copy(U.fog.value); farMat[0].color.lerp(farFog, c ? 0.4 : 0.55); farMat[1].color.lerp(farFog, 0.3); }
 // how you got there, in a word or two, and how fast
 const LINE = { y: 0, x: 0, n: 0 };
 function lineName() { const y = LINE.y / LINE.n, x = LINE.x / LINE.n; return (y > 42 ? 'High' : y < 25 ? 'Low' : 'Middle') + (x > 20 ? ' left' : x < -20 ? ' right' : ' centre'); }
 function districtStep(dt) {
   LINE.y += P.p.y; LINE.x += P.p.x; LINE.n++; sinkStep(dt); if (!DST || P.p.z < DST.zGoal || mode !== 'play') return;
-  const t = P.time, k = 'D' + DI, old = save.best[k], way = lineName(), W = (save.ways = save.ways || {})[k] = (save.ways[k] || {}), fresh = !W[way], q = DISTRICTS[DI].medals.findIndex(m => t <= m); if (!(old <= t)) save.best[k] = +t.toFixed(2); if (!(W[way] <= t)) W[way] = +t.toFixed(2); persist();
+  const t = P.time, k = 'D' + DI, old = save.best[k], way = PR.wind ? windName() : lineName(), W = (save.ways = save.ways || {})[k] = (save.ways[k] || {}), fresh = !W[way], q = DISTRICTS[DI].medals.findIndex(m => t <= m); if (!(old <= t)) save.best[k] = +t.toFixed(2); if (!(W[way] <= t)) W[way] = +t.toFixed(2); persist();
   DST.done = { t, line: way }; mode = 'clearing'; overT = 1.8; sfx.clear(); release(false); pop(t.toFixed(1) + ' s' + (q < 0 ? '' : '  ' + ['GOLD', 'SILVER', 'BRONZE'][q]), '#f0c64e', true); hint(way + (fresh ? ': a new way through. ' : '. ') + (old && old <= t ? 'Your best is ' + old.toFixed(1) + ' s.' : old ? 'New best time.' : 'Gold is ' + DISTRICTS[DI].medals[0] + ' s.'), 3);
 }
 function genStreet() {
-  if (MAP === MAPS.district) return genDistrict();
+  if (MAP === MAPS.district) return genDistrict(); if (MAP === MAPS.cliff) return genCliff();
   const R = world.R; planStreet(genZ + 2600); const p = PATHS[secI], [name, L, turn, hw, lo, hi, kind, rise = 0] = p.d, z0 = genZ, first = secI === 0; world.genPal = [0, 2, 1][Math.floor(secI / 6) % 3]; secI++;
   const list = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] }, zs = first ? z0 - 30 : z0, len = first ? L + 30 : L, city = /^(crossing|plaza|site|fork|alley|highroad)$/.test(kind); let openZ = 0;
   const crumble = kind === 'crumble' ? 0.7 : 0.05;
@@ -2133,7 +2134,7 @@ function skillInput() {
     else deny();
   }
   if (S === 'jump' && inp.skillPress) {
-    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); toWorld(); P.v.y = Math.max(P.v.y, 0) + 17; P.v.z += 3; toRoad(); P.dashT = 0.3; sfx.skill();  }
+    if (P.jumps > 0 && P.meter >= 25) { P.meter -= 25; P.jumps--; release(false); toWorld(); P.v.y = Math.max(P.v.y, 0) + 17 * jumpK(); P.v.z += 3; toRoad(); P.dashT = 0.3; sfx.skill();  }
     else deny();
   }
   if (S === 'glide') {
@@ -2359,7 +2360,7 @@ function steerClear(dt) {
   const p = P.p, v = P.v, T = 0.55, dtf = dt * (0.15 + 0.85 * assistAt(p.z)); // helps less on harder levels
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
-    if (s.side === 0 && s.hy < 1.6 || s.smash && SK.ready) continue; // charged: nothing eases you off a red one
+    if (s.side === 0 && s.hy < 1.6 || s.smash && SK.ready || s.cliff) continue; // charged: nothing eases you off a red one
     if (p.y > s.y + s.hy + 1 || p.y < s.y - s.hy - 1) continue;
     const zf = p.z + Math.max(v.z, 0) * T;
     if (zf < s.z - s.hz - 1 || p.z > s.z + s.hz + 1) continue;
@@ -2390,7 +2391,7 @@ function stepPlayer(dt) {
   if (!P.rope) v.x += -inp.jx * (P.glide ? 40 : 36) * dt;
   v.x *= Math.exp(-(inp.jx ? 0.6 : 1.5) * dt);
   if (diving) v.z += 6 * inp.jy * dt;
-  if (spreading) { const sf = slowFall(dt); if (v.y < -sf) v.y = lerp(v.y, -sf, 1 - Math.exp(-5 * dt)); v.z -= 2 * dt; }
+  if (spreading) { const sf = slowFall(dt); if (v.y < -sf) v.y = lerp(v.y, -sf, 1 - Math.exp(-5 * dt)); v.z -= brakeDrag() * dt; }
   if (P.glide) { if (v.y < -3) v.y = lerp(v.y, -3, 1 - Math.exp(-7 * dt)); if (v.z < 36) v.z += 12 * dt; P.meter -= 20 * dt; if (P.meter <= 0) { P.meter = 0; P.glide = false; } }
   steerClear(dt);
   const sp = v.length();
@@ -2428,6 +2429,7 @@ function stepPlayer(dt) {
       const ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = s.y + s.hy - p.y;
       if (headOn && ex < 1.1 && Math.abs(p.x - s.x) > s.hx - 1.1) { const sg = p.x < s.x ? -1 : 1; p.x = s.x + sg * (s.hx + r + 0.05); v.x = sg * Math.max(Math.abs(v.x), 5); continue; }
       if (headOn && ey < (s.roof ? 5 : 1.2)) { p.y = s.y + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
+      if (headOn && s.cliff && -vn > 6) { scramble(s); continue; }
       if (headOn && -vn > 15 && P.inv <= 0) { SK.lastS = s; P.lastHit = { x: +s.x.toFixed(1), y: +s.y.toFixed(1), z: +s.z.toFixed(1), hx: +s.hx.toFixed(1), hy: +s.hy.toFixed(1), hz: +s.hz.toFixed(1), side: s.side, px: +p.x.toFixed(1), py: +p.y.toFixed(1), pz: +p.z.toFixed(1) }; v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
       else {
         v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz;
@@ -2708,7 +2710,7 @@ function fillList(pool, arr, lo, hi, cap) {
   pool.m.count = pool.o.count = k; pool.m.instanceMatrix.needsUpdate = true; pool.m.instanceColor.needsUpdate = true;
 }
 function updateRanges(fz) {
-  const far = fz + 540, near = fz - 30;
+  const far = fz + (PR.far || 540), near = fz - 30;
   while (sHi < solids.length && solids[sHi].z - solids[sHi].hz < far) sHi++;
   while (sLo < sHi && solids[sLo].z + solids[sLo].hz < near) sLo++;
   while (aHi < anchors.length && anchors[aHi].z < far - 10) aHi++;
@@ -2961,7 +2963,7 @@ function update(rdt) {
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
   safe(updateHud, rdt);
-  farGoalStep(); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
+  farGoalStep(); safe(windShow, rdt); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
 function groundCurve(fz) {
@@ -3179,6 +3181,7 @@ document.addEventListener('click', e => {
   if (t.dataset.lv) startLevel(+t.dataset.lv);
   if (t.dataset.area) { save.area = +t.dataset.area; persist(); refreshMenus(); }
   if (t.dataset.pr) { setProto(+t.dataset.pr, true); if (mode === 'paused') { resumeGame(); pop(PR.name, '#ffffff', true); hint(PR.line, 5); } else startStreet(); }
+  if (t.dataset.gv) { save.grav = t.dataset.gv; setGrav(save.grav); persist(); refreshMenus(); }
   if (t.dataset.sk) { P.skill = t.dataset.sk; $('skillB').innerHTML = ICON[P.skill] + '<span>' + SKILLS[P.skill].name + '</span>'; }
   if (t.dataset.sk) { save.eskill = t.dataset.sk; persist(); refreshMenus(); }
   if (t.dataset.lk) setLook(t.dataset.lk);
@@ -3207,8 +3210,9 @@ const CH = { v: 0, best: 0, wall: 0, wallT: 0 }; // speed chain
 const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movement, kept for checking the port
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
 // done: Mark has approved it. It's off the list, the code stays for the levels (still opens with #id in the address)
-const PROTOS = [
+const PROTOS = [ // wind isn't approved, it's not finished: opens with #wind only
   { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, soar: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
+  { done: 1, id: 'wind', name: 'Wind rings', line: 'Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.', ...BASE, map: 'cliff', open: 1, arc: 1, soar: 1, wind: 1, di: 1, far: 1350, under: 5, top: 58, iy: (p, hs) => { const f = floorUnder(p); return clamp(p.y + 17 + hs * 0.18 + Math.max(0, 14 - p.y + f) * 0.6, f + 24, f + 84); } },
   { done: 1, id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { done: 1, id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { done: 1, id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3217,6 +3221,10 @@ const PROTOS = [
   { done: 1, id: 'chain', name: 'Speed chain', line: 'Your pick from the first batch, as it was.', wall: 16, under: 8, rmax: 58, chain: 1, ceil: 4 },
   { done: 1, id: 'wall', name: 'Wall run', line: 'Your pick from the first batch, now with tired legs.', wall: 16, under: 8, rmax: 56, run: 1 }
 ];
+/* how heavy he is, in m/s2. up: on the rope and while he still rises. down: once he falls, blended over the top so there's never a kick. hang: how much of it goes away right at
+   the top. The row in the menu picks one, mid-run too. Jumps and bounces get as much stronger as the pull did, so they still reach what they were placed for, only quicker */
+const GRAVS = [{ id: 'floaty', name: 'Floaty', up: 27, down: 27, hang: 5 / 9 }, { id: 'heavy', name: 'Heavy', up: 36, down: 48, hang: 0.12 }, { id: 'extra', name: 'Extra heavy', up: 42, down: 62, hang: 0 }];
+let GV = GRAVS[1]; const setGrav = id => { GV = GRAVS.find(g => g.id === id) || GRAVS[1]; }, jumpK = () => PR.arc ? Math.sqrt(GV.up / 27) : 1;
 const LISTED = PROTOS.filter(q => !q.done); let PR = OLD;
 release = fling => {
   const n = P.perfect, good = inWindow(), a = swingAngle(), t = P.swingT; if (!P.rope) return; const up = P.v.y, hv = hillV(); oldRelease(fling); if (PR.arc && fling && P.v.y > up && up > 0) { const low = P.p.y < 18 ? (18 - P.p.y) * 0.45 : 0, x = Math.max(0, P.v.y - up - low); P.v.y -= x; P.v.z += x * 0.5; P.v.y += hv - hillV(); } /* the throw goes into forward speed, your climb is exactly what it was on the rope */ if (PR.combo && fling) { if (good) link('CLEAN'); else if (t > 0.12 && (P.v.z < 0 || a > 82 || a < -8)) sloppy(a < 0 ? 'TOO EARLY' : 'TOO LATE'); return; } if (P.perfect <= n) return;
@@ -3224,25 +3232,26 @@ release = fling => {
 };
 stepPlayer = dt => {
   const v = P.v, p = P.p, h0 = P.hits, air = PR.soar && !P.rope && !WR.side && !GR.on && !P.sling; if (air) toWorld(); else AIR.t = 0;
-  SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
+  SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0 && !braking()) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
   if (PR.chain) { // top speed climbs with the chain
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
   }
-  if (PR.arc) arcStep(dt);
-  if (PR.light && !WR.side && !GR.on) v.y += G * PR.light * (P.glide ? 0.2 : 1) * dt;
+  if (PR.arc) arcStep(dt); if (PR.light && !WR.side && !GR.on && (!PR.arc || P.glide || P.sling)) v.y += G * PR.light * (P.glide ? 0.2 : 1) * dt;
   if (PR.combo) for (const f of FASTS) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const m = topSpeed() + 15; if (v.z < m && P.inv <= 0) v.z += Math.min(40, (m - v.z) * 2.4) * dt; break; }
   if (PR.map === 'plunge' || PR.hill) hillPull(dt);
   const lid = PR.top || 34; if (PR.wall && !PR.arc && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
-  if (air) toRoad(); if (PR.run) { wallRun(dt); keepIn(); }
+  if (PR.wind) windStep(dt); if (air) toRoad(); if (PR.run) { wallRun(dt); keepIn(); }
   GR.on = false; AIR.on = !!air && !WR.side && !P.rope; oldStep(dt); AIR.on = false; if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
-/* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (27), the air doesn't eat your
-   climb, and around the top you hang for a moment. There's no ceiling any more: up there it's simply too far to the next thing to grab. Holding the stick down still dives */
-const HANG = 0.5, HANGV = 12; // how much of gravity goes away right at the top, and how close to it (in m/s up or down) that starts
+/* letting go. What you had, you keep: the same speed up and forward, and from there one clean curve. Nothing pulls you down but gravity (GRAVS), the air doesn't eat your
+   climb, and it bends over the top without a kick. There's no ceiling any more: up there it's simply too far to the next thing to grab. Holding the stick down still dives */
+const HANGV = 12; // how close to the top (in m/s up or down) the hang starts
 function arcStep(dt) {
-  if (P.rope || WR.side || GR.on || P.glide || P.sling) return; const v = P.v; if (v.y > 0) v.y *= Math.exp(0.0055 * v.length() * dt);
-  if (inp.jy > 0.35 || inp.jy < -0.35) return; /* slow fall has its own */ const k = Math.max(0, 1 - Math.abs(v.y) / HANGV); v.y += G * HANG * k * k * (3 - 2 * k) * dt;
+  if (WR.side || GR.on || P.glide || P.sling) return; const v = P.v; if (P.rope) { v.y -= (GV.up - G) * dt; return; } if (v.y > 0) v.y *= Math.exp(0.0055 * v.length() * dt);
+  const f = clamp((6 - v.y) / 16, 0, 1), g = lerp(GV.up, GV.down, f * f * (3 - 2 * f)); // stepPlayer already takes G off (half of it in slow fall), this is the rest
+  if (inp.jy > 0.35) v.y -= (GV.up - G) * dt; else if (inp.jy < -0.35) v.y -= (g * (1 - BRK.ease * brakeLeft()) - G * 0.5) * dt;
+  else { const k = Math.max(0, 1 - Math.abs(v.y) / HANGV); v.y -= (g * (1 - GV.hang * k * k * (3 - 2 * k)) - G) * dt; }
 }
 /* in the air the road doesn't count. Heights are kept from the road up, so on a hill his up-and-down speed is only true next to the road. Between grabs it's turned into
    real up-and-down speed, everything acts on that (gravity, glide, slow fall, jumps), and then it's turned back. The road drops away, he doesn't. */
@@ -3250,14 +3259,17 @@ const AIR = { on: false, t: 0 }, HP3 = {};
 const hillV = () => PR.soar ? pathAt(P.p.z, HP3).sl * P.v.z : 0;
 const toWorld = () => { P.v.y += hillV(); }, toRoad = () => { P.v.y -= hillV(); };
 function airMove(dt) { const p = P.p, h = pathAt(p.z, HP3).y; p.addScaledVector(P.v, dt); p.y -= pathAt(p.z, HP3).y - h; toRoad(); }
-// slow fall holds 8 m/s for 2.5 seconds, then your arms give out. A grab, a wall or a roof rests them. Without this you could hang over a whole hill
-const slowFall = dt => { if (!AIR.on) return 8; AIR.t += dt; const k = clamp((AIR.t - 2.5) / 2, 0, 1); return 8 + 34 * k * k; };
+/* slow fall is an air brake, not a glide: for under a second it takes a third off gravity and won't let you fall faster than 18 m/s, and all the while it eats your forward speed.
+   Enough to line up a grab or a landing. A grab, a wall or a roof gives it back. Soaring is what the glide skill is for */
+const BRK = { hold: 0.7, fade: 0.5, cap: 18, ease: 0.35, drag: 16, min: 20 }, brakeLeft = () => clamp(1 - (AIR.t - BRK.hold) / BRK.fade, 0, 1);
+const braking = () => PR.soar && inp.jy < -0.35 && !P.rope && !WR.side && !GR.on && !P.glide && !P.sling;
+const slowFall = dt => { if (!AIR.on) return 8; AIR.t += dt; const k = 1 - brakeLeft(); return BRK.cap + 60 * k * k; }, brakeDrag = () => !AIR.on ? 2 : P.v.z > BRK.min ? BRK.drag : 0;
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
 const HP = {}, HQ2 = {};
 function hillPull(dt) {
   const p = P.p, v = P.v, a = pathAt(p.z - 3, HP).sl, b = pathAt(p.z + 3, HQ2).sl, sl = (a + b) / 2, bend = PR.arc ? 0 : (b - a) / 6;
   v.y += clamp(-v.z * v.z * bend, PR.hill ? 0 : -30, 34) * dt; // the district only ever gets lighter, never heavier
-  if (sl < 0) { if (v.z < 80) v.z += -sl * 44 * dt; } else v.z -= sl * 8 * dt; if (v.z < 34 && P.inv <= 0) v.z += 16 * dt;
+  if (sl < 0) { if (v.z < 80) v.z += -sl * 44 * dt; } else v.z -= sl * 8 * dt; if (v.z < 34 && P.inv <= 0 && !braking()) v.z += 16 * dt;
 }
 /* the drain: a flat bottom that curves up into both sides. Touch it and you ride it */
 const pipeY = x => { const a = Math.abs(x) - 4; return a <= 0 ? 0 : a >= 12.9 ? 11.4 : 13 - Math.sqrt(169 - a * a); };
@@ -3268,7 +3280,7 @@ function drainStep(dt) {
   if (P.rope) return; GR.on = true; GR.pose = 'surf'; { const m = topSpeed() + 8; if (v.z < m && P.inv <= 0) v.z += Math.min(34, (m - v.z) * 3) * dt; } if (Math.abs(p.x) > 14 && Math.sign(p.x) !== SK.bank) { SK.bank = Math.sign(p.x); link('HIGH BANK'); } groundGrab(17);
 }
 // on your feet, GRAB with nothing in reach is a jump
-function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up; GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
+function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up * jumpK(); GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
 function roofStep(dt) {
   const p = P.p, v = P.v; if (P.rope || v.y > 7.5) return;
   for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5; if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (s.sink && !s.t) { s.t = 0.001; sfx.creak(); } if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
@@ -3295,7 +3307,7 @@ function wallRun(dt) {
     return;
   }
   WR.t += dt; WR.tired += dt / LEGS; WR.d += v.z * dt; const sd = WR.side, f = wallFace(sd, p.z + v.z * dt + 0.3, p.y), k = WR.tired, slip = clamp((k - SLIP) / (1 - SLIP), 0, 1); if (!inp.grab) WR.held = false;
-  const off = (hop, up) => { WR.side = 0; WR.cool = 0.28; v.x = -sd * hop; v.y = Math.max(v.y, up); P.dashT = 0; };
+  const off = (hop, up) => { WR.side = 0; WR.cool = 0.28; v.x = -sd * hop; v.y = Math.max(v.y, up * jumpK()); P.dashT = 0; };
   // footsteps you can hear: quick and high when fresh, then dragging and rough
   if ((WR.step -= dt) <= 0) { WR.step = slip ? 0.05 : 0.105; if (slip) noise(0.09, 900 - slip * 500, 300, 0.12 + slip * 0.16, 'bandpass'); else { tone(210 + k * 260, 0.05, 'triangle', 0.13, 120); if (k > SWEET[0]) tone(1250, 0.04, 'sine', 0.05); } }
   if (slip && (WR.chip -= dt) <= 0) { WR.chip = 0.05; const q = f === null ? p.x : f; spawnDebris(q - sd * 0.4, p.y - 0.9, p.z - 1.4, -sd * (2 + FX() * 5), 1 + FX() * 3, v.z * 0.45, 0.32 + FX() * 0.2); } // bits of wall coming off under your feet
@@ -3425,14 +3437,14 @@ stepRope = dt => {
   RS.m.count = RS.o.count = k; RS.m.instanceMatrix.needsUpdate = true;
 };
 /* ---------- a run: no levels, no waiting. Fall and you're back on a rope at the next knob ---------- */
-function setMap() { MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge || PR.hill ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; groundMat.uniforms.uOpen.value = PR.open ? 1 : 0; }
+function setMap() { DI = PR.di || 0; MAP = MAPS[PR.map || 'street']; UB.uLevel.value = MAP === MAPS.plunge || PR.hill ? 1 : 0; pipeMesh.visible = !!PR.pipe; ground.visible = !PR.pipe; groundMat.uniforms.uOpen.value = PR.open ? 1 : 0; }
 function startStreet() { setMap(); playKind = 'street'; streetReset(); secI = 0; resetWorld({ endless: false, flow: true, seed: 5, pal: 0, def: { d: 0, rain: 1, assist: 0.5, theme: 'city', chunks: [] } }); P.skill = save.eskill || 'dash'; falls = 0; CH.v = 0; WR.side = 0; WR.tired = 0; Object.assign(SK, { n: 0, fill: 0, ready: false, slow: 0, ring: 0, bank: 0 }); streakBar(); beginPlay(); hint(PR.line, 5); }
 let falls = 0;
 function backUp() { // hang from the next knob ahead
   const free = a => !solids.some(s => s.z - s.hz < a.z + 80 && s.z + s.hz > a.z - 4 && Math.abs(s.x - a.x) < s.hx + 4 && s.y + s.hy > 12 && s.y - s.hy < 40), nx = anchors.filter(a => a.z > P.p.z + 6 && a.z < P.p.z + 400 && a.y > 20 && !a.gone), a = nx.find(free) || nx[0]; /* never facing a wall */ const t = P.time, m = P.maxZ, k = P.meter, h = P.hits, n = P.perfect; falls++; loseStreak(); WR.side = 0; WR.tired = 0;
   for (const o of anchors) o.start = o === a; oldSpawn(); Object.assign(P, { time: t, maxZ: m, meter: k, hits: h, perfect: n }); P.v.z = 30; projReset(); mode = 'ready'; overT = 0.35; timeScale = 1; $('swapN').textContent = PR.name;
 }
-function protoList() { $('pList').innerHTML = LISTED.map((q, i) => '<button class="card" data-pr="' + PROTOS.indexOf(q) + '"><span class="n">' + 'ABCDEFG'[i] + '</span><b>' + q.name + '</b><span class="t">' + q.line + '</span></button>').join(''); $('skRow').innerHTML = Object.keys(SKILLS).map(k => '<button class="mb' + (k === (save.eskill || 'dash') ? ' sel' : '') + '" data-sk="' + k + '">' + SKILLS[k].name + '</button>').join(''); $('lkRow').innerHTML = LOOKS.map(l => '<button class="mb' + (l.id === LK.id ? ' sel' : '') + '" data-lk="' + l.id + '">' + l.name + '</button>').join(''); $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off'; $('mView').textContent = save.fp ? 'Camera: first person' : 'Camera: behind'; $('pResume').style.display = mode === 'paused' ? '' : 'none'; }
+function protoList() { $('pList').innerHTML = LISTED.map((q, i) => '<button class="card" data-pr="' + PROTOS.indexOf(q) + '"><span class="n">' + 'ABCDEFG'[i] + '</span><b>' + q.name + '</b><span class="t">' + q.line + '</span></button>').join(''); $('skRow').innerHTML = Object.keys(SKILLS).map(k => '<button class="mb' + (k === (save.eskill || 'dash') ? ' sel' : '') + '" data-sk="' + k + '">' + SKILLS[k].name + '</button>').join(''); $('gvRow').innerHTML = GRAVS.map(g => '<button class="mb' + (g === GV ? ' sel' : '') + '" data-gv="' + g.id + '">' + g.name + '</button>').join(''); $('lkRow').innerHTML = LOOKS.map(l => '<button class="mb' + (l.id === LK.id ? ' sel' : '') + '" data-lk="' + l.id + '">' + l.name + '</button>').join(''); $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off'; $('mView').textContent = save.fp ? 'Camera: first person' : 'Camera: behind'; $('pResume').style.display = mode === 'paused' ? '' : 'none'; }
 refreshMenus = protoList; spawnPlayer = oldSpawn;
 const RATE = { r: 0, s: 0, n: 0, t: 0 }; // what the phone is really doing: pictures a second, and game time against real time
 function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r < 0.5) return; $('rate').textContent = Math.round(RATE.n / RATE.r) + ' fps' + (RATE.s / RATE.r < 0.95 ? ' · speed ' + Math.round(100 * RATE.s / RATE.r) + '%' : '') + (LK.tier ? ' · light' + LK.tier : ''); RATE.r = RATE.s = RATE.n = 0; }
@@ -3461,10 +3473,87 @@ function setLook(id) { // fetched once, then it's instant
 }
 function lighter() { if (!LK.on || LK.tier > 1) return; LK.tier++; LK.on.tier(LK.tier); rangesDirty = true; } // a phone that can't keep up loses shadows first, then small dressing
 const nextLook = () => setLook(LOOKS[(LOOKS.findIndex(l => l.id === LK.want) + 1) % LOOKS.length].id);
+/* ---------- the wind rings ----------
+   A cliff in real height: nine ledges, 234 m up. Every ledge can be reached with grabs and wall kicks alone. Curving through the air above them is a current.
+   Fly through a ring and you glide for three seconds. While you glide inside the current, your speed is pulled toward the wind's, and the wind goes up. Gravity stays on.
+   The next ring fills the three seconds up again. The current doesn't hold you in: it bends, you drift out of the bends, and you steer to stay in the fast middle. */
+MAPS.cliff = [['Cliff', 4000, 0, 88, 50, 90, '']]; DISTRICTS.push({ medals: [16.5, 20, 25], name: 'The cliff', map: '' });
+const WD = { t: 0, n: 0, run: 0, held: false, lock: 0, rings: [], z0: 0, z1: 0, pz: 0, k: 0, tick: 0, in: 0 }, RINGT = 3, TUBE = 12, RINGR = 8.5, WPULL = 3.2;
+const LEDGE = [24, 28, 24, 30, 22, 28, 26, 28, 24], LZ = [250, 346, 448, 540, 642, 736, 838, 932, 1034];
+const WZ0 = 222, windX = z => { const q = Math.max(0, z - WZ0), e = Math.min(1, q / 120); return 4 - 22 * e * e * (3 - 2 * e) + 30 * Math.sin(q * Math.PI / 205) * Math.min(1, q / 90); };
+const windY = z => { const q = z - WZ0; return 48 + Math.max(-20, q) * 0.255 + 7 * Math.sin(Math.max(0, q) * Math.PI / 165); };
+const windAt = (z, o) => { o.x = windX(z); o.y = windY(z); const a = windX(z + 0.5) - windX(z - 0.5), b = windY(z + 0.5) - windY(z - 0.5), l = Math.hypot(a, b, 1); o.tx = a / l; o.ty = b / l; o.tz = 1 / l; return o; }, WA = {}, WB = {};
+const ROCK = ['#b98f62', '#c39a6c', '#ad8459', '#c9a479'].map(c => C(c)), PEAK = C('#f1ece0');
+function genCliff() {
+  const z0 = genZ; if (secI++ > 0) { chunks.push({ z0, z1: z0 + 600, hw: 88, rain: 0, pal: 0, type: 'street', name: '', theme: 'city', d: 0 }); genZ = z0 + 600; planStreet(genZ + 2600); return; }
+  const R = world.R, L = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] }, len = 1500; world.genPal = 0; planStreet(genZ + 2600);
+  let T = 0; const N = LEDGE.length, top = LEDGE.reduce((a, b) => a + b), rock = i => ROCK[i % 4].clone().lerp(PEAK, Math.max(0, i - 4) * 0.16);
+  for (let i = 0; i < N; i++) { T += LEDGE[i]; const a = LZ[i], b = i < N - 1 ? LZ[i + 1] : 1420, next = LEDGE[i + 1] || 0, col = rock(i);
+    const s = addB(L, 5, (a + b + 2) / 2, 110, b - a + 2, T, { side: 0, col }); s.cliff = s.roof = true; s.land = i + 1; dec(L, 5, T + 0.02, (a + b) / 2 + 1, 110.3, 0.5, b - a + 2.3, col.clone().lerp(PEAK, 0.35), null); for (let y = T - LEDGE[i] + 6; y < T - 2; y += 6) dec(L, 5, y, a - 0.08, 110, 0.5, 0.2, col.clone().multiplyScalar(0.78), null);
+    for (let z = a; z < b - 1;) { const d = Math.min(b - z, 34 + R() * 20), h = T + 46 + R() * 26, m = addB(L, 82, z + d / 2, 44, d, h, { side: 1, col: rock(i + 1) }); m.land = i + 1; z += d; } // the mountain's own wall, all along your left
+    if (i === N - 1) break;
+    // two fins of rock standing across the step: run up them, kick from one to the other. Never in the current's way
+    const e = LZ[i + 1], fins = []; for (const x of [30, 12, 46, -8, -26, -40]) { if (fins.length > 1 || fins.some(f => Math.abs(f - x) < 16)) continue; let ok = true; for (let z = e - 40; z <= e + 14; z += 6) if (Math.abs(windX(z) - x) < 17) ok = false; if (ok) fins.push(x); }
+    for (const x of fins) { const f = addB(L, x, e - 13, 6, 50, LEDGE[i + 1] + 30, { y0: T, side: 0, col: rock(i + 2) }); f.open = f.roof = true; f.land = i + 1; }
+    // something to grab: a mast on the ledge, and a line from the wall across the next step
+    const mx = [-6, 24, 40, 10][i % 4], my = T + 33, mz = a + 18; dec(L, mx, T + 17.5, mz - 8, 0.45, 35, 0.45, STEEL, null); dec(L, mx, T + 35, mz - 4, 0.35, 0.35, 8, STEEL, null); anchorPush(L, null, { x: mx, y: my, z: mz, sx: mx, sy: my, sz: mz, ex: 0.5, ey: 0.5, ez: 0.5, up: T + 35, pole: [mx, T + 35, T, mz - 8] });
+    const wy = T + next + 24, wz = e - 38; wireAt(L, wz, wy, -46, 60, [-22, 8, 38]); dec(L, -46, T + (wy + 3 - T) / 2, wz, 0.6, wy + 3 - T, 0.6, STEEL, null); for (const q of [-46]) { const m = addB(L, q, wz, 1.6, 1.6, wy + 3 - T, { y0: T, side: 0, col: STEEL.clone() }); m.thin = true; }
+  }
+  // the run-up: open ground, a few things to swing from, so you feel letting go before the climb
+  edges(L, R, z0 - 30, 250); L.S = L.S.filter(s => s.side >= 0 || s.z + s.hz < 238); for (const [x, z, y] of [[-14, 88, 45], [16, 118, 44], [-26, 150, 46], [4, 176, 45], [-34, 206, 47], [24, 214, 48]]) { dec(L, x, y / 2 + 1, z - 8, 0.45, y + 2, 0.45, STEEL, null); dec(L, x, y + 2, z - 4, 0.35, 0.35, 8, STEEL, null); anchorPush(L, null, { x, y, z, sx: x, sy: y, sz: z, ex: 0.5, ey: 0.5, ez: 0.5, up: y + 2, pole: [x, y + 2, 0, z - 8] }); }
+  // before every ring a tall mast to throw yourself at it from: lose the wind and there's a way back in
+  for (let z = WZ0 + 163; z < 1050; z += 163) { const x = clamp(windX(z), -44, 50), mz = z - 44, y = windY(z) + 9, foot = LEDGE.reduce((h, d, i) => LZ[i] < mz - 8 ? h + d : h, 0); L.A = L.A.filter(a => !(a.pole && Math.abs(a.z - mz) < 26)); dec(L, x, (foot + y + 2) / 2, mz - 8, 0.6, y + 2 - foot, 0.6, STEEL, null); dec(L, x, y + 2, mz - 4, 0.4, 0.4, 8, STEEL, null); anchorPush(L, null, { x, y, z: mz, sx: x, sy: y, sz: mz, ex: 0.5, ey: 0.5, ez: 0.5, up: y + 2, pole: [x, y + 2, foot, mz - 8] }); }
+  // far below on the open side: the town you came from, getting small. And clouds you climb past
+  for (let row = 0; row < 4; row++) for (let z = 230; z < 1500; z += 46 + R() * 34) { const h = 7 + R() * 16; decW(L, -(96 + row * 46 + R() * 22), h / 2, z, 20 + R() * 16, h, 22 + R() * 16, palB(R)); }
+  for (let i = 0; i < 16; i++) { const z = 330 + i * 72, y = 104 + (i * 37) % 46, x = -(92 + (i * 53) % 120); L.W.push({ x, y, z, sx: 40, sy: 9, sz: 3, col: PEAK, q: null, cloud: 0.8 + (i % 3) * 0.25 }); }
+  for (let i = 0; i < N; i += 2) pickup(L, [-30, 20, 0][i % 3], [...LEDGE].slice(0, i + 1).reduce((a, b) => a + b) + 22, LZ[i] + 60);
+  const zg = 1236; for (const b of shape(L, 'clock', 5, zg, 1.6)) { b.y += top; b.goal = 1; } dec(L, 5, top + 73, zg - 10.8, 16, 16, 0.6, C('#24303c'), null); dec(L, 5, top + 73, zg - 11.2, 13.5, 13.5, 0.5, C('#f2ede0'), null);
+  DST = { zGoal: zg - 11, xGoal: 5, zc: zg, k: 1.6, y: top, len, done: null }; LINE.x = LINE.y = LINE.n = 0;
+  const a0 = anchorPush(L, null, { x: 0, y: 44, z: z0 + 30, sx: 0, sy: 44, sz: z0 + 30, ex: 0.5, ey: 0.5, ez: 0.5, wire: [[-46, 58], [0, 44], [46, 58]] }); a0.start = true; for (const s of [1, -1]) addB(L, s * 46, z0 + 30, 2.4, 2.4, 60, { side: 0, col: STEEL.clone() });
+  L.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); for (const k of ['A', 'D', 'W']) L[k].sort((a, b) => a.z - b.z);
+  solids.push(...L.S); anchors.push(...L.A); pickups.push(...L.P); decor.push(...L.D); decorW.push(...L.W);
+  chunks.push({ z0, z1: z0 + len, hw: 88, rain: 0, pal: 0, type: 'street', name: 'The cliff', theme: 'city', d: 0 }); genZ = z0 + len;
+  WD.rings = []; for (let z = WZ0; z < 1050; z += 163) WD.rings.push({ z, x: windX(z), y: windY(z), hit: false, a: windAt(z, {}) }); WD.z0 = 200; WD.z1 = 1160; WD.t = WD.n = WD.run = WD.pz = WD.in = 0; WD.held = false;
+}
+function takeRing(r) {
+  const v = P.v, a = windAt(P.p.z, WA), s = Math.min(82, Math.max(v.length(), 60) + 9); r.hit = true; WD.n++; WD.run = WD.t > 0 ? WD.run + 1 : 1; WD.t = RINGT; WD.k = 1; WD.held = true; WD.lock = 0.35; if (P.rope) release(false);
+  WR.side = 0; WR.tired = 0; P.jumps = 2; v.x = lerp(v.x, a.tx * s, 0.75); v.y = lerp(v.y, a.ty * s, 0.75); v.z = Math.max(v.z, a.tz * s); sqA = 1.2; SK.flash = 1; shake = Math.max(shake, 0.2);
+  noise(0.5, 700, 4200, 0.3, 'bandpass'); tone([392, 440, 523, 587, 659, 784][Math.min(5, WD.run - 1)], 0.35, 'triangle', 0.22); pop(WD.run > 1 ? 'WIND x' + WD.run : 'WIND', '#ffffff');
+}
+function windStep(dt) {
+  const p = P.p, v = P.v; for (const r of WD.rings) if (!r.hit && WD.pz < r.z && p.z >= r.z && Math.hypot(p.x - r.x, p.y - r.y) < RINGR + 2) takeRing(r); WD.pz = p.z; WD.in = 0;
+  if (!P.rope && !WR.side && !GR.on) for (const r of WD.rings) { const T = (r.z - p.z) / Math.max(v.z, 20); if (r.hit || T < 0.05 || T > 0.9) continue; const ex = r.x - p.x - v.x * T, ey = r.y - p.y - v.y * T + (WD.t > 0 ? 0 : GV.up / 2 * T * T); if (Math.hypot(ex, ey) > 22) continue; v.x += clamp(ex * 2.2, -20, 20) * dt; v.y += clamp(ey * 2.2, -20, 20) * dt; } // close enough and it draws you in a little
+  if (WD.t <= 0) return; if (P.rope || WR.side || GR.on) { WD.t = 0; P.glide = false; return; } // grab something and you're back to swinging
+  WD.t -= dt; if (WD.held) { WD.lock -= dt; if (inp.grab || WD.lock > 0) P.grabLock = 0.05; else WD.held = false; } // a grab you were already making doesn't throw the ring away
+  if (WD.t <= 0) { WD.t = 0; P.glide = false; noise(0.4, 1800, 300, 0.16, 'bandpass'); return; }
+  if (WD.t < 1 && (WD.tick -= dt) <= 0) { WD.tick = 0.25; tone(880, 0.05, 'sine', 0.1); }
+  P.glide = true; P.meter = Math.min(100, P.meter + 20 * dt); v.y -= inp.jy * 30 * dt; v.x -= inp.jx * 8 * dt; // stick forward noses down, back noses up
+  if (p.z < WD.z0 || p.z > WD.z1) return; const a = windAt(p.z, WA), d = Math.hypot(p.x - a.x, p.y - a.y); if (d > TUBE) return;
+  WD.in = 1; const mid = 1 - d / TUBE, w = 58 + 14 * mid + Math.min(5, WD.run) * 1.5, f = 1 - Math.exp(-WPULL * Math.min(1, mid * 3) * dt); v.x += (a.tx * w - v.x) * f; v.y += (a.ty * w - v.y) * f; v.z += (a.tz * w - v.z) * f; // the middle is fastest
+}
+// into the cliff face-first: you scramble up it. It costs your speed, it never stops the run
+function scramble(s) { const v = P.v, up = s.y + s.hy + 2 - P.p.y; if (P.rope) release(false); WD.t = 0; P.glide = false; v.z = 3; v.x *= 0.4; v.y = Math.max(v.y, Math.sqrt(2 * GV.up * Math.max(1, up)) + 1); P.inv = 0.3; P.jumps = 2; shake = Math.max(shake, 0.5); sfx.clank(); loseStreak(); pop('SCRAMBLE', '#d4463b'); }
+const windName = () => WD.n >= WD.rings.length ? 'All rings' : WD.n ? 'Some rings' : 'No rings';
+const floorUnder = p => { let y = 0; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (s.roof && s.z + s.hz > p.z && Math.abs(p.x - s.x) < s.hx && s.y + s.hy < p.y + 1) y = Math.max(y, s.y + s.hy); } return y; };
+/* what you see of it: rings, streaks running up the current, your scarf, and your shadow on the ledges. No new numbers on the screen: the scarf is the timer */
+const ringM = new THREE.MeshBasicMaterial({ color: 0xffffff }), ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(RINGR, 0.85, 8, 44), ringM, 8), STN = 110, strM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, depthWrite: false }), strI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.16, 9), strM, STN);
+const SCN = 13, scG = new THREE.BufferGeometry(), scP = new Float32Array(SCN * 6), scM = bendBasic(new THREE.MeshBasicMaterial({ color: 0x6a3df0, side: THREE.DoubleSide })), scarf = new THREE.Mesh(scG, scM), blob = new THREE.Mesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1a120c, transparent: true, opacity: 0.4, depthWrite: false }));
+{ const ix = []; for (let i = 0; i < SCN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } scG.setIndex(ix); scG.setAttribute('position', new THREE.BufferAttribute(scP, 3)); }
+for (const m of [ringI, strI, scarf, blob]) { m.frustumCulled = false; m.visible = false; scene.add(m); } ringI.setColorAt(0, C('#fff')); strI.renderOrder = blob.renderOrder = 3;
+const SCA = C('#6a3df0'), SCB = C('#e8352a'), SCW = C('#ffffff'), wq = new THREE.Quaternion(), wv = new THREE.Vector3(), wv2 = new THREE.Vector3(), ws = new THREE.Vector3(), wm = new THREE.Matrix4(), wc = new THREE.Color(), WZ = new THREE.Vector3(0, 0, 1), golden = 2.39996;
+function windShow(dt) {
+  const on = !!PR.wind && mode !== 'menu', p = P.p; ringI.visible = strI.visible = on; scarf.visible = on && hero.visible && P.alive; blob.visible = on && P.alive; if (!on) return; const t = gameT; let n = 0;
+  const next = WD.rings.find(r => !r.hit && r.z > p.z - 1); for (const r of WD.rings) { const live = !r.hit && r.z > p.z - 6, k = live ? 1 + (r === next ? 0.05 * Math.sin(t * 7) : 0) : 0.0001; wv2.set(r.a.tx, r.a.ty, r.a.tz); wq.setFromUnitVectors(WZ, wv2); wm.compose(bend(wv.set(r.x, r.y, r.z)), wq, ws.setScalar(k)); ringI.setMatrixAt(n, wm); ringI.setColorAt(n, r === next ? wc.copy(SCA).lerp(SCW, 0.15 + 0.15 * Math.sin(t * 7)) : wc.copy(SCA).multiplyScalar(0.8)); n++; } ringI.count = n; ringI.instanceMatrix.needsUpdate = ringI.instanceColor.needsUpdate = true;
+  const span = 330, back = 14; n = 0; for (let i = 0; i < STN; i++) { const z = p.z - back + (((i * span / STN + t * 74 - p.z + back) % span) + span) % span; if (z < WD.z0 || z > WD.z1) continue; const a = windAt(z, WB), g = i * golden + z * 0.012, rr = 3.5 + (i % 5) * 1.75, near = Math.min(1, Math.abs(z - p.z) / 10); wv2.set(a.tx, a.ty, a.tz); wq.setFromUnitVectors(WZ, wv2); wm.compose(bend(wv.set(a.x + Math.cos(g) * rr, a.y + Math.sin(g) * rr, z)), wq, ws.set(near, near, 1)); strI.setMatrixAt(n++, wm); } strI.count = n; strI.instanceMatrix.needsUpdate = true;
+  // the scarf: long and wild when the ring is fresh, short and limp when the wind is about to let you go, red for the last second
+  const q = clamp(WD.t / RINGT, 0, 1); WD.k += (q - WD.k) * Math.min(1, dt * 12); const l = 0.45 + 2.9 * WD.k, amp = 0.05 + 0.34 * WD.k, sp = P.v.length() || 1; J.head.getWorldPosition(wv); wv.y -= 0.16; for (let i = 0; i < SCN; i++) { const u = i / (SCN - 1), s = u * l, w = 0.13 + 0.07 * u, o = i * 6, x = wv.x - P.v.x / sp * s * 0.7 + Math.sin(t * 21 - u * 6) * amp * u, y = wv.y - P.v.y / sp * s * 0.5 + s * 0.16 * WD.k - s * (1 - WD.k) * 0.7 + Math.cos(t * 17 - u * 7) * amp * u * 0.6, z = wv.z - 0.12 - Math.abs(P.v.z) / sp * s * (0.25 + 0.6 * WD.k); scP[o] = x - w * 0.4; scP[o + 1] = y - w; scP[o + 2] = z; scP[o + 3] = x + w * 0.4; scP[o + 4] = y + w; scP[o + 5] = z; }
+  scG.attributes.position.needsUpdate = true; scM.color.copy(WD.t > 0 && WD.t < 1 ? (Math.sin(t * 30) > 0 ? SCB : SCW) : SCA);
+  const f = floorUnder(p), h = p.y - f; blob.visible = blob.visible && f > 1 && h < 60; if (blob.visible) { bend(blob.position.set(p.x, f + 0.32, p.z)); blob.scale.setScalar(0.8 + h * 0.03); blob.material.opacity = 0.5 * (1 - h / 60); }
+}
 /* ---------- save code ----------
    Your progress as a line of text, for moving it to another device. Carries both saves: the prototypes' and the old version's. A pasted code can come from anywhere, so it's
    only read as data: known fields, sane numbers, everything else is dropped, and nothing in it is ever shown. Loading keeps whichever result is better. */
-const OLD_KEY = 'city-swing-v1', WAY = /^(High|Middle|Low) (left|right|centre)$/;
+const OLD_KEY = 'city-swing-v1', WAY = /^((High|Middle|Low) (left|right|centre)|(All|Some|No) rings)$/;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function cleanSave(s) {
   s = obj(s); const o = { done: {}, best: {}, stars: {}, endless: {}, ways: {} };
@@ -3509,14 +3598,14 @@ resize();
 /* ---------- boot ---------- */
 function boot(data) {
   if (data && data.save) mergeSave(data.save);
-  const want = PROTOS.findIndex(q => location.hash.length > 1 ? q.id === location.hash.slice(1) : !q.done && save.card && q.id === save.proto); applySkin(save.skin); refreshMenus(); startMenuWorld(); setProto(Math.max(0, want), true); if (!save.card || save.look && save.look !== 'ink') { const l = save.card ? save.look : 'cardboard'; save.card = 1; setLook(l); } // Cardboard and the district once for everyone, then whatever you picked
+  const want = PROTOS.findIndex(q => location.hash.length > 1 ? q.id === location.hash.slice(1) : !q.done && save.card && q.id === save.proto); setGrav(save.grav); applySkin(save.skin); refreshMenus(); startMenuWorld(); setProto(Math.max(0, want), true); if (!save.card || save.look && save.look !== 'ink') { const l = save.card ? save.look : 'cardboard'; save.card = 1; setLook(l); } // Cardboard and the district once for everyone, then whatever you picked
  if (LISTED.length < 2) $('swap').style.display = 'none'; if (location.hash.length > 1 && want >= 0) startStreet();
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 scene.traverse(o => { o.frustumCulled = false; });
 artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
-window.__cs = { PROTOS, OLD, SK, WR, GR, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { GRAVS, setGrav, get GV() { return GV; }, AIR, PROTOS, OLD, SK, WR, GR, WD, windAt, scramble, LEDGE, LZ, floorUnder, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>

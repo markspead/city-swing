@@ -214,7 +214,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
   <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Middle click or Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q</kbd>Mark a moment that felt wrong</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
+  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly. On a roof: jump</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q or middle click</kbd>Mark a moment that felt wrong</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -1524,7 +1524,8 @@ function tubeWalls(L, z0, len, hw, R) {
      u market awnings, you bounce   o balloon on a line, a knob under it, bounces you too   R red wall you can smash   s roof that gives way under you
      > < a chimney on a 34 m roof that falls to the right or left and lies there as a bridge   m j p q  milk carton, juice box, parcels, matchbox: big shapes to steer by   K crane, a load swinging from it   X railway right across   G the landmark */
 const CW = 22, CD = 24, HT = { a: 12, b: 22, c: 34, d: 48, e: 64, f: 84, s: 18, '>': 34, '<': 34, '#': 44, K: 22, u: 6 };
-const DISTRICTS = [{ medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
+// masts: poles standing in the open where a straight flight found nothing in reach (tests/holes.js), as x and metres from the first row
+const DISTRICTS = [{ masts: [[-32,34],[40,42],[64,98],[-40,170],[40,290],[72,450],[-64,458],[8,466],[64,602],[8,810],[-64,810],[40,842],[56,890],[-8,914],[72,994],[-32,1050],[-16,1106]], picks: [[0,29,90],[22,33,132],[28,26,210],[2,50,216],[-12,51,270],[37,20,330],[-1,50,360],[-6,42,480],[14,17,498],[-14,16,540],[66,29,570],[-11,50,630],[80,29,708],[-21,33,720],[-27,33,810],[68,19,864],[-55,19,900],[65,21,948],[-38,24,1026],[69,17,1050],[-41,23,1080],[-50,42,1176],[-44,17,1194]], medals: [22, 25, 30], name: 'Hill quarter', goal: 'Reach the clock tower', map: `
 ........
 a......a
 a..o...a
@@ -1616,6 +1617,8 @@ function genDistrict() {
   for (let r = 1; r < N - 3; r++) { const z = Zr(r), y = 33 + (r * 5) % 7, big = 60; for (let x = 82, last = 99; x > -84; x -= 8) { const l = wallAt(z, y, x, 1), q = wallAt(z, y, x, -1); if (l === null || q === null || l - q < 13 || l - q > big || Math.abs(l - last) < 1 || L.S.some(s => s.z - s.hz < z && s.z + s.hz > z && x < s.x + s.hx && x > s.x - s.hx && s.hy > 4)) continue; last = l; if ((r + Math.round(l / 22)) % 2 && l - q < 40) continue; const w = l - q; wireAt(L, z, y, q, l, w < 30 ? [(l + q) / 2] : [l - w * 0.3, q + w * 0.3]); } }
   L.A.sort((a, b) => a.z - b.z); // two knobs almost on top of each other are one too many
   for (let r = 3; r < N - 6; r += 4) { const o = []; for (let c = 0; c < 8; c++) if ('.o'.includes(at(r, c))) o.push(c); if (o.length) pickup(L, (3.5 - o[Math.floor(R() * o.length)] + half[r]) * CW, 24 + R() * 16, Zr(r)); }
+  if (D.picks) { L.P.length = 0; for (const [x, y, z] of D.picks) pickup(L, x, y, z); } // charge floats on the lines people really fly, found from recorded runs (tests/placepicks.js)
+  for (const [x, dz] of D.masts || []) { const z = zb + dz; dec(L, x, 23, z, 0.45, 46, 0.45, STEEL, null); dec(L, x, 46, z + 4, 0.35, 0.35, 8, STEEL, null); anchorPush(L, null, { x, y: 44, z: z + 8, sx: x, sy: 44, sz: z + 8, ex: 0.5, ey: 0.5, ez: 0.5, up: 46, mast: 1, pole: [x, 46, 0, z] }); }
   const a0 = anchorPush(L, null, { x: 0, y: 44, z: z0 + 30, sx: 0, sy: 44, sz: z0 + 30, ex: 0.5, ey: 0.5, ez: 0.5, wire: [[-46, 58], [0, 44], [46, 58]] }); a0.start = true; for (const s of [1, -1]) addB(L, s * 46, z0 + 30, 2.4, 2.4, 60, { side: 0, col: STEEL.clone() });
   for (const s of L.S) { for (const o of s.dec) if (o.z !== s.z) o.y += lv(s, o.z); if (s.y - s.hy < 0.5 && !s.thin) { s.look = [s.y, s.y - s.hy]; const dn = Math.max(0, roadY(s.z) - Math.min(roadY(s.z - s.hz), roadY(s.z + s.hz))) + 0.5; s.hy += dn / 2; s.y -= dn / 2; } } // level on a hill: the foot goes down past the road, so there's no gap under the low end
   L.S.sort((a, b) => (a.z - a.hz) - (b.z - b.hz)); L.A.sort((a, b) => a.z - b.z); L.D.sort((a, b) => a.z - b.z); L.W.sort((a, b) => a.z - b.z);
@@ -2234,11 +2237,11 @@ function planSwing(o) {
   CAND.cost = 1e9; CAND.src = null;
   const consider = (x, y, z, src, kind) => {
     if (z < p.z + 3 || y < p.y + (PR.minUp ?? 4) || y < floor + 3) return;
-    const dx = x - p.x, dy = y - p.y, dz = z - p.z, dist = Math.hypot(dx, dy, dz); if (dist > (PR.rmax || RMAX)) return;
+    const dx = x - p.x, dy = y - p.y, dz = z - p.z, dist = Math.hypot(dx, dy, dz); if (dist > (PR.rmax || RMAX)) return; const near = PR.line && !PR.pipe && v.lengthSq() > LINE_.near * dist; if (near && p.y > 30) return; /* so close that he is past it before the line could turn him. Near the ground it is still better than nothing */
     let c = Math.abs(y - iy) + Math.abs(z - iz) * 0.7 + Math.abs(x - ix) * 0.3;
     c += Math.max(0, dist - (y - floor)) * 0.5; // prefer points that need little reeling to stay off the ground
     if (want && Math.abs(dx) > 3 && Math.sign(dx) !== Math.sign(want)) c += 6;
-    if (kind === 'wall') c += PR.wall ?? 2.5; if (kind === 'under') c += PR.under ?? 0; // a proper anchor beats a bare wall
+    if (kind === 'wall') c += PR.wall ?? 2.5; if (kind === 'under') c += PR.under ?? 0; if (near) c += 40; if (kind === 'mast') { if (Math.abs(dx) > 24) return; c += 18 + Math.abs(dx) * 0.7; } /* a mast is for when there's nothing better, and never for a swing across the street */ // a proper anchor beats a bare wall
     // keep the six cheapest, in order
     if (c >= CL[5].cost) return;
     let i = 5; while (i > 0 && CL[i - 1].cost > c) { Object.assign(CL[i], CL[i - 1]); i--; }
@@ -2246,7 +2249,7 @@ function planSwing(o) {
   };
   for (const e of CL) { e.cost = 1e9; e.src = null; }
   while (aLo < anchors.length && anchors[aLo].z < p.z - 40) aLo++;
-  for (let i = aLo; i < anchors.length; i++) { const a = anchors[i]; if (a.z > p.z + (PR.rmax || RMAX)) break; if (!a.gone) consider(a.x, a.y, a.z, a, 'anchor'); }
+  for (let i = aLo; i < anchors.length; i++) { const a = anchors[i]; if (a.z > p.z + (PR.rmax || RMAX)) break; if (!a.gone) consider(a.x, a.y, a.z, a, a.mast ? 'mast' : 'anchor'); }
   for (const a of dynA) if (!a.gone && a.dyn && a.dyn.v.lengthSq() < 4) consider(a.x, a.y, a.z, a, 'rest');
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
@@ -2444,7 +2447,7 @@ function stepPlayer(dt) {
       // clipping the very edge of a face slides you round it instead of stopping you
       const ex = Math.min(Math.abs(p.x - (s.x - s.hx)), Math.abs(p.x - (s.x + s.hx))), ey = sy + s.hy - p.y;
       if (headOn && ex < 1.1 && Math.abs(p.x - s.x) > s.hx - 1.1) { const sg = p.x < s.x ? -1 : 1; p.x = s.x + sg * (s.hx + r + 0.05); v.x = sg * Math.max(Math.abs(v.x), 5); continue; }
-      if (headOn && ey < (s.roof && !PR.old ? 5 : 1.2)) { p.y = sy + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
+      if (headOn && ey < (s.roof && !PR.old && !PR.line ? 5 : 1.2)) { p.y = sy + s.hy + r + 0.05; v.y = Math.max(v.y, 5); continue; }
       if (headOn && s.cliff && -vn > 6) { scramble(s); continue; }
       if (headOn && -vn > 15 && P.inv <= 0) { SK.lastS = s; P.lastHit = { x: +s.x.toFixed(1), y: +s.y.toFixed(1), z: +s.z.toFixed(1), hx: +s.hx.toFixed(1), hy: +s.hy.toFixed(1), hz: +s.hz.toFixed(1), side: s.side, px: +p.x.toFixed(1), py: +p.y.toFixed(1), pz: +p.z.toFixed(1) }; v.x -= vn * nx * 1.2; v.y -= vn * ny * 1.2; v.z -= vn * nz * 1.2; hit(V3b.set(nx, ny, nz), false); }
       else {
@@ -2782,7 +2785,7 @@ function uploadDynamic(t) {
   for (const p of pickups) {
     if (p.taken || p.z < camPos.z - 5 || p.z > camPos.z + 420) continue;
     if (k >= PP.n) break;
-    PE.set(0.785, t * 2 + p.ph, 0.615); Q4.setFromEuler(PE); V3.set(p.x, p.y + Math.sin(t * 3 + p.ph) * 0.35, p.z); S3.set(1.1, 1.1, 1.1);
+    PE.set(0.785, t * 2 + p.ph, 0.615); Q4.setFromEuler(PE); V3.set(p.x, p.y + Math.sin(t * 3 + p.ph) * 0.35, p.z); { const z = bigPicks() ? p.sz || PICK.size : 1.1; S3.set(z, z, z); }
     M4.compose(V3, Q4, S3); PP.m.setMatrixAt(k, M4); k++;
   }
   PP.m.count = PP.o.count = k; PP.m.instanceMatrix.needsUpdate = true;
@@ -2952,7 +2955,7 @@ function update(rdt) {
     P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt;
     projStep(dt);
     P.maxZ = Math.max(P.maxZ, P.p.z);
-    for (const pk of pickups) {
+    if (bigPicks()) pickStep(dt); else for (const pk of pickups) {
       if (pk.taken || Math.abs(pk.z - P.p.z) > 3) continue;
       if (Math.hypot(pk.x - P.p.x, pk.y - P.p.y, pk.z - P.p.z) < 2.4) { pk.taken = true; P.meter = Math.min(100, P.meter + 40); sfx.pick(); pop('+CHARGE', '#e9609c'); flashA = Math.max(flashA, 0); }
     }
@@ -3178,7 +3181,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space' && inRun()) e.preventDefault(); lift(e.code); });
 addEventListener('pointerdown', e => { KB.type = e.pointerType; const pc = e.pointerType === 'mouse'; if (pc !== root.classList.contains('pc')) setPC(pc); }, true);
 hud.addEventListener('mousedown', e => { // phones send a pretend mouse click after a tap, which must not count
-  if (KB.type !== 'mouse') return; if (e.button === 1) { e.preventDefault(); pauseGame(); return; } if (e.target.closest('button')) return;
+  if (KB.type !== 'mouse') return; if (e.button === 1 || e.button > 2) { e.preventDefault(); if (DV.on() && inRun()) markNow(); else if (e.button === 1) pauseGame(); return; } if (e.target.closest('button')) return;
   if (e.button === 2 || e.button === 0 && !padsOn()) { e.preventDefault(); audioInit(); press('M' + e.button); hold(); }
 });
 addEventListener('mouseup', e => lift('M' + e.button));
@@ -3196,13 +3199,14 @@ const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused
 /* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
    Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
    It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
-const BUILD = 27, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const BUILD = 28, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
 const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
 DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
 addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
 addEventListener('mousedown', e => { DV.mb |= 1 << e.button; }, true); addEventListener('mouseup', e => { DV.mb &= ~(1 << e.button); }, true); addEventListener('blur', () => { DV.keys.clear(); DV.mb = 0; });
 addEventListener('keyup', e => { DV.keys.delete(e.code); }, true);
-addEventListener('keydown', e => { DV.keys.add(e.code); if (e.code === 'KeyQ' && !e.repeat && inRun() && DV.cur && e.target.tagName !== 'TEXTAREA') { DV.cur.marks.push(DV.cur.n); DV.flash = 1; DV.note = 'marked ' + P.time.toFixed(1) + ' s'; } }, true);
+addEventListener('keydown', e => { DV.keys.add(e.code); if (e.code === 'KeyQ' && !e.repeat && inRun() && e.target.tagName !== 'TEXTAREA') markNow(); }, true);
+function markNow() { const r = DV.cur, b = DV.runs[DV.runs.length - 2], back = r && r.n < 360 && b; if (!r) return; (back ? b : r).marks.push(back ? b.n : r.n); DV.flash = 1; DV.note = back ? 'marked the last run' : 'marked ' + P.time.toFixed(1) + ' s'; } // a hand needs a moment: right after a restart you mean the run before
 // a run starts from nothing left over, with its own dice, so the same inputs always give the same run
 const runStart = seed => { const s = seed || 1 + (Math.random() * 1e9 | 0); FXr = mkRng(s); acc = 0; ST.a = 0; ST.to = 0; AIR.t = 0; AIR.spent = false; MS.x = MS.y = MS.det = 0; WR.cool = 0; WR.held = false; GR.t = 0; GR.air = 0; GR.held = false; Object.assign(SL, { on: false, t: 0, off: 9, warned: false, fx: 0 }); Object.assign(RJ, { coy: 0, age: 9, was: false, lock: false }); Object.assign(DODGE, { neutralT: 0, armed: true, cd: 0, t: 0, dir: 0 }); lastRangeKey = ''; return s; };
 const dvStart = startStreet; startStreet = function startStreet() {
@@ -3239,7 +3243,7 @@ function devDraw(rdt) { // after the picture is out. The panel itself is drawn 3
   box(8, 104, 28, 20, DV.mb & 1, 'L'); box(40, 104, 28, 20, DV.mb & 2 || DV.wheel > 0, DV.wheel > 0 ? 'whl' : 'M'); box(72, 104, 28, 20, DV.mb & 4, 'R');
   // what the game makes of it: the ring is the stick, the dot is what the movement gets
   tx('STICK', 116, 6, '#93a0ad', '700 12px monospace'); g.strokeStyle = '#3a4552'; g.lineWidth = 1; g.beginPath(); g.arc(158, 61, 39, 0, 7); g.moveTo(119, 61); g.lineTo(197, 61); g.moveTo(158, 22); g.lineTo(158, 100); g.stroke(); const f = MS.on ? flip() : 1; g.strokeStyle = '#6cc4e0'; g.lineWidth = 2; g.beginPath(); g.arc(158 + MS.x * 36, 61 - MS.y * 36, 6, 0, 7); g.stroke(); g.fillStyle = '#f0c64e'; g.beginPath(); g.arc(158 + inp.jx * 36, 61 - inp.jy * f * 36, 4.5, 0, 7); g.fill(); tx(inp.jy > 0.35 ? 'DIVE held' : inp.jy < -0.35 ? 'SLOW held' : 'x ' + inp.jx.toFixed(2), 128, 106);
-  const D = DV.keys, K = (c, x, y, w, s) => box(x, y, w, 24, D.has(c), s); K('KeyQ', 216, 20, 26, 'Q'); K('KeyW', 246, 20, 26, 'W'); K('KeyE', 276, 20, 26, 'E'); K('KeyR', 306, 20, 26, 'R'); K('KeyA', 220, 48, 26, 'A'); K('KeyS', 250, 48, 26, 'S'); K('KeyD', 280, 48, 26, 'D'); box(336, 20, 36, 24, D.has('Escape'), 'Esc'); box(310, 48, 62, 24, D.has('ShiftLeft') || D.has('ShiftRight'), 'Shift'); K('Space', 220, 76, 152, 'Space'); tx(DV.flash > 0 ? DV.note : 'Q marks a moment', 220, 106, DV.flash > 0 ? '#fff' : '#93a0ad');
+  const D = DV.keys, K = (c, x, y, w, s) => box(x, y, w, 24, D.has(c), s); K('KeyQ', 216, 20, 26, 'Q'); K('KeyW', 246, 20, 26, 'W'); K('KeyE', 276, 20, 26, 'E'); K('KeyR', 306, 20, 26, 'R'); K('KeyA', 220, 48, 26, 'A'); K('KeyS', 250, 48, 26, 'S'); K('KeyD', 280, 48, 26, 'D'); box(336, 20, 36, 24, D.has('Escape'), 'Esc'); box(310, 48, 62, 24, D.has('ShiftLeft') || D.has('ShiftRight'), 'Shift'); K('Space', 220, 76, 152, 'Space'); tx(DV.flash > 0 ? DV.note : 'Q or middle marks', 220, 106, DV.flash > 0 ? '#fff' : '#93a0ad');
   // sideways: what's asked for and what he does
   tx('SIDE', 8, 132, '#93a0ad', '700 12px monospace'); g.fillStyle = '#232b36'; g.fillRect(50, 131, 240, 16); g.fillStyle = '#6cc4e0'; const mid = 170, sx = v => clamp(-v * 3.4, -119, 119), a = sx(P.v.x); g.fillRect(Math.min(mid, mid + a), 133, Math.abs(a), 12); g.fillStyle = '#f0c64e'; g.fillRect(mid + sx(P.rope || WR.side || GR.on ? P.v.x : ST.to) - 1.5, 129, 3, 20); tx((-P.v.x).toFixed(0) + ' m/s', 298, 132);
   tx(P.v.length().toFixed(0).padStart(3) + ' m/s  up ' + P.v.y.toFixed(0).padStart(3) + '  high ' + P.p.y.toFixed(0).padStart(3) + ' m', 8, 154); tx(SL.on ? 'SLIDE' : P.rope ? 'ROPE' : WR.side ? 'WALL' : GR.on ? 'ROOF' : P.glide ? 'GLIDE' : 'AIR', 298, 154, '#f0c64e', '700 14px monospace');
@@ -3355,7 +3359,7 @@ stepPlayer = dt => {
   if (PR.map === 'plunge' || PR.hill) hillPull(dt);
   const lid = PR.top || 34; if (PR.wall && !PR.arc && p.y > lid && !P.rope) v.y -= (PR.combo ? Math.min(120, (p.y - lid) * (v.y > 0 ? 7 : 1.8)) : Math.min(40, (p.y - lid) * (v.y > 0 ? (PR.ceil || 2.4) : 1))) * dt; // keeps you down among the buildings instead of floating over them
   if (roofJumps()) roofPress(dt); if (!P.rope) { if (SL.on && SL.roof) RJ.coy = 0; SL.on = false; SL.off += dt; if (SL.off > 0.25) SL.t = 0; }
-  if (PR.wind) windStep(dt); if (air) toRoad(); if (PR.run) wallRun(dt); if (PR.run || PR.open) keepIn();
+  if (PR.wind) windStep(dt); if (air) toRoad(); edgeEase(dt); if (PR.run) wallRun(dt); if (PR.run || PR.open) keepIn();
   GR.on = false; AIR.on = !!air && !WR.side && !P.rope; oldStep(dt); AIR.on = false; if (PR.pipe) drainStep(dt); if (PR.roof || PR.decks) roofStep(dt); if (PR.open) districtStep(dt); GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;
   if (P.hits > h0 && PR.chain && CH.v) { CH.v = 0; pop('CHAIN LOST', '#d4463b'); }
 };
@@ -3399,7 +3403,7 @@ const roadY = z => { const u = clamp(z - PZ0, 0, PY.length - 1.001), i = Math.fl
    - while he flies toward the point the slack is taken up with no pull at all, so the line is already straight when it starts to carry him and nothing snaps
    - then it turns him: whatever he'd do away from the point is bent into the swing and his speed stays. If that would take more than PULL, line runs out instead and the arc gets wider
    - it's reeled in by at most REEL, and only if the ground, street or roof under the arc needs it. Falling fast at a low grab, the line lifts him over the bottom in a curve */
-const LINE_ = { pull: 170, reel: 12, ease: 0.14, clear: 4, lift: 220, min: 7, pump: 4 };
+const LINE_ = { pull: 170, near: 330, reel: 12, ease: 0.14, clear: 4, lift: 220, min: 7, pump: 4 };
 function underArc(p, reach) { let y = 0; const ln = lvOn(); for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z + reach) break; if (s.z + s.hz < p.z - 1 || Math.abs(p.x - s.x) > s.hx + 1 || s.side && !s.open || s.boing) continue; const t = s.y + s.hy + (ln ? Math.max(lv(s, Math.max(p.z, s.z - s.hz)), lv(s, Math.min(p.z + reach, s.z + s.hz))) : 0); if (t < p.y - 1.5) y = Math.max(y, t); } return y; }
 /* a low swing on the rope meets the street or a roof with his feet and slides along it. The line lifts him clear if it can; falling too fast or too low for that, his fall is turned along the ground,
    always as speed, so he's never moved by hand.
@@ -3431,6 +3435,7 @@ function lineStep(dt) {
   { const h = p.y - floor + LINE_.clear * 0.5; if (v.y < 0 && h < 30) { const a = v.y * v.y / (2 * Math.max(0.6, h)); if (a > 18) { const dv = Math.min(a * 1.1 + GV.up, LINE_.lift) * Math.min(1, P.swingT / 0.06) * dt; s.g = Math.max(s.g, dv / dt); bendSpeed(0, 1, 0, dv); } } }
   const sp = v.length(); if (P.taut && !SL.on && v.z > 0 && sp > 1 && P.inv <= 0) { const top = topSpeed(), k = (8 + (sp < top ? Math.min(30, (top - sp) * 1.8) : 0)) * dt / sp; v.multiplyScalar(1 + k); } // the streak pushes along the swing, never against the line
   if (slides()) { slideStep(dt); if (!P.alive) return; } p.addScaledVector(v, dt); if (SL.on) v.y = SL.roof ? -hillV() : 0; const e = Math.hypot(p.x - s.px, p.y - s.py, p.z - s.pz); if (e > P.ropeL && P.taut) P.ropeL = e; else if (P.taut) P.ropeL = Math.max(e, LINE_.min); P.swingMinY = Math.min(P.swingMinY, p.y);
+  if (p.y > 16 && P.ropeL > s.L * 1.35 && P.ropeL > 20 && p.z > s.pz + 10 && out > 0.6 * v.length()) { release(false); return; } // only trailing behind him: it lets go by itself, takes nothing, and if he still holds on he gets the next point ahead
   if ((P.pinT = (P.pinT || 0) + dt) > 0.3) { const m = Math.hypot(p.x - P.pinX, p.y - P.pinY, p.z - P.pinZ); P.pinT = 0; P.pinX = p.x; P.pinY = p.y; P.pinZ = p.z; if (P.swingT > 0.35 && m < 0.4 && v.lengthSq() > 9) release(false); }
 }
 swingStep = dt => PR.line ? lineStep(dt) : oldSwing(dt);
@@ -3453,10 +3458,33 @@ function drainStep(dt) {
 function groundGrab(up) { if (!inp.grab) GR.held = false; else if (!GR.held) { GR.held = true; if (!P.target) { P.v.y = Math.max(P.v.y, 0) + up * jumpK(); GR.on = false; P.flip = 0.0001; sfx.fling(); } } }
 /* feet on a roof (New swing): GRAB always jumps, whatever is in reach, and the next press in the air grabs. It also still jumps if you press a moment after running off the edge, or a moment
    before you land. Holding on after the jump does nothing until you let go and press again. The jump leaves your speed alone */
-const RJ = { up: 21, late: 0.12, early: 0.12, coy: 0, age: 9, was: false, lock: false, n: 0 }, roofJumps = () => !!PR.line && !PR.pipe;
-function roofPress(dt) { RJ.age = inp.grab && !RJ.was ? 0 : RJ.age + dt; RJ.was = inp.grab; if (!inp.grab) RJ.lock = false; if (P.rope || P.sling) { RJ.age = 9; RJ.coy = 0; } if (WR.side) RJ.coy = 0; if ((RJ.coy -= dt) > 0 && RJ.age < 0.02) roofJump(0); }
+const RJ = { up: 21, late: 0.12, early: 0.12, hold: 0.3, since: 9, coy: 0, age: 9, was: false, lock: false, n: 0 }, roofJumps = () => !!PR.line && !PR.pipe;
+function roofPress(dt) { RJ.age = inp.grab && !RJ.was ? 0 : RJ.age + dt; RJ.was = inp.grab; if (!inp.grab || (RJ.since += dt) > RJ.hold) RJ.lock = false; if (P.rope || P.sling) { RJ.age = 9; RJ.coy = 0; } if (WR.side) RJ.coy = 0; if ((RJ.coy -= dt) > 0 && RJ.age < 0.02) roofJump(0); }
 function roofJump(level) { /* level: the upward speed that is level flight right now, 0 in the air */ const v = P.v, end = GR.on && GR.edge - P.p.z < 0.2 * Math.max(v.z, 30) || !GR.on; 
-  v.y = Math.max(v.y, level) + RJ.up * jumpK(); RJ.coy = 0; RJ.age = 9; RJ.lock = true; RJ.n++; GR.on = false; P.flip = 0.0001; sfx.fling(); if (end && PR.combo) link('OFF THE EDGE'); }
+  v.y = Math.max(v.y, level) + RJ.up * jumpK(); RJ.coy = 0; RJ.age = 9; RJ.lock = true; RJ.since = 0; RJ.n++; GR.on = false; P.flip = 0.0001; sfx.fling(); if (end && PR.combo) link('OFF THE EDGE'); }
+/* only the last metre or so of an edge lets him through: he sees it coming and is eased over the top, or under the bottom, before he gets there. Anything squarer is a hit */
+const EDGE = { over: 1.2, ahead: 0.13, max: 20 };
+function edgeEase(dt) {
+  if (!PR.line || PR.pipe || !P.alive || WR.side || GR.on) return; const p = P.p, v = P.v, r = ART.hs ? 0.5 : 0.7; if (v.z < 15) return;
+  for (let i = sLo; i < sHi; i++) { const s = solids[i], f = s.z - s.hz - r, t = (f - p.z) / v.z; if (s.z - s.hz > p.z + v.z * EDGE.ahead + 2) break;
+    if (t < 0 || t > EDGE.ahead || s.boing || s.cliff || s.smash && SK.ready || s.side === 0 && s.hy < 1.6 || Math.abs(p.x + v.x * t - s.x) > s.hx + r) continue;
+    const y = p.y + v.y * t, sy = s.y + lv(s, f), top = sy + s.hy, bot = sy - s.hy, up = top + r + 0.12 - y, dn = y - (bot - r - 0.12);
+    let go = 0; if (up > 0 && up < EDGE.over + r) go = up; else if (dn > 0 && dn < EDGE.over + r && bot > 4) go = -dn; if (!go) continue;
+    const q = Math.min(1, dt / Math.max(t, dt)), lev = -hillV(); p.y += clamp(go * q, -EDGE.max * dt, EDGE.max * dt); if ((v.y - lev) * go < 0) v.y += (lev - v.y) * q; return; }
+}
+
+/* charge: reach is measured against the whole line he flew since the last picture, so speed can't skip one, and it flies to him once he's close */
+const PICK = { reach: 7, size: 3, fly: 0.16 }, PICKA = new THREE.Vector3(), bigPicks = () => !!PR.line && !PR.pipe;
+function pickStep(dt) {
+  const p = P.p, a = PICKA, dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z, L2 = dx * dx + dy * dy + dz * dz, far = L2 > 900;
+  for (const k of pickups) {
+    if (k.taken) continue; if (k.go) { k.go -= dt; if (k.go <= 0) { k.taken = true; continue; } const q = 1 - Math.exp(-dt * 22); k.x += (p.x - k.x) * q + dx * (1 - q); k.y += (p.y - k.y) * q + dy * (1 - q); k.z += (p.z - k.z) * q + dz * (1 - q); k.sz = PICK.size * clamp(k.go / PICK.fly, 0.15, 1); continue; }
+    if (k.z < Math.min(a.z, p.z) - PICK.reach || k.z > Math.max(a.z, p.z) + PICK.reach) continue;
+    const t = far || !L2 ? 1 : clamp(((k.x - a.x) * dx + (k.y - a.y) * dy + (k.z - a.z) * dz) / L2, 0, 1);
+    if (Math.hypot(k.x - a.x - dx * t, k.y - a.y - dy * t, k.z - a.z - dz * t) < PICK.reach) { k.go = PICK.fly; P.picks = (P.picks || 0) + 1; P.meter = Math.min(100, P.meter + 40); sfx.pick(); pop('+CHARGE', '#e9609c'); }
+  }
+  a.copy(p);
+}
 function roofStep(dt) {
   const p = P.p, v = P.v, lev0 = PR.line && PR.soar ? -hillV() : 0; if (P.rope || v.y - lev0 > 7.5) return; // on a level roof over a falling road, level flight is up from the road
   for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z) break; if (!s.roof || s.z + s.hz < p.z || Math.abs(p.x - s.x) > s.hx + 0.3) continue; const t = s.y + s.hy + 0.5 + lv(s, p.z); if (p.y > t + 0.12 || p.y < t - 1.5) continue; if (s.sink && !s.t) { s.t = 0.001; sfx.creak(); } if (GR.t === 0) { sfx.clank(); if (v.y < -14) shake = Math.max(shake, 0.25); }
@@ -3633,7 +3661,7 @@ const LK = { defs: {}, made: {}, on: null, id: 'ink', want: 'ink', tier: 0 };
 window.CitySwing = { style(d) { LK.defs[d.id] = d; } };
 const sfx0 = Object.assign({}, sfx);
 const lookKit = { THREE, scene, camera, renderer, UB, BGL, J, hero, heroParts, ground, field, pipeMesh, time: groundMat.uniforms.uTime, sfx, tone, noise, BOX, RED, rope, U,
-  get solids() { return solids; }, get anchors() { return anchors; }, get decorW() { return decorW; }, get chunks() { return chunks; }, get debris() { return debris; }, get pickups() { return pickups; }, get sinkers() { return sinkers; }, get fallers() { return fallers; }, get camPos() { return camPos; }, get player() { return P; }, get movers() { return MOV; }, get fast() { return FASTS; }, get gold() { return SK.gold; }, get sun() { return groundMat.uniforms.uSh.value; }, get flat() { return MAP === MAPS.street; }, get tier() { return LK.tier; }, openU: groundMat.uniforms.uOpen, goal: DSTG, pathAt, bend };
+  get solids() { return solids; }, get anchors() { return anchors; }, get decorW() { return decorW; }, get chunks() { return chunks; }, get debris() { return debris; }, get pickups() { return pickups; }, get pickSize() { return bigPicks() ? PICK.size : 1; }, get sinkers() { return sinkers; }, get fallers() { return fallers; }, get camPos() { return camPos; }, get player() { return P; }, get movers() { return MOV; }, get fast() { return FASTS; }, get gold() { return SK.gold; }, get sun() { return groundMat.uniforms.uSh.value; }, get flat() { return MAP === MAPS.street; }, get tier() { return LK.tier; }, openU: groundMat.uniforms.uOpen, goal: DSTG, pathAt, bend };
 const inkThings = [BP, BPR, AP, APK, DP, PP, DEC, DECW, SINK, RS].flatMap(p => [p.m, p.o]).concat(Object.values(heroParts));
 function useLook(id) {
   const d = LK.defs[id]; if (LK.on) { LK.on.show(false); LK.on = null; } Object.assign(sfx, sfx0);

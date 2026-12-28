@@ -1,0 +1,12 @@
+// The colours of each area: haze near and toward the sun, the sky, the land, the pieces, and what stands far away. shape: 0 towers, 1 mountains, 2 dunes, 3 trees, 4 spires. Data only.
+export const LOOKS = {
+  city: { haze: ['#c9b999', '#f3d9a4'], sky: ['#7fb5b0', '#457f8e'], land: '#7a746c', line: '#dcc394', tones: ['#4f8574', '#cf9480', '#b27a50', '#d2a478', '#5a8f9c', '#a8754e', '#e0c294', '#78967f'], rock: ['#c4965f', '#b5834f', '#d0a670', '#a97a4c'], far: { shape: 0, color: '#c79a72' } },
+  desert: { haze: ['#e3bd8d', '#ffe0a0'], sky: ['#8fc0c4', '#4b8fae'], land: '#d9a366', line: '#c08a50', tones: ['#c8703f', '#d98a52', '#b85c38', '#e2a468'], rock: ['#c8703f', '#d98a52', '#b85c38', '#e2a468'], far: { shape: 1, color: '#c9805a' } },
+  mountains: { haze: ['#c3d0d4', '#f6e6c8'], sky: ['#8fb9cf', '#3f7ba6'], land: '#eef0ea', line: '#c9d6da', tones: ['#7f8f96', '#94a3a6', '#6d7c86', '#a9b4b2'], rock: ['#7f8f96', '#94a3a6', '#6d7c86', '#a9b4b2'], far: { shape: 1, color: '#8aa0ae' } },
+  jungle: { haze: ['#b9c79a', '#f0e6a6'], sky: ['#8dbf9f', '#3f8a80'], land: '#6f8a4a', line: '#59733c', tones: ['#6e8f4e', '#8a7a4e', '#557a49', '#a08a58'], rock: ['#9a8c66', '#857a5a', '#aa9c74', '#76704f'], far: { shape: 3, color: '#6d8f63' } },
+  ice: { haze: ['#a9cbd8', '#e4f3f2'], sky: ['#8cc3dc', '#3d84b4'], land: '#dcecef', line: '#b2d3de', tones: ['#8fc3d6', '#b4dbe4', '#74aac4', '#cfe8ec'], rock: ['#8fc3d6', '#b4dbe4', '#74aac4', '#cfe8ec'], far: { shape: 1, color: '#8fb8cc' } },
+  shipyard: { haze: ['#b8c0b8', '#f4dcae'], sky: ['#83aeb4', '#3e7284'], land: '#6f7674', line: '#d6b04a', tones: ['#b8502f', '#2f7186', '#d6a23a', '#5f7a5a', '#8a8f8c'], rock: ['#8a8f8c', '#767c7a', '#9ba09a', '#6a706e'], far: { shape: 4, color: '#8c9a98' } },
+  dunes: { haze: ['#e8c890', '#ffe6ae'], sky: ['#a5c7bd', '#5b98a6'], land: '#e0b878', line: '#cda364', tones: ['#d8bd8c', '#c4a26a', '#e6d0a4', '#b08d58'], rock: ['#efe0bd', '#e2cfa4', '#d3bd8e', '#f3e8cc'], far: { shape: 2, color: '#d3a566' } },
+  atlantis: { haze: ['#8fc4bf', '#d8f0d8'], sky: ['#6fb6bd', '#2b6f8c'], land: '#cdbf94', line: '#a9a27a', tones: ['#d98a7a', '#e8c9a8', '#7fb0a4', '#c8b48c'], rock: ['#dcd3bb', '#c8bea2', '#b0b8a4', '#e6dfcb'], far: { shape: 4, color: '#6ba39f' } },
+  steam: { haze: ['#c4a988', '#f7d49a'], sky: ['#9ab0a0', '#56737a'], land: '#7a6450', line: '#b98a4a', tones: ['#a8693a', '#7f5a3c', '#c08a4a', '#5f6f6a'], rock: ['#8a6a4c', '#a07a52', '#755a42', '#b08a5a'], far: { shape: 4, color: '#8f7358' } }
+};

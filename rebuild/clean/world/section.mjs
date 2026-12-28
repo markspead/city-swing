@@ -16,6 +16,8 @@ export function* build(spec, seed = 1) {
   if (spec.start !== null) { const q = spec.start || [0, 42, 34]; c.point({ x: q[0], y: q[1], z: q[2], start: true, on: 'pole' }); }
   for (const k of spec.pieces || []) { yield* KITS[k.kit](c, k); yield; }
   if (!spec.road) {
+  // on the outside of a bend the pieces of a wall or a roof would stand apart: they get as much longer as the way round is
+  for (const s of S) if (!s.mover && (s.side || s.kind === 'cave' || s.kind === 'caveroof')) { const z = clamp(s.z, 3, long - 3), c = (between(g.h, z + 3) - between(g.h, z - 3)) / 6, k = 1 + Math.abs(c) * (s.side ? -Math.sign(c) * Math.sign(s.x) * (Math.abs(s.x) + s.hx) : s.hx); if (k > 1.001) { s.hz *= k; if (s.kind === 'caveroof') s.y += (Math.round(s.z / 16) % 2) * 0.12; } }
   // a block that would stand half inside something else doesn't stand; one that nearly touches the wall joins it; a roof with something standing on all of it isn't a roof
   const near = (a, b, m) => Math.abs(a.x - b.x) < a.hx + b.hx + m && Math.abs(a.z - b.z) < a.hz + b.hz + m; for (let i = S.length - 1; i >= 0; i--) if (S[i].loose && S.some(t => t !== S[i] && !t.side && t.kind !== 'caveroof' && t.kind !== 'tooth' && near(S[i], t, 5))) S.splice(i, 1);
   for (const s of S) if (!s.side && !s.mover && s.hy > 1.6 && Math.abs(s.x) + s.hx > 84 && Math.abs(s.x) + s.hx < 96) { const a = Math.abs(s.x) - s.hx, sg = Math.sign(s.x); s.x = sg * (a + 98) / 2; s.hx = (98 - a) / 2; }

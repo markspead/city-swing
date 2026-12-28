@@ -44,7 +44,7 @@ export function body(m) {
     m.speedStep(dt, air); m.sideStep(dt); SK.lastS = null; SK.preZ = v.z; if (P.inv <= 0 && !P.rope) { const top = m.topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
     m.arcStep(dt); if (!WR.side && !GR.on && (P.glide || P.sling)) v.y += G * GRAVITY.light * (P.glide ? 0.2 : 1) * dt;
     for (const f of W.fast) if (p.z > f.z0 && p.z < f.z1 && p.x > f.x0 && p.x < f.x1 && p.y > f.y0) { const q = m.topSpeed() + 15; if (v.z < q && P.inv <= 0) v.z += Math.min(40, (q - v.z) * 2.4) * dt; break; }
-    if (W.hill && !(W.true && P.rope)) m.hillPull(dt); m.roofPress(dt); if (!P.rope) { if (SL.on && SL.roof) RP.coy = 0; SL.on = false; SL.off += dt; if (SL.off > 0.25) SL.t = 0; }
+    if (W.hill) m.hillPull(dt); m.roofPress(dt); if (!P.rope) { if (SL.on && SL.roof) RP.coy = 0; SL.on = false; SL.off += dt; if (SL.off > 0.25) SL.t = 0; }
     if (W.wind) m.windStep(dt); if (air) m.toRoad(); m.edgeEase(dt); m.wallRun(dt); m.keepIn();
     GR.on = false; AR.on = air && !WR.side && !P.rope; move(dt); AR.on = false; m.roofStep(dt); m.sinkStep(dt); if (W.goal && p.z >= W.goal.z && m.mode === 'play') { m.mode = 'clearing'; m.release(false); m.say('finish', P.time); }
     GR.t = GR.on ? GR.t + dt : 0; GR.air = GR.on ? 0 : (GR.air || 0) + dt;

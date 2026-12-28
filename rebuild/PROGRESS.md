@@ -1,8 +1,43 @@
 # Progress
 
+**To play:** open `rebuild/play/index.html` (double click, no server). Build it again with `node rebuild/build.mjs`. All checks at once: `node rebuild/tests/all.mjs` (about 10 seconds). A test player flying in a real browser: `node rebuild/tests/see.mjs district`.
+
 | Step | State |
 |---|---|
-| Reference check on this computer | not run yet |
-| 1. Movement | not started |
+| Reference check on this computer | passed: `THE SAME: 81 runs, largest difference 0` |
+| 1. Movement | passed: `THE SAME: 81 runs, largest difference 0` |
+| 2. The world, one stretch | built and playable, gate passed except the points listed below |
+| 3. Cardboard on that stretch | first version playable, inside the budget |
+| 4. Open district and five places | district and wind cliff in; plunge, drain, tunnel, rooftops next |
+| 5. Desert canyon, 6. The game | not started |
 
-Newest entry on top, one per step or finished area: what is done, what isn't, the output of the checks, how to open the playable build.
+Newest entry on top.
+
+## Steps 1 to 3, and the first half of 4
+
+**Done**
+- Movement in `clean/movement/`, split by what it does. It matches all 81 recorded runs to the last digit.
+- World in `clean/world/`: real space, sections joined end to end, built ahead at most 2 ms a frame, dropped behind, bends and real hills.
+- The frozen open district is in as data. The recorded inputs flown through the city as it is built reach the goal at 11.80 s and 12.07 s, largest difference 0.
+- The wind cliff, and the stretch with cave hall, bend, mouth, ridge and way down.
+- Drawing with one slot per kind of thing: grey boxes and Cardboard. Camera, controls, sound, rope, figure, power-up, train lights and horn, wind, a plain stand-in menu, times kept on the device.
+
+**Checks**
+- Width: 176 m in the district and the stretch, 162 m or more on the cliff, joins included. Nothing gets through at 140 m/s on the stretch and the cliff. Nothing comes too late there.
+- Stretch: good players finish 12 of 12, beginners 11 of 12, about 34 s, average speed 73.
+- Cliff: 20 of 20 for both, 18.63 and 18.68 s (frozen game 18.70 and 18.78).
+- District, 60 flights each: good 36 of 60 at 18.63 s (frozen 38 of 60 at 19.02), beginner 26 of 60 at 21.60 s (frozen 21 of 60 at 22.50). The beginner's time is 4% faster than the frozen one, just outside the 3%.
+- In a browser at 1600x900: middle picture 1 ms, at most 24 draws and 33,000 triangles. Single pictures now and then take 20 to 50 ms, at a different place every time and only with several checks running at once; none of our own work took more than 5 ms.
+- Real hills against the frozen ones (`tests/slopes.mjs`): all within 3% on slopes up to 6%. **At 12% four values are outside:** climb +7% and hang -9% downhill, top speed +3.1% downhill and -3.4% uphill. Slow fall is 3.5 to 3.6 m/s everywhere.
+
+**Chosen where it was open**
+- The district keeps the frozen game's way of counting heights (`road` in its data), because only that keeps the ghosts exact. Everything else uses real heights. The change happens where two sections join.
+- Three buildings in the district are lower or narrower than before, because nobody could see them in time. Only changes that leave both ghosts exact were kept. Still too late: the red wall at 1,074 m at 100 m/s, and three places at 140. Every other fix tried breaks a ghost.
+- 3 of 1,482 shots at 140 m/s still get through a corner near 423 m in the district. It is like that in the frozen game.
+- Shade is worked out once per section instead of a live shadow map, so it can't flicker.
+- The small loose rubble that nudged him is left out of the movement.
+
+**Not tested**
+- A phone, a real hand on the controls, sound (only that it doesn't fail).
+- Wall kicks as the only way up the climb.
+- Road flicker in motion was not measured, only avoided by how lines are drawn.

@@ -1,0 +1,4 @@
+// Takes the grain picture and the modelled pieces of the live Cardboard look over into the new style.   node rebuild/tests/take-art.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), L = fs.readFileSync(path.join(here, '../../v2/look-cardboard.js'), 'utf8').split(/\r?\n/), g = L.find(l => l.startsWith('const G = ')).match(/data:image\/png;base64,[^']+/)[0], i = L.findIndex(l => l.startsWith('const KIT = ')), k = L.slice(i, i + 3).join('\n').replace('const KIT = (() => {', 'export function kit(THREE) {').replace(/\}\)\(\);\s*$/, '}');
+fs.writeFileSync(path.join(here, '../clean/styles/cardboard-art.mjs'), '// Grain of the board and the modelled pieces, taken from the live look by tests/take-art.mjs.\nexport const GRAIN = ' + JSON.stringify(g) + ';\n' + k + '\n');

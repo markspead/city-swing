@@ -97,7 +97,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #rate{flex:1;font:600 13px var(--B);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 #pList{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}#pList .card{min-height:74px}#pList .card .n{grid-row:span 2}:is(#skRow,#lkRow,#gvRow) .mb.sel{background:var(--acc);color:var(--bg)}.screen{overflow:auto}
 #svBox{display:none;flex-wrap:wrap;gap:8px;align-items:center}#svM{flex:1 1 100%;margin:0;font:500 15px/1.4 var(--B)}#svT{flex:1 1 220px;font:500 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}#svGo{font:700 15px var(--D);min-height:46px}
-.rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#keysL,#mPad,#mMs,#mInv{display:none}.pc :is(#mPad,#mMs,#mInv){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
+.rl{font:600 15px/1.3 var(--B);color:var(--tx2);margin:0}#dev{position:absolute;left:12px;bottom:12px;width:380px;height:282px;opacity:.94;pointer-events:none}#keysL,#mPad,#mMs,#mInv,#dvSave,#dvOn{display:none}.pc :is(#mPad,#mMs,#mInv,#dvSave,#dvOn){display:flex}.pc #hud{cursor:crosshair}.pc #keysL{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 15px/1.4 var(--B);color:var(--tx)}#keysL span{display:flex;align-items:center;gap:8px}#keysL kbd{font:700 14px/1 var(--D);letter-spacing:.04em;color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px;white-space:nowrap}
 .pc:not(.pads) :is(#joy,#joyGhost,#grabB){display:none}.pc:not(.pads) #skillW{right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:76px;height:76px}.pc:not(.pads) #skillB{pointer-events:none}.pc:not(.pads) #skillB span{display:none}.pc:not(.pads) #skillW::after{content:'E';position:absolute;left:-8px;bottom:-4px;font:700 15px/1 var(--D);color:var(--bg);background:var(--tx);padding:5px 8px;border-radius:4px}#hud.still,#hud.still *{cursor:none}
 /* menus */
 .screen{position:fixed;inset:0;display:none;padding:calc(16px + var(--st)) calc(22px + var(--sr)) calc(16px + var(--sb)) calc(22px + var(--sl));overflow:auto;touch-action:pan-y}
@@ -206,9 +206,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="row" id="lkRow"></div>
   <div class="row" id="skRow"></div>
   <p class="rl" id="gvL">Feel: change it any time, even mid-run</p><div class="row" id="gvRow"></div>
-  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
+  <div class="row"><button class="mb" id="mView"></button><button class="mb" id="mSound"></button><button class="mb" id="mFull">Full screen</button><button class="mb" id="mMs">Mouse: normal</button><button class="mb" id="mInv">Invert mouse: on</button><button class="mb" id="dvSave">Save run</button><button class="mb" id="dvOn">Test panel: on</button><button class="mb" id="mPad">Phone controls: hidden</button><button class="mb" id="mCopy">Copy save code</button><button class="mb" id="mLoad">Load save code</button></div>
   <div id="svBox"><p id="svM"></p><textarea id="svT" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Save code"></textarea><button class="mb" id="svGo">Load</button></div>
-  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Middle click or Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
+  <div id="keysL"><span><kbd>Move the mouse</kbd>Steer. Pull back to dive, push away to slow your fall</span><span><kbd>Left click</kbd>Hold to grab, let go to fly</span><span><kbd>Right click</kbd>Skill</span><span><kbd>Middle click or Esc</kbd>Pause</span><span><kbd>R</kbd>Start over</span><span><kbd>Q</kbd>Mark a moment that felt wrong</span><span><kbd>WASD, Space, E</kbd>Also work</span></div>
 </div></div>
 <div id="sa"></div>
 <div id="rotate"><div><i></i>Turn your phone sideways</div></div>
@@ -222,7 +222,7 @@ const $ = id => document.getElementById(id);
 if (!window.THREE) { $('err').style.display = 'grid'; $('err').textContent = 'The 3D engine could not load. Check your connection and reload.'; throw new Error('no three'); }
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 function mkRng(seed) { let s = seed >>> 0; return () => { s += 0x6D2B79F5; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const FX = mkRng(Date.now() % 100000);
+let FXr = mkRng(Date.now() % 100000); const FX = () => FXr();
 
 /* ---------- data ---------- */
 const PALS = [
@@ -302,7 +302,7 @@ function mergeSave(s) {
   for (const k in s.stars || {}) save.stars[k] = (save.stars[k] | 0) | (s.stars[k] | 0);
   for (const k in s.endless || {}) save.endless[k] = Math.max(save.endless[k] || 0, s.endless[k] || 0);
   for (const k in s.ways || {}) { const w = (save.ways = save.ways || {})[k] = save.ways[k] || {}; for (const n in s.ways[k]) if (!(w[n] <= s.ways[k][n])) w[n] = s.ways[k][n]; }
-  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card', 'feel', 'ms', 'inv']) if (k in s) save[k] = s[k];
+  for (const k of ['skin', 'sound', 'eskill', 'seenControls', 'area', 'fp', 'proto', 'look', 'pad', 'card', 'feel', 'ms', 'inv', 'dev']) if (k in s) save[k] = s[k];
 }
 try { mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2899,7 +2899,7 @@ function frame(now) {
 function update(rdt) {
   fpsAcc += rdt; fpsN++; fpsCheckT += rdt;
   if (fpsCheckT > 2.5) { const fps = fpsN / fpsAcc; if (fps < 45 && pixR > 1) { pixR = Math.max(1, pixR - 0.25); renderer.setPixelRatio(pixR); U.px.value = pixR; resize(); } else if (fps < 42 && mode === 'play') lighter(); fpsAcc = 0; fpsN = 0; fpsCheckT = 0; }
-  gameT += rdt; keyStep(rdt);
+  gameT += rdt; if (!DV.play) keyStep(rdt); devFrame(rdt);
   if (mode === 'menu') {
     menuZ += rdt * 16; const fz = menuZ;
     while (genZ < fz + 620) genNext();
@@ -2965,7 +2965,7 @@ function update(rdt) {
   safe(uploadDynamic, gameT);
   if (!noRender) renderer.render(scene, camera);
   P.p.copy(DRW.b); safe(updateHud, rdt);
-  farGoalStep(); safe(windShow, rdt); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
+  farGoalStep(); safe(devDraw, rdt); safe(windShow, rdt); rate(rdt, slowed ? rdt : dt); if (window.__cs && window.__cs.bot) botStep();
 }
 const PROF = {}, PF = {};
 function groundCurve(fz) {
@@ -3091,7 +3091,7 @@ function endPtr(e) {
   if (e.pointerId === skillId) { skillId = null; inp.skill = false; inp.skillRelease = true; skillB.classList.remove('down'); }
 }
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
-$('pauseB').addEventListener('click', pauseGame);
+$('pauseB').addEventListener('click', () => pauseGame());
 /* ---------- keyboard and mouse ----------
    Only fills in the same stick and buttons the thumbs use, so movement never knows the difference. Keys that are down are remembered by themselves, so pausing or
    falling with a key held doesn't leave it stuck or dead. */
@@ -3123,24 +3123,26 @@ function keyStep(dt) {
 /* the mouse as a stick. During a run the page holds the pointer, so there's no edge of the screen and no cursor to lose; what counts is how the hand moves. Every bit of movement
    pushes a stick that slides back to the middle by itself: small moves steer a little, big ones a lot, a still hand flies straight, and it never goes further than a thumb can.
    Moving back the other way counts double, so turning round is quick. Where a page isn't allowed to hold the pointer, it's simply how far the cursor is from the middle */
-const MS = { x: 0, y: 0, on: false, t: 0, off: 0, no: 0, cx: 0, cy: 0, free: false }, MSP = [{ n: 'slow', r: 380 }, { n: 'normal', r: 240 }, { n: 'fast', r: 160 }, { n: 'very fast', r: 105 }];
+const MS = { x: 0, y: 0, on: false, t: 0, off: 0, no: 0, cx: 0, cy: 0, free: false, det: 0, was: false }, HOLD = 0.43, MSP = [{ n: 'slow', r: 380 }, { n: 'normal', r: 240 }, { n: 'fast', r: 160 }, { n: 'very fast', r: 105 }];
 const msIdx = () => Number.isInteger(save.ms) && MSP[save.ms] ? save.ms : 1, msOut = (v, dead) => { const a = Math.abs(v); return a < dead ? 0 : Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const locked = () => document.pointerLockElement === hud, mouseOn = () => root.classList.contains('pc') && !padsOn();
 function hold() { // ask for the pointer. Browsers refuse for a second after Esc, and some pages may not ask at all: then the cursor does it until the next click
   if (locked() || !mouseOn() || !inRun() || MS.no > 4 || !hud.requestPointerLock) return; try { const p = hud.requestPointerLock(); if (p && p.catch) p.catch(() => { MS.no++; }); } catch (e) { MS.no++; }
 }
-const letGo = () => { MS.x = MS.y = 0; if (locked()) document.exitPointerLock(); };
+const letGo = () => { MS.x = MS.y = MS.det = 0; if (locked()) document.exitPointerLock(); };
 document.addEventListener('pointerlockchange', () => { if (locked()) { MS.no = 0; MS.on = true; MS.free = false; MS.x = MS.y = 0; return; } MS.off = performance.now(); MS.x = MS.y = 0; if (inRun()) pauseGame(); }); // Esc gives the pointer back, and that pauses
 document.addEventListener('mousemove', e => {
   if (!mouseOn() || !inRun() || KB.type !== 'mouse') return; MS.on = true;
   if (!locked()) { MS.free = true; const w = innerWidth, h = innerHeight; MS.cx = clamp((e.clientX - w / 2) / (w * 0.27), -1, 1); MS.cy = clamp((h / 2 - e.clientY) / (h * 0.4), -1, 1); return; }
   const r = MSP[msIdx()].r; let dx = clamp(e.movementX, -200, 200) / r, dy = -clamp(e.movementY, -200, 200) / (r * 1.6); if (Math.abs(dy) < Math.abs(dx) * 0.6) dy *= 0.25; // a sweep to the side isn't meant as a dive
-  if (dx * MS.x < 0) dx *= 2; if (dy * MS.y < 0) dy *= 2; MS.x = clamp(MS.x + dx, -1.15, 1.15); MS.y = clamp(MS.y + dy, -1.15, 1.15);
+  if (dx * MS.x < 0) dx *= 2; if (dy * MS.y < 0) dy *= 2; MS.x = clamp(MS.x + dx, -1.15, 1.15);
+  const y = MS.y + dy; if (Math.abs(MS.y) >= HOLD && y * MS.y <= 0) { MS.y = 0; MS.det = 0.5; } // coming back from a dive you land in the middle, not in the opposite
+  else if (MS.det > 0.08 && Math.abs(dy) > 0) { MS.det -= Math.abs(dy); MS.y *= 0.5; } else MS.y = clamp(y, -1.15, 1.15);
 });
 const flip = () => save.inv === 0 ? 1 : -1; // Mark's way round: push away and you slow your fall, pull back and you dive
 function mouseStep(dt) {
   if (!MS.on || !mouseOn() || joyId !== null) return; if (MS.free && !locked()) { inp.jx = msOut(MS.cx, 0.08); inp.jy = msOut(MS.cy, 0.12) * flip(); return; }
-  const back = v => { const a = Math.abs(v) * Math.exp(-1.3 * dt) - 0.22 * dt; return a > 0 ? Math.sign(v) * a : 0; }; MS.x = back(MS.x); MS.y = back(MS.y); inp.jx = msOut(MS.x, 0.05); inp.jy = msOut(MS.y, 0.12) * flip();
+  const back = v => { const a = Math.abs(v) * Math.exp(-1.3 * dt) - 0.22 * dt; return a > 0 ? Math.sign(v) * a : 0; }; MS.x = back(MS.x); if (P.rope) { if (!MS.was) MS.y = MS.det = 0; MS.was = true; } else MS.was = false; if (Math.abs(MS.y) < HOLD) MS.y = back(MS.y); MS.det *= Math.exp(-5 * dt); /* up and down stay where you put them; near the middle they settle. Every new swing starts from the middle */ inp.jx = msOut(MS.x, 0.05); inp.jy = msOut(MS.y, 0.12) * flip();
 }
 addEventListener('click', () => { if (KB.type === 'mouse') hold(); }); // whatever you clicked to start or go on, the run gets the pointer
 const restartRun = () => { startStreet(); overT = 0.35; };
@@ -3176,6 +3178,62 @@ $('mMs').onclick = () => { save.ms = (msIdx() + 1) % MSP.length; persist(); msNa
 $('mInv').onclick = () => { save.inv = save.inv === 0 ? 1 : 0; persist(); msName(); };
 $('pAgain').onclick = () => { restartRun(); show(''); };
 const pauseWas = pauseGame; pauseGame = () => { pauseWas(); if (mode === 'paused') letGo(); };
+/* ---------- test panel and run recorder (temporary: delete this file and its lines in the build to be rid of it) ----------
+   Shows what the hand does and what the game makes of it, so a screen recording tells the whole story, and keeps every input of the last few runs so one can be played back exactly.
+   It only reads. Nothing leaves the page unless you press Save run, and then it's a file on your own disk with inputs, settings and positions in it, nothing else */
+const BUILD = 24, DV = { on: () => save.dev !== 0 && root.classList.contains('pc'), dx: 0, dy: 0, wheel: 0, trail: [], ms: [], t: 0, last: 0, flash: 0, note: '', jump: '', jT: 0, lv: new THREE.Vector3(), lp: new THREE.Vector3(), lr: null, rl: 0, reel: 0, gs: 0, rs: 0, rate: 1, pt: 0, keys: new Set(), mb: 0, runs: [], cur: null, cv: document.createElement('canvas'), g: null };
+const DKEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyR', 'KeyQ', 'ShiftLeft', 'ShiftRight', 'Escape'];
+DV.cv.id = 'dev'; hud.appendChild(DV.cv); try { DV.g = DV.cv.getContext('2d'); } catch (e) {}
+addEventListener('mousemove', e => { DV.dx += e.movementX || 0; DV.dy += e.movementY || 0; }, true); addEventListener('wheel', () => { DV.wheel = 0.25; }, { passive: true, capture: true });
+addEventListener('mousedown', e => { DV.mb |= 1 << e.button; }, true); addEventListener('mouseup', e => { DV.mb &= ~(1 << e.button); }, true); addEventListener('blur', () => { DV.keys.clear(); DV.mb = 0; });
+addEventListener('keyup', e => { DV.keys.delete(e.code); }, true);
+addEventListener('keydown', e => { DV.keys.add(e.code); if (e.code === 'KeyQ' && !e.repeat && inRun() && DV.cur && e.target.tagName !== 'TEXTAREA') { DV.cur.marks.push(DV.cur.n); DV.flash = 1; DV.note = 'marked ' + P.time.toFixed(1) + ' s'; } }, true);
+// a run starts from nothing left over, with its own dice, so the same inputs always give the same run
+const runStart = seed => { const s = seed || 1 + (Math.random() * 1e9 | 0); FXr = mkRng(s); acc = 0; ST.a = 0; ST.to = 0; AIR.t = 0; AIR.spent = false; MS.x = MS.y = MS.det = 0; WR.cool = 0; WR.held = false; GR.t = 0; GR.air = 0; GR.held = false; Object.assign(DODGE, { neutralT: 0, armed: true, cd: 0, t: 0, dir: 0 }); lastRangeKey = ''; return s; };
+const dvStart = startStreet; startStreet = function startStreet() {
+  const s = runStart(DV.seed); dvStart(); if (DV.play) return; DV.cur = { build: BUILD, proto: PR.id, feel: FL.id, skill: P.skill, seed: s, mouse: MSP[msIdx()].r, invert: save.inv === 0 ? 0 : 1, view: save.fp ? 1 : 0, n: 0, dt: [], jx: [], jy: [], wall: 0, screen: [innerWidth, innerHeight], fl: [], raw: [], pos: [], ev: [], marks: [], end: '' };
+  DV.runs.push(DV.cur); if (DV.runs.length > 6) DV.runs.shift();
+};
+const dvEvent = (k, v) => { if (DV.cur && !DV.play) DV.cur.ev.push([DV.cur.n, k, v]); };
+{ const a = setFeel; setFeel = (id, loud) => { a(id, loud); dvEvent('feel', FL.id); }; const b = pauseGame; pauseGame = () => { const m = mode; b(); if (mode !== m) dvEvent('pause'); }; const c = resumeGame; resumeGame = () => { c(); dvEvent('resume'); }; }
+const KBIT = () => DKEYS.reduce((m, k, i) => m | (DV.keys.has(k) ? 1 << i : 0), 0) | (DV.mb & 7) << 11;
+function devFrame(rdt) { // straight after the stick and buttons are read, before anything moves
+  const r = DV.cur; if (!r || DV.play || !inRun() || r.n > 60000) return; if (r.sk !== P.skill) { if (r.sk) dvEvent('skill', P.skill); r.sk = P.skill; }
+  if (!r.n) r.wall = performance.now(); r.real = +((performance.now() - r.wall) / 1000).toFixed(2); r.game = +P.time.toFixed(2); r.dt.push(rdt); r.jx.push(inp.jx); r.jy.push(inp.jy); r.fl.push((inp.grab ? 1 : 0) | (inp.skill ? 2 : 0) | (inp.skillPress ? 4 : 0) | (inp.skillRelease ? 8 : 0)); r.raw.push(DV.dx, DV.dy, KBIT()); if (r.n % 15 === 0) r.pos.push(P.p.x, P.p.y, P.p.z, P.v.x, P.v.y, P.v.z); r.n++; if (DST && DST.done) r.end = DST.done.t.toFixed(2);
+}
+const b64 = a => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, un64 = (T, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const packRuns = () => JSON.stringify({ game: 'City Swing', build: BUILD, runs: DV.runs.filter(r => r.n > 30).map(r => ({ ...r, sk: undefined, wall: undefined, dt: b64(new Float64Array(r.dt)), jx: b64(new Float64Array(r.jx)), jy: b64(new Float64Array(r.jy)), fl: b64(new Uint8Array(r.fl)), raw: b64(new Int16Array(r.raw)), pos: b64(new Float32Array(r.pos)) })) });
+function playBack(r, each) { // the same inputs, frame for frame. Gives back how far it ever strayed from where the player really was
+  const dt = un64(Float64Array, r.dt), jx = un64(Float64Array, r.jx), jy = un64(Float64Array, r.jy), fl = un64(Uint8Array, r.fl), pos = un64(Float32Array, r.pos); let e = 0, off = 0; DV.play = true; DV.seed = r.seed; setFeel(r.feel); setProto(PROTOS.findIndex(q => q.id === r.proto), true); save.eskill = r.skill; startStreet();
+  for (let i = 0; i < r.n; i++) { for (; e < r.ev.length && r.ev[e][0] <= i; e++) { const [, k, v] = r.ev[e]; if (k === 'feel') setFeel(v); else if (k === 'skill') P.skill = v; else if (k === 'pause') pauseGame(); else if (k === 'resume') resumeGame(); }
+    if (i % 15 === 0) { const q = i / 15 * 6; off = Math.max(off, Math.hypot(P.p.x - pos[q], P.p.y - pos[q + 1], P.p.z - pos[q + 2])); } inp.jx = jx[i]; inp.jy = jy[i]; inp.grab = !!(fl[i] & 1); inp.skill = !!(fl[i] & 2); inp.skillPress = !!(fl[i] & 4); inp.skillRelease = !!(fl[i] & 8); update(dt[i]); if (each) each(i); }
+  DV.play = false; DV.seed = 0; return { off, frames: r.n, z: P.p.z };
+}
+$('dvSave').onclick = () => { const n = DV.runs.filter(r => r.n > 30).length; if (!n) return; const a = document.createElement('a'), u = URL.createObjectURL(new Blob([packRuns()], { type: 'application/json' })); a.href = u; a.download = 'city-swing-runs-build' + BUILD + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); $('dvSave').textContent = 'Saved, last ' + n + (n > 1 ? ' runs' : ' run'); };
+const dvName = () => { $('dvOn').textContent = 'Test panel: ' + (save.dev === 0 ? 'off' : 'on'); DV.cv.style.display = DV.on() ? '' : 'none'; $('dvSave').textContent = 'Save run'; }; $('dvOn').onclick = () => { save.dev = save.dev === 0 ? 1 : 0; persist(); dvName(); };
+{ const a = refreshMenus; refreshMenus = () => { a(); dvName(); }; } dvName();
+function devDraw(rdt) { // after the picture is out. The panel itself is drawn 30 times a second
+  const now = performance.now(), ft = DV.last ? now - DV.last : 0; DV.last = now; if (!DV.on()) { DV.dx = DV.dy = 0; return; } if (ft < 1000) DV.ms.push(ft); if (DV.ms.length > 150) DV.ms.shift();
+  { const dt = Math.min(rdt, 0.05), a = P.v.distanceTo(DV.lv), b = DV.lp.distanceTo(P.p), far = Math.abs(b - (P.v.length() + DV.lv.length()) / 2 * dt); if (mode === 'play' && dt > 0) { DV.jT -= dt; const why = P.rope !== DV.lr ? (P.rope ? 'grab' : 'let go') : 'jump'; if (a > 7 + 90 * dt || far > 0.6 + 12 * dt) { DV.jump = why + ': ' + a.toFixed(0) + ' m/s, ' + far.toFixed(1) + ' m'; DV.jT = 1.5; } DV.reel = P.rope && P.rope === DV.lr ? (DV.rl - P.ropeL) / dt : 0; } DV.lv.copy(P.v); DV.lp.copy(P.p); DV.lr = P.rope; DV.rl = P.ropeL; }
+  if (mode === 'play') { DV.rs += ft / 1000; DV.gs += P.time > DV.pt ? P.time - DV.pt : 0; if (DV.rs > 1) { DV.rate = DV.gs / DV.rs; DV.rs = DV.gs = 0; } } DV.pt = P.time;
+  DV.trail.push([now, DV.dx, DV.dy]); while (DV.trail.length && now - DV.trail[0][0] > 600) DV.trail.shift(); DV.dx = DV.dy = 0; DV.wheel -= rdt; DV.flash = Math.max(0, DV.flash - rdt * 1.2); if (now < DV.t || !DV.g || !inRun()) return; DV.t = now + 31;
+  const g = DV.g, W = 380, H = 282, k = Math.min(2, devicePixelRatio || 1); if (DV.cv.width !== W * k) { DV.cv.width = W * k; DV.cv.height = H * k; } g.setTransform(k, 0, 0, k, 0, 0);
+  g.fillStyle = DV.flash > 0 ? '#7a2a4c' : '#0d1118'; g.fillRect(0, 0, W, H); g.textBaseline = 'top'; const tx = (s, x, y, c = '#e8edf2', f = '600 14px monospace') => { g.font = f; g.fillStyle = c; g.fillText(s, x, y); }, box = (x, y, w, h, on, s) => { g.fillStyle = on ? '#f0c64e' : '#232b36'; g.fillRect(x, y, w, h); if (s) { g.font = '700 13px monospace'; g.textAlign = 'center'; g.fillStyle = on ? '#0d1118' : '#93a0ad'; g.fillText(s, x + w / 2, y + h / 2 - 6); g.textAlign = 'left'; } };
+  // the hand
+  tx('MOUSE', 8, 6, '#93a0ad', '700 12px monospace'); g.strokeStyle = '#3a4552'; g.strokeRect(8.5, 21.5, 92, 78); g.save(); g.beginPath(); g.rect(9, 22, 91, 77); g.clip(); g.strokeStyle = '#6cc4e0'; g.lineWidth = 2.5; g.beginPath(); let x = 54, y = 60; g.moveTo(x, y); for (let i = DV.trail.length - 1; i >= 0; i--) { x -= DV.trail[i][1] * 0.16; y -= DV.trail[i][2] * 0.16; g.lineTo(x, y); } g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(54, 60, 4, 0, 7); g.fill(); g.restore();
+  box(8, 104, 28, 20, DV.mb & 1, 'L'); box(40, 104, 28, 20, DV.mb & 2 || DV.wheel > 0, DV.wheel > 0 ? 'whl' : 'M'); box(72, 104, 28, 20, DV.mb & 4, 'R');
+  // what the game makes of it: the ring is the stick, the dot is what the movement gets
+  tx('STICK', 116, 6, '#93a0ad', '700 12px monospace'); g.strokeStyle = '#3a4552'; g.lineWidth = 1; g.beginPath(); g.arc(158, 61, 39, 0, 7); g.moveTo(119, 61); g.lineTo(197, 61); g.moveTo(158, 22); g.lineTo(158, 100); g.stroke(); const f = MS.on ? flip() : 1; g.strokeStyle = '#6cc4e0'; g.lineWidth = 2; g.beginPath(); g.arc(158 + MS.x * 36, 61 - MS.y * 36, 6, 0, 7); g.stroke(); g.fillStyle = '#f0c64e'; g.beginPath(); g.arc(158 + inp.jx * 36, 61 - inp.jy * f * 36, 4.5, 0, 7); g.fill(); tx(inp.jy > 0.35 ? 'DIVE held' : inp.jy < -0.35 ? 'SLOW held' : 'x ' + inp.jx.toFixed(2), 128, 106);
+  const D = DV.keys, K = (c, x, y, w, s) => box(x, y, w, 24, D.has(c), s); K('KeyQ', 216, 20, 26, 'Q'); K('KeyW', 246, 20, 26, 'W'); K('KeyE', 276, 20, 26, 'E'); K('KeyR', 306, 20, 26, 'R'); K('KeyA', 220, 48, 26, 'A'); K('KeyS', 250, 48, 26, 'S'); K('KeyD', 280, 48, 26, 'D'); box(336, 20, 36, 24, D.has('Escape'), 'Esc'); box(310, 48, 62, 24, D.has('ShiftLeft') || D.has('ShiftRight'), 'Shift'); K('Space', 220, 76, 152, 'Space'); tx(DV.flash > 0 ? DV.note : 'Q marks a moment', 220, 106, DV.flash > 0 ? '#fff' : '#93a0ad');
+  // sideways: what's asked for and what he does
+  tx('SIDE', 8, 132, '#93a0ad', '700 12px monospace'); g.fillStyle = '#232b36'; g.fillRect(50, 131, 240, 16); g.fillStyle = '#6cc4e0'; const mid = 170, sx = v => clamp(-v * 3.4, -119, 119), a = sx(P.v.x); g.fillRect(Math.min(mid, mid + a), 133, Math.abs(a), 12); g.fillStyle = '#f0c64e'; g.fillRect(mid + sx(P.rope || WR.side || GR.on ? P.v.x : ST.to) - 1.5, 129, 3, 20); tx((-P.v.x).toFixed(0) + ' m/s', 298, 132);
+  tx(P.v.length().toFixed(0).padStart(3) + ' m/s  up ' + P.v.y.toFixed(0).padStart(3) + '  high ' + P.p.y.toFixed(0).padStart(3) + ' m', 8, 154); tx(P.rope ? 'ROPE' : WR.side ? 'WALL' : GR.on ? 'ROOF' : P.glide ? 'GLIDE' : 'AIR', 298, 154, '#f0c64e', '700 14px monospace');
+  tx(P.time.toFixed(1).padStart(5) + ' s  ' + P.p.z.toFixed(0).padStart(4) + ' m  ' + FL.name, 8, 173); tx('build ' + BUILD + '  game ' + Math.round(DV.rate * 100) + '%  mouse ' + MSP[msIdx()].n + (save.inv === 0 ? '' : ' inverted') + (locked() ? '' : '  cursor free'), 8, 192, '#93a0ad');
+  tx(P.rope ? 'rope ' + P.ropeL.toFixed(0) + ' m reel ' + DV.reel.toFixed(0) + ' off ' + Math.hypot(P.rope.px - P.rope.x, P.rope.pz - P.rope.z).toFixed(0) + ' pull ' + ((P.rope.g || 0) / 9.8).toFixed(0) + ' g' : 'rope -', 8, 211); if (DV.jT > 0) { g.fillStyle = '#e9609c'; g.fillRect(8, 230, 240, 17); tx(DV.jump, 12, 231, '#0d1118', '700 14px monospace'); }
+  { const u = clamp(1 - AIR.t / (BRK.hold + BRK.fade), 0, 1); g.fillStyle = '#232b36'; g.fillRect(258, 231, 114, 15); g.fillStyle = '#3f7f95'; g.fillRect(258, 231, 114 * u, 15); tx('slow ' + ((BRK.hold + BRK.fade) * u).toFixed(1) + ' s', 262, 231, '#fff', '700 13px monospace'); }
+  // every bar is one picture: a tall one is a stutter
+  const m = DV.ms, s = [...m].sort((p, q) => p - q), md = s[s.length >> 1] || 0; for (let i = 0; i < m.length; i++) { const h = Math.min(28, m[i] * 0.7); g.fillStyle = m[i] > md * 1.7 ? '#e9609c' : '#4f9a6b'; g.fillRect(8 + i * 1.6, 276 - h, 1.3, h); } tx((1000 / (md || 1)).toFixed(0) + ' fps', 258, 250); tx('worst ' + (s[s.length - 1] || 0).toFixed(0) + ' ms', 258, 266);
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', () => { if (mode === 'play') pauseGame(); });
 
@@ -3226,7 +3284,7 @@ $('mFull').onclick = () => {
   if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
   if (rq) Promise.resolve(rq.call(el)).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
 };
-$('pResume').onclick = resumeGame;
+$('pResume').onclick = () => resumeGame();
 const goVersions = () => { if (window.parent !== window) parent.postMessage('city-swing:versions', '*'); else location.href = '../'; };
 $('mVer').onclick = goVersions;
 $('lookB').onclick = () => nextLook();
@@ -3241,8 +3299,8 @@ const OLD = { id: 'old', name: 'Old swing', line: '' }; // the untouched movemen
 const BASE = { wall: 16, under: 8, rmax: 56, ceil: 3.4, combo: 1, run: 1, light: 0.10, decks: 1 }; // light: how much gravity is eased off
 // done: Mark has approved it. It's off the list, the code stays for the levels (still opens with #id in the address)
 const PROTOS = [ // wind isn't approved, it's not finished: opens with #wind only
-  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, soar: 1, steer: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
-  { done: 1, id: 'wind', name: 'Wind rings', line: 'Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.', ...BASE, map: 'cliff', open: 1, arc: 1, soar: 1, steer: 1, wind: 1, di: 1, far: 1350, under: 5, top: 58, iy: (p, hs) => { const f = floorUnder(p); return clamp(p.y + 17 + hs * 0.18 + Math.max(0, 14 - p.y + f) * 0.6, f + 24, f + 84); } },
+  { id: 'district', name: 'Open district', line: 'Reach the clock tower. Roofs, walls, bridges, streets: any way you like.', ...BASE, map: 'district', open: 1, arc: 1, soar: 1, steer: 1, line: 1, under: 5, hill: 1, top: 58, iy: (p, hs) => clamp(p.y + 15 + hs * 0.18 + Math.max(0, 14 - p.y) * 0.6, 24, 70) },
+  { done: 1, id: 'wind', name: 'Wind rings', line: 'Climb to the clock tower. A ring gives you three seconds of wind. Steer to stay in it, reach the next ring before your scarf runs out.', ...BASE, map: 'cliff', open: 1, arc: 1, soar: 1, steer: 1, line: 1, wind: 1, di: 1, far: 1350, under: 5, top: 58, iy: (p, hs) => { const f = floorUnder(p); return clamp(p.y + 17 + hs * 0.18 + Math.max(0, 14 - p.y + f) * 0.6, f + 24, f + 84); } },
   { done: 1, id: 'combo', name: 'Wall chain', line: 'Run a wall, kick off, swing, let go while the rope is gold. Ten clean moves charge one smash. Red things break.', ...BASE },
   { done: 1, id: 'plunge', name: 'The plunge', line: 'Wall chain down streets that drop out from under you.', ...BASE, wall: 14, ceil: 7, map: 'plunge' },
   { done: 1, id: 'drain', name: 'Storm drain', line: 'Wall chain where the ground can\u2019t kill you. Surf the bottom, ride up the banks, launch off.', ...BASE, wall: 40, under: 12, rmax: 50, top: 14, iy: p => clamp(p.y + 15, 20, 32), map: 'drain', pipe: 1 },
@@ -3272,7 +3330,7 @@ release = fling => {
 };
 stepPlayer = dt => {
   const v = P.v, p = P.p, h0 = P.hits, air = PR.soar && !P.rope && !WR.side && !GR.on && !P.sling; if (air) toWorld(); else AIR.t = 0;
-  SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
+  SK.lastS = null; SK.preZ = v.z; if (PR.combo && P.inv <= 0 && !(PR.line && P.rope)) { const top = topSpeed(); if (v.z < top) v.z += Math.min(30, (top - v.z) * 1.8) * dt; }
   if (PR.chain) { // top speed climbs with the chain
     const top = 33 + CH.v * 4.2; if (v.z < top && P.inv <= 0) v.z += Math.min(26, (top - v.z) * 1.6) * dt;
   }
@@ -3301,21 +3359,44 @@ const AIR = { on: false, t: 0 }, HP3 = {};
 const hillV = () => PR.soar ? pathAt(P.p.z, HP3).sl * P.v.z : 0;
 const toWorld = () => { P.v.y += hillV(); }, toRoad = () => { P.v.y -= hillV(); };
 function airMove(dt) { const p = P.p, h = pathAt(p.z, HP3).y; p.addScaledVector(P.v, dt); p.y -= pathAt(p.z, HP3).y - h; toRoad(); }
-/* slow fall is an air brake, not a glide: for under a second it takes a third off gravity and won't let you fall faster than 18 m/s. It costs next to no speed: nothing
+/* slow fall is an air brake, not a glide: for three seconds, then fading over one more, it takes a third off gravity and won't let you fall faster than 18 m/s. It costs next to no speed: nothing
    you do on purpose should, only mistakes. Enough to line up a grab or a landing. A grab, a wall or a roof gives it back. Soaring is what the glide skill is for */
-const BRK = { hold: 0.7, fade: 0.5, cap: 18, ease: 0.35 }, brakeLeft = () => clamp(1 - (AIR.t - BRK.hold) / BRK.fade, 0, 1);
+const BRK = { hold: 3, fade: 1, cap: 18, ease: 0.35 }, brakeLeft = () => clamp(1 - (AIR.t - BRK.hold) / BRK.fade, 0, 1);
 const slowFall = dt => { if (!AIR.on || PR.old) return 8; AIR.t += dt; const k = 1 - brakeLeft(); return BRK.cap + 60 * k * k; };
 /* steering in the air (PR.steer). The old build pushes at 36 m/s2, so sideways speed builds slowly and lingers. Here the stick asks for a sideways speed and he heads for it: quicker
    when you turn round or let go than when you push. The push itself is eased in and out (ST.a follows what's wanted), so nothing snaps. A wall kick or a bounce that already throws him
    faster that way is left alone. On the rope it's just a harder push, eased the same way */
-const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12 }, ST = { a: 0 };
+const STEER = { base: 15, k: 0.24, max: 32, push: 4.3, back: 4.4, stop: 2.8, ease: 12 }, ST = { a: 0, to: 0 };
 function airSteer(dt) {
-  const v = P.v, s = -inp.jx, a = Math.abs(s); let want;
+  const v = P.v, s = -inp.jx, a = Math.abs(s); let want; ST.to = 0;
   if (!a) want = WR.cool > 0 ? 0 : -v.x * STEER.stop;
-  else { const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : v.x * s < 0 ? STEER.back : STEER.push); }
+  else { const to = s * Math.min(STEER.max, STEER.base + Math.max(0, v.z) * STEER.k), same = to * v.x > 0; ST.to = to; want = (to - v.x) * (same && Math.abs(v.x) > Math.abs(to) ? 1.5 : v.x * s < 0 ? STEER.back : STEER.push); }
   ST.a += (want - ST.a) * (1 - Math.exp(-STEER.ease * dt)); v.x += ST.a * dt;
 }
 function ropeSteer(dt) { if (!PR.steer) return -inp.jx * 24 * dt; ST.a += (-inp.jx * (inp.jx * P.v.x > 0 ? 50 : 35) - ST.a) * (1 - Math.exp(-STEER.ease * dt)); return ST.a * dt; }
+/* the swing (PR.line). The old one shortened the rope by moving him: 34 m/s and up, as much as 169 on a far, low grab, and his speed never knew. That was the yank. Here nothing ever moves
+   him but his own speed, and everything the rope does is a pull with a limit, eased in:
+   - while he flies toward the point the slack is taken up with no pull at all, so the line is already straight when it starts to carry him and nothing snaps
+   - then it turns him: whatever he'd do away from the point is bent into the swing and his speed stays. If that would take more than PULL, line runs out instead and the arc gets wider
+   - it's reeled in by at most REEL, and only if the ground, street or roof under the arc needs it. Falling fast at a low grab, the line lifts him over the bottom in a curve */
+const LINE_ = { pull: 170, reel: 12, ease: 0.14, clear: 4, lift: 220, min: 7, pump: 4 };
+function underArc(p, reach) { let y = 0; for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (s.z - s.hz > p.z + reach) break; if (s.z + s.hz < p.z - 1 || Math.abs(p.x - s.x) > s.hx + 1 || s.side && !s.open || s.boing) continue; const t = s.y + s.hy; if (t < p.y - 1.5) y = Math.max(y, t); } return y; }
+function bendSpeed(nx, ny, nz, dv) { const v = P.v, sp = v.length(); v.x += nx * dv; v.y += ny * dv; v.z += nz * dv; const now = v.length(); if (now > 1 && now < sp) v.multiplyScalar(lerp(now, sp, 0.94) / now); } // turned, hardly slowed
+function lineStep(dt) {
+  const s = P.rope, p = P.p, v = P.v, as = assistAt(p.z), on = Math.min(1, (P.swingT += dt) / LINE_.ease), soft = on * on * (3 - 2 * on);
+  s.px = clamp(s.px - inp.jx * 10 * dt, Math.min(s.x, p.x) - 6, Math.max(s.x, p.x) + 6); v.x += ropeSteer(dt);
+  if (as > 0.05) { const hz = hazardAhead(1.0); if (hz.s && !(inp.jx && Math.sign(-inp.jx) !== Math.sign(hz.x - p.x))) v.x += clamp(hz.x - p.x, -1, 1) * (10 + 40 * (1 - hz.t)) * as * dt; } v.x *= Math.exp(-0.9 * dt);
+  let nx = s.px - p.x, ny = s.py - p.y, nz = s.pz - p.z; const d = Math.hypot(nx, ny, nz) || 1; nx /= d; ny /= d; nz /= d; // from him to the point
+  const floor = underArc(p, clamp(v.z * 0.6, 12, 40)) + LINE_.clear, need = Math.max(LINE_.min, s.py - floor); P.ropeL = Math.max(Math.min(P.ropeL, d), Math.min(need, s.L, P.ropeL)); // slack comes in by itself, down to what the ground allows
+  s.reel = lerp(s.reel || 0, P.ropeL > need + 0.5 ? LINE_.reel * clamp((P.ropeL - need) / 6, 0, 1) : v.y > 0 && p.z > s.pz && P.ropeL > s.L * 0.4 ? LINE_.pump : 0, 1 - Math.exp(-7 * dt));
+  const out = -(v.x * nx + v.y * ny + v.z * nz); P.taut = d >= P.ropeL - 0.05; s.g = 0;
+  if (P.taut) { const want = out + s.reel; if (want > 0) { const dv = Math.min(want, LINE_.pull * soft * dt); s.g = dv / dt; bendSpeed(nx, ny, nz, dv); } }
+  { const h = p.y - floor + LINE_.clear * 0.5; if (v.y < 0 && h < 30) { const a = v.y * v.y / (2 * Math.max(0.6, h)); if (a > 18) { const dv = Math.min(a * 1.1 + GV.up, LINE_.lift) * Math.min(1, P.swingT / 0.06) * dt; s.g = Math.max(s.g, dv / dt); bendSpeed(0, 1, 0, dv); } } }
+  const sp = v.length(); if (P.taut && v.z > 0 && sp > 1 && P.inv <= 0) { const top = topSpeed(), k = (8 + (sp < top ? Math.min(30, (top - sp) * 1.8) : 0)) * dt / sp; v.multiplyScalar(1 + k); } // the streak pushes along the swing, never against the line
+  p.addScaledVector(v, dt); const e = Math.hypot(p.x - s.px, p.y - s.py, p.z - s.pz); if (e > P.ropeL && P.taut) P.ropeL = e; else if (P.taut) P.ropeL = Math.max(e, LINE_.min); P.swingMinY = Math.min(P.swingMinY, p.y);
+  if ((P.pinT = (P.pinT || 0) + dt) > 0.3) { const m = Math.hypot(p.x - P.pinX, p.y - P.pinY, p.z - P.pinZ); P.pinT = 0; P.pinX = p.x; P.pinY = p.y; P.pinZ = p.z; if (P.swingT > 0.35 && m < 0.4 && v.lengthSq() > 9) release(false); }
+}
+swingStep = dt => PR.line ? lineStep(dt) : oldSwing(dt);
 /* hills. The road drops away from you at a brink, so you float; at the bottom it comes up to meet you, so you're heavy. Downhill turns into speed */
 const HP = {}, HQ2 = {};
 function hillPull(dt) {
@@ -3499,7 +3580,7 @@ function backUp() { // hang from the next knob ahead
 function protoList() { $('pList').innerHTML = LISTED.map((q, i) => '<button class="card" data-pr="' + PROTOS.indexOf(q) + '"><span class="n">' + 'ABCDEFG'[i] + '</span><b>' + q.name + '</b><span class="t">' + q.line + '</span></button>').join(''); $('skRow').innerHTML = Object.keys(SKILLS).map(k => '<button class="mb' + (k === (save.eskill || 'dash') ? ' sel' : '') + '" data-sk="' + k + '">' + SKILLS[k].name + '</button>').join(''); $('gvRow').innerHTML = FEELS.map(g => '<button class="mb' + (g === FL ? ' sel' : '') + '" data-gv="' + g.id + '">' + g.name + '</button>').join(''); $('lkRow').innerHTML = LOOKS.map(l => '<button class="mb' + (l.id === LK.id ? ' sel' : '') + '" data-lk="' + l.id + '">' + l.name + '</button>').join(''); $('mSound').textContent = save.sound ? 'Sound on' : 'Sound off'; $('mView').textContent = save.fp ? 'Camera: first person' : 'Camera: behind'; $('pResume').style.display = $('pAgain').style.display = mode === 'paused' ? '' : 'none'; }
 refreshMenus = protoList; spawnPlayer = oldSpawn;
 const RATE = { r: 0, s: 0, n: 0, t: 0 }; // what the phone is really doing: pictures a second, and game time against real time
-function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r < 0.5) return; $('rate').textContent = Math.round(RATE.n / RATE.r) + ' fps' + (RATE.s / RATE.r < 0.95 ? ' · speed ' + Math.round(100 * RATE.s / RATE.r) + '%' : '') + (LK.tier ? ' · light' + LK.tier : ''); RATE.r = RATE.s = RATE.n = 0; }
+function rate(real, sim) { RATE.r += real; RATE.s += sim; RATE.n++; if (RATE.r < 0.5) return; $('rate').textContent = 'v' + BUILD + ' · ' + Math.round(RATE.n / RATE.r) + ' fps' + (RATE.s / RATE.r < 0.95 ? ' · speed ' + Math.round(100 * RATE.s / RATE.r) + '%' : '') + (LK.tier ? ' · light' + LK.tier : ''); RATE.r = RATE.s = RATE.n = 0; }
 
 /* ---------- looks ----------
    A look changes what is drawn and heard, never what you hit: movement, collision and the street stay exactly the same.
@@ -3657,7 +3738,7 @@ function boot(data) {
 }
 scene.traverse(o => { o.frustumCulled = false; });
 artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
-window.__cs = { hero, FEELS, setFeel, get FL() { return FL; }, get GV() { return GV; }, AIR, PROTOS, OLD, SK, WR, GR, WD, windAt, scramble, LEDGE, LZ, floorUnder, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+window.__cs = { DV, devDraw, packRuns, playBack, pause: () => pauseGame(), resume: () => resumeGame(), hero, FEELS, setFeel, get FL() { return FL; }, get GV() { return GV; }, AIR, PROTOS, OLD, SK, WR, GR, WD, windAt, scramble, LEDGE, LZ, floorUnder, setLook, useLook, LK, U, camera, renderer, saves: { save, saveCode, loadCode, check }, useOld() { PR = OLD; }, setProto, startStreet, CH, get PR() { return PR; }, get mode() { return mode; }, get falls() { return falls; }, bend, pathAt, get solids() { return solids; }, get anchors() { return anchors; }, get chunks() { return chunks; }, get fallers() { return fallers; }, get MOV() { return MOV; }, get DST() { return DST; }, get FASTS() { return FASTS; }, hold(v) { simHold = v; }, old(i) { levelIdx = i; playKind = 'level'; const def = LEVELS[i]; resetWorld({ endless: false, def, seed: def.seed, pal: def.pal }); P.skill = def.skill; beginPlay(); },  artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>

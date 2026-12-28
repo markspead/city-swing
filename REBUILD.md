@@ -43,6 +43,7 @@ The first flies the frozen game against its own 79 recorded runs and must end wi
 | `rebuild/tests/cases.mjs` | The short runs, one move each, in small grey scenes |
 | `rebuild/tests/pilot.cjs`, `climber.cjs` | Test players for the open district and the wind cliff, with human delay and error |
 | `rebuild/tests/page.mjs`, `reference.mjs` | Run the frozen game in plain Node and open it up for a test |
+| `rebuild/tests/width.mjs`, `late.mjs`, `section.mjs`, `example-section.mjs` | Checks on places: room from wall to wall, and buildings that show up too late to steer past |
 | `v2/look-cardboard.js` | The Cardboard look that is live now: materials, shaders, pieces, all in one file |
 | `style-kit/` | New art lands here, by style and by area. It may still be empty when you start |
 | `rebuild/clean/` | Yours. The new game |
@@ -169,13 +170,13 @@ In this order. Finish one before the next. It is better to have four areas right
 
 ## Every area, everywhere: width
 
-The playable width is about **176 m** (88 to each side of the guide line), in every area, sub area and join, caves included. No hallways. Write a check that walks every section and fails wherever free width at flying height, from wall to wall, falls under 160 m, joins included. Single buildings, pillars and rocks standing inside that width are what makes a place fun and don't count as walls. Run it as a gate on every section.
+The playable width is about **176 m** (88 to each side of the guide line), in every area, sub area and join, caves included. No hallways. `& $node rebuild/tests/width.mjs <section> [the next one ...]` walks every section and fails wherever free width at flying height, from wall to wall, falls under 160 m; name sections in the order they join and the joins are checked too. Single buildings, pillars and rocks standing inside that width are what makes a place fun and don't count as walls. Run it as a gate on every section.
 
 ## Fix these on the way
 
 They are in the live game, and the rebuild shouldn't inherit them.
 
-1. **Buildings he can't see in time.** Flown with a test player who only knows what the camera has already shown him, plus 0.3 s to react, at 100 m/s. In the open district, metres from the start and x (left is plus): 328 (x -20 to 19, hidden behind the one before it), 1073 (red wall, x -22 to 22), 639 to 684 (x 13 to 53), 279, 615, 208, and hits at 302, 759, 790, 820, 879, 902. Move them, lower the one in front, or open a gap. Every new section gets the same test, at 100 and at 140 where the power-up may be on.
+1. **Buildings he can't see in time.** Flown with a test player who only knows what the camera has already shown him, plus 0.3 s to react, at 100 m/s. In the open district, metres from the start and x (left is plus): 328 (x -20 to 19, hidden behind the one before it), 1073 (red wall, x -22 to 22), 639 to 684 (x 13 to 53), 279, 615, 208, and hits at 302, 759, 790, 820, 879, 902. Move them, lower the one in front, or open a gap. The test is ready: `& $node rebuild/tests/late.mjs <section>`, at 100 and 140 m/s, a second or two a section. Every new section has to pass it. The form a section takes for both checks is at the top of `rebuild/tests/section.mjs`, with a small bent one in `example-section.mjs`; have the world write that form out from its own collision shapes, so the checks see what he can hit. `frozen:district` in place of a file shows what the live city scores: 10 pieces to move.
 2. **The road flickers at speed.** Grid lines, lane marks and crossings use a hard `step`. Filter them by the size of a pixel instead: `float ln(float d,float w,float p){p=max(p,1e-4);return max(0.,min(w,d+.5*p)-max(-w,d-.5*p))/p;}` with `p` from `fwidth`. Move the ground mesh only by whole rows, and snap the shadow map to its own pixels on both axes; it jumps every 9 to 10 m now. Prove it by replaying a run and comparing the same ground points from picture to picture.
 3. **The camera hits him in the back after a flat hit.** `camClear` pulls it in to where nothing is in between. Keep at least 4.5 m, go up or to the side instead, and ease over a quarter of a second.
 4. **The camera at top speed.** Up to build 43 the point it looks at (`camLook`) trailed him by a sixth of his speed along the street. At 140 m/s that put it back at the camera, and a few centimetres sideways, a dash or a jolt turned the view by up to 134 degrees in one picture. Build 44, which is now the frozen file, fixes it in `stepCamera`: `camLook.z` never falls below `P.p.z + LENS.ahead` (8 m), first person smooths a direction (`fpDir`) instead of a point, and with the power-up on a jolt moves camera and look point together. Movement is the same to the last digit, so checks already passed still count. Keep those three rules in the clean camera, and only smooth sideways and in height. Limits to hold at 180 pictures a second, 130 to 150 m/s, with side dashes left, right and chained: usually about 0.2 degrees a picture, 2.5 at most, and about 7 on the picture where he slams into something. The point he looks at stays at least 11 m from the camera at that speed.
@@ -184,7 +185,7 @@ What stays exactly as it is: the rope (how it shoots, pulls taut, bends and lets
 
 ## What comes later on this branch
 
-The first version of this file was pushed as soon as the movement could start. The camera fix has since arrived (build 44, item 4 above). These follow: the check for late buildings and the width check as ready scripts, and art. Don't wait for any of them.
+The first version of this file was pushed as soon as the movement could start. The camera fix has since arrived (build 44, item 4 above). The checks for late buildings and for width are here too. What still follows is art; don't wait for it.
 
 ## In the morning
 

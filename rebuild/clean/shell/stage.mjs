@@ -20,7 +20,7 @@ export function createStage(THREE, renderer, looks) {
     for (const m of [pools.lines, pools.beam, pools.goalBeam, pools.lamps]) { m.frustumCulled = false; scene.add(m); } for (const m of [pools.bolt, pools.goal]) m.frustumCulled = false; pools.lamps.visible = false; if (W) for (const s of W.secs) add(s); };
   function boxes(n) { const m = inst(st.slots.box, n, true), a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); m.geometry.setAttribute('aI', a); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); return m; }
   const paint = (m, i, s, look, inside, foot) => { m.geometry.attributes.aI.setXYZW(i, s.dye ??= (Math.abs(Math.sin(s.x * 12.9898 + (s.oz ??= s.z) * 78.233 + s.hx) * 43758.5453) % 1), st.kind(s), foot, inside ? 1 : 0); st.color(s, look, col); m.instanceColor.setXYZ(i, col.r, col.g, col.b); };
-  const lookOf = s => looks[s.spec.area] || looks.city;
+  const lookOf = s => st.area(looks[s.spec.area] || looks.city);
   // --- a section, made a little at a time ---
   function* make(v) {
     const s = v.sec, look = lookOf(s), dark = s.inside ? v.dark : null, L = s.solids.filter(q => !q.late).concat(s.deco), g = v.group, m = boxes(L.length + (s.inside ? 12 : 0)); v.boxes = m; v.list = L; let n = 0;
@@ -43,9 +43,9 @@ export function createStage(THREE, renderer, looks) {
     if (posts.length) { const w = inst(st.slots.post, posts.length), c = new THREE.Color(st.postColor || '#e0b983'); posts.forEach(([a, b, t], i) => { between(w, i, a, b, t); w.setColorAt(i, c); }); w.count = posts.length; g.add(w); air(w, dark); v.posts = w; }
     v.ready = true;
   }
-  function add(s) { const l = lookOf(s), d = new THREE.Color(l.rock[0]).multiplyScalar(0.16), v = { sec: s, group: new THREE.Group(), ready: false, dark: d }; views.set(s.id, v); v.group.visible = false; scene.add(v.group); v.job = make(v); jobs.push(v); }
+  function add(s) { if (views.has(s.id)) drop(views.get(s.id)); const l = lookOf(s), d = new THREE.Color(l.rock[0]).multiplyScalar(0.16), v = { sec: s, group: new THREE.Group(), ready: false, dark: d }; views.set(s.id, v); v.group.visible = false; scene.add(v.group); v.job = make(v); jobs.push(v); }
   function drop(v) { scene.remove(v.group); for (const m of v.group.children) { if (m.isInstancedMesh) m.dispose(); if (m === v.land || m === v.boxes) m.geometry.dispose(); if (m === v.land) m.material.dispose(); } if (v.tex) v.tex.dispose(); const i = jobs.indexOf(v); if (i >= 0) jobs.splice(i, 1); }
-  G.clear = () => { for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; bits = []; zero.id = -1; };
+  G.clear = () => { W = null; for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; bits = []; zero.id = -1; };
   G.setWorld = w => { G.clear(); W = w; out = null; for (const s of W.secs) add(s); G.work(1e9); warm(); };
   function warm() { // every kind of thing is drawn once, out of sight, so nothing has to be prepared while he flies
     lookNow(0); const all = [...Object.values(pools), st.rope, ...views.values()].map(m => m.group || m), was = all.map(m => m.visible); M.makeScale(0, 0, 0); for (const m of Object.values(pools)) { if (m.isInstancedMesh) { m.setMatrixAt(0, M); if (!m.instanceColor && m !== pools.near && m !== pools.far && m !== pools.spool && m !== pools.wheel && m !== pools.ring) m.setColorAt(0, col.set('#fff')); m.count = 1; } } for (const m of all) m.visible = true; renderer.render(scene, cam); all.forEach((m, i) => { m.visible = was[i]; }); for (const m of Object.values(pools)) if (m.isInstancedMesh) m.count = 0; }

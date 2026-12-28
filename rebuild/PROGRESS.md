@@ -9,9 +9,33 @@
 | 2. The world, one stretch | built and playable, gate passed except the points listed below |
 | 3. Cardboard on that stretch | first version playable, inside the budget |
 | 4. Open district and five places | all in: district, cliff, plunge, storm drain, tunnel, rooftops |
-| 5. Desert canyon, 6. The game | nine areas in Cardboard, chained in endless; the finished menus are in. Next: the other four styles, then levels, then outfits |
+| 5. Desert canyon, 6. The game | nine areas in all five styles, chained in endless, with the finished menus. Next: 15 levels an area, then outfits |
 
 Newest entry on top.
+
+## Step 6, third part: Concrete, Stone giants, Lamplit, Space habitat
+
+**Done**
+- Four more styles, each one file in `clean/styles/`, for all nine areas. Not one line of an area was touched for them. Pick them in the menu under Outfits, Styles; stars unlock them (80, 140, 200, 270). To look at one without the stars: `node rebuild/tests/see.mjs canyon style=lamplit out=<folder> at=200`.
+- Concrete: board marks, rain stains, rust, deep windows, grey sky. Stone giants: mossy blocks with sleeping faces and beaded borders, giants on the horizon. Lamplit: night, moon and stars, lit windows, lanterns to grab. Space habitat: white panels, orange marks, planted decks, and the land curving up overhead.
+- What breaks, bounces or can be grabbed keeps its shape and signal colour in every style. No style changes the size of anything you can hit.
+
+**Fixed on the way**
+- Every new run left the first sections of the old one in the picture, on top of the new ones. It was there before the styles, and only showed after a change of style. `tests/way.mjs` checks for it now.
+
+**Checks**
+- Each area flown in each style in a browser: 36 of 36 good. A minute of endless in each style: at most 24 draws and 38,000 triangles, middle picture 1.5 ms, nothing over 20 ms, memory level.
+- `tests/way.mjs`: thumb, mouse and keyboard good; the mouse run also changes through all five styles in the menu and starts a run in each.
+- `tests/all.mjs` all good, movement still `THE SAME`.
+
+**Chosen where it was open**
+- There was no description of the four looks and no art for them, so they are my own reading of the names. Expect to want changes.
+- Everything is worked out by the shaders. No new pictures, no Blender.
+
+**Not done or not tested**
+- A phone. These four do more work for each dot than Cardboard, the skies most of all, so check them there first.
+- The style pictures in the menu's shelf are plain colours, because the interface has no pictures for them.
+- Leaves are the weakest thing in the new styles: big dotted boxes.
 
 ## Step 6, second part: the menus and interface
 

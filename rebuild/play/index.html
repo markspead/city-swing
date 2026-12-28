@@ -1257,7 +1257,7 @@ function tools(THREE) {
   class Cut { constructor() { this.p = []; this.n = []; this.c = []; this.g = []; }
     add(geo, col, m, gloss = 0) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m); const n = g.attributes.normal, p = g.attributes.position; for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i), p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.c.push(col.r, col.g, col.b); this.g.push(gloss); } return this; }
     get geo() { const g = new THREE.BufferGeometry(), a = (k, v, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); a('position', this.p, 3); a('normal', this.n, 3); a('color', this.c, 3); a('aG', this.g, 1); return g; } }
-  return { V, C, bar, lathe, mx, Cut };
+  return { THREE, V, C, bar, lathe, mx, Cut };
 }
 // uniforms every material gets, and what they mean: haze (away from the sun, toward it), where the sun is, and time
 const HEAD = `uniform vec3 uFogA; uniform vec3 uFogB; uniform vec3 uSunW; uniform float uTime; uniform float uDark;
@@ -1277,7 +1277,11 @@ const PLAIN = { // the grey box
   land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ vec2 q=abs(fract(g/vec2(22.0,24.0)+0.5)-0.5)*vec2(22.0,24.0); return mix(c,line,max(ln(q.x,0.22,px.x),ln(q.y,0.22,px.y))*0.6); }`,
   water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float w=sin(g.y*0.35+sin(g.x*0.2)*1.4-uTime*1.5); return c*(1.0+0.12*w*(1.0-clamp(px.y*0.3,0.0,1.0))); }`,
   piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ return c; }`,
-  sky: `vec3 paper(vec3 c, vec2 g){ return c; }`
+  sky: `vec3 paper(vec3 c, vec2 g){ return c; }`,
+  heaven: `float cloud(vec2 p){ float r=9.0; for(int i=0;i<3;i++){ float k=float(i); vec2 q=p-vec2((k-1.0)*0.085,(k==1.0?0.022:0.0)); r=min(r,length(q*vec2(1.0,1.25))-(k==1.0?0.062:0.044)); } return max(r,-(p.y+0.022)); }
+vec3 heaven(vec3 c, vec3 d, float az, float px, float sd, vec3 hz){ c=mix(c,vec3(0.98,0.74,0.32),(1.0-smoothstep(0.075-px,0.075+px,sd))*(1.0-uDark));
+  for(int i=0;i<8;i++){ float k=float(i), a=-3.0+k*0.78+sin(k*5.0)*0.2+uTime*0.0015, e=0.30+0.10*sin(k*2.3); vec2 p=vec2(mod(az-a+3.14159,6.28318)-3.14159,d.y-e); float q=cloud(p*(0.8+0.25*sin(k*3.0))); c=mix(c,mix(vec3(0.99,0.96,0.88),hz,0.25),(1.0-smoothstep(-px,px,q))*(1.0-uDark)); } return c; }`, // sun, clouds, stars: whatever is up there
+  far: `float shape(float s,float az,float k){ return land1(s,az,k); }` // what stands on the horizon
 };
 function makeStyle(K, S) {
   const { THREE } = K, T = tools(THREE), { V, C, bar, lathe, mx, Cut } = T, g = { ...PLAIN, ...S.glsl }, U = { uFogA: { value: C('#ccc') }, uFogB: { value: C('#fff') }, uSunW: { value: V(0.34, 0.42, 0.9).normalize() }, uTime: { value: 0 }, uDark: { value: 0 }, uTop: { value: C('#8ab') }, uMid: { value: C('#467') }, uFar: { value: C('#a98') }, uShape: { value: 0 }, uShapeB: { value: 0 }, uFarB: { value: C('#a98') }, uMixS: { value: 0 }, uHeight: { value: 0 }, uHim: { value: new THREE.Vector4() }, ...S.uniforms };
@@ -1316,11 +1320,10 @@ void main(){ vec3 v=normalize(cameraPosition-vW), n=normalize(vN); if(dot(n,v)<0
     bolt: one(boltGeo(), glow), goal: one(G.goal || new Cut().add(new THREE.ConeGeometry(4, 9, 4), C('#f2b632'), mx([0, 4.5, 0])).geo, glow)
   };
   function boltGeo() { const s = new THREE.Shape(); [[0.35, 1.5], [-0.75, -0.15], [-0.05, -0.15], [-0.35, -1.5], [0.75, 0.25], [0.05, 0.25]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); const a = new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false }); a.translate(0, 0, -0.2); return new Cut().add(a, C('#a6f02a'), mx([0, 0, -0.25], [0, 0, 0], [1.5, 1.5, 1.5])).add(a, C('#10210a'), mx([0, 0, 0], [0, 0, 0], [1.95, 1.72, 0.9])).add(new THREE.TorusGeometry(2.05, 0.2, 8, 30), C('#a6f02a'), mx([0, 0, 0], [0, 0, 0], [1.35, 1.35, 1.35])).add(new THREE.TorusGeometry(2.05, 0.32, 8, 30), C('#17240a'), mx([0, 0, 0.15], [0, 0, 0], [1.35, 1.35, 0.6])).geo; }
-  const far = `float shape(float s,float az,float k){ if(s<0.5){ float q=az*(9.0+k*5.0)+k*1.7; return (0.085-k*0.020)*(0.35+0.85*h21(vec2(floor(q),k*7.0+3.0))); } if(s<1.5){ float a=az*(1.6+k*0.9)+k*2.1; return (0.15-k*0.030)*(0.55+0.30*abs(sin(a*1.7))+0.22*abs(sin(a*4.3+1.0))+0.08*abs(sin(a*11.0))); } if(s<2.5) return (0.055-k*0.012)*(0.8+0.5*sin(az*(3.0+k)+k*2.0)+0.2*sin(az*9.0+k)); if(s<3.5){ float a=az*(22.0+k*9.0); return (0.070-k*0.015)*(0.75+0.25*abs(sin(a))+0.35*h21(vec2(floor(a/3.14159),k))); } float q=az*(8.0+k*4.0)+k; float f=abs(fract(q)-0.5)*2.0; return (0.11-k*0.024)*(0.25+h21(vec2(floor(q),k+5.0))*(1.0-f*0.75)); }`;
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat(`varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*viewMatrix*vec4(position*400.0+cameraPosition,1.0); gl_Position=p.xyww; }`, g.sky + `uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uFar; uniform vec3 uFarB; uniform float uShape; uniform float uShapeB; uniform float uMixS; uniform float uHeight; varying vec3 vD; ` + far + `
-float cloud(vec2 p){ float r=9.0; for(int i=0;i<3;i++){ float k=float(i); vec2 q=p-vec2((k-1.0)*0.085,(k==1.0?0.022:0.0)); r=min(r,length(q*vec2(1.0,1.25))-(k==1.0?0.062:0.044)); } return max(r,-(p.y+0.022)); }
-void main(){ vec3 d=normalize(vD); float az=atan(d.x,d.z), s=pow(max(dot(d,normalize(uSunW)),0.0),4.0); vec3 hz=mix(uFogA,uFogB,s*(1.0-uDark)); vec3 c=mix(hz,uTop,smoothstep(0.02,0.30,d.y)); c=mix(c,uMid,smoothstep(0.28,0.95,d.y)); float px=fwidth(d.y)+0.0005, sd=acos(clamp(dot(d,normalize(uSunW)),-1.0,1.0)); c=mix(c,vec3(0.98,0.74,0.32),(1.0-smoothstep(0.075-px,0.075+px,sd))*(1.0-uDark));
-  for(int i=0;i<8;i++){ float k=float(i), a=-3.0+k*0.78+sin(k*5.0)*0.2+uTime*0.0015, e=0.30+0.10*sin(k*2.3); vec2 p=vec2(mod(az-a+3.14159,6.28318)-3.14159,d.y-e); float q=cloud(p*(0.8+0.25*sin(k*3.0))); c=mix(c,mix(vec3(0.99,0.96,0.88),hz,0.25),(1.0-smoothstep(-px,px,q))*(1.0-uDark)); }
+  const far = `float land1(float s,float az,float k){ if(s<0.5){ float q=az*(9.0+k*5.0)+k*1.7; return (0.085-k*0.020)*(0.35+0.85*h21(vec2(floor(q),k*7.0+3.0))); } if(s<1.5){ float a=az*(1.6+k*0.9)+k*2.1; return (0.15-k*0.030)*(0.55+0.30*abs(sin(a*1.7))+0.22*abs(sin(a*4.3+1.0))+0.08*abs(sin(a*11.0))); } if(s<2.5) return (0.055-k*0.012)*(0.8+0.5*sin(az*(3.0+k)+k*2.0)+0.2*sin(az*9.0+k)); if(s<3.5){ float a=az*(22.0+k*9.0); return (0.070-k*0.015)*(0.75+0.25*abs(sin(a))+0.35*h21(vec2(floor(a/3.14159),k))); } float q=az*(8.0+k*4.0)+k; float f=abs(fract(q)-0.5)*2.0; return (0.11-k*0.024)*(0.25+h21(vec2(floor(q),k+5.0))*(1.0-f*0.75)); }`;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat(`varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*viewMatrix*vec4(position*400.0+cameraPosition,1.0); gl_Position=p.xyww; }`, g.sky + `uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uFar; uniform vec3 uFarB; uniform float uShape; uniform float uShapeB; uniform float uMixS; uniform float uHeight; varying vec3 vD; ` + far + g.far + `
+` + g.heaven + `
+void main(){ vec3 d=normalize(vD); float az=atan(d.x,d.z), s=pow(max(dot(d,normalize(uSunW)),0.0),4.0); vec3 hz=mix(uFogA,uFogB,s*(1.0-uDark)); vec3 c=mix(hz,uTop,smoothstep(0.02,0.30,d.y)); c=mix(c,uMid,smoothstep(0.28,0.95,d.y)); float px=fwidth(d.y)+0.0005, sd=acos(clamp(dot(d,normalize(uSunW)),-1.0,1.0)); c=heaven(c,d,az,px,sd,hz);
   float low=uHeight*0.0007; for(int i=0;i<3;i++){ float k=float(i), h=mix(shape(uShape,az,k),shape(uShapeB,az,k),uMixS)-low*(3.0-k)*0.33; float e=d.y-h; vec3 f=mix(mix(uFar,uFarB,uMixS),hz,0.78-k*0.19); c=mix(c,f,1.0-smoothstep(-px,px,e)); }
   float below=smoothstep(0.0,-0.05-low,d.y+low); c=mix(c,hz,below*0.9); c=mix(c,uFogA,uDark*0.97); gl_FragColor=vec4(paper(c,vec2(az*2.2,d.y*2.6)),1.0); }`, {}, { side: THREE.BackSide, depthWrite: false })); sky.renderOrder = -5; sky.frustumCulled = false;
   // rope: a tube along the points the shell works out
@@ -1332,8 +1335,9 @@ void main(){ vec3 d=normalize(vD); float az=atan(d.x,d.z), s=pow(max(dot(d,norma
   // the figure
   const heroM = [], hero = J => { if (S.hero) return S.hero(J, { ...T, piece, heroM }); const add = (j, w, h, d, y, col) => { const m = new THREE.Mesh(new Cut().add(bar(w, h, d), C(col), mx([0, y, 0])).geo, piece({ self: true, near: true })); m.frustumCulled = false; J[j].add(m); heroM.push(m); }; add('hips', 0.42, 0.24, 0.26, 0, '#7c8288'); add('torso', 0.5, 0.6, 0.3, 0.3, '#a8adb2'); add('head', 0.36, 0.4, 0.36, 0.25, '#c4c8cc'); for (const s of ['L', 'R']) { add('arm' + s, 0.15, 0.36, 0.15, -0.17, '#8d9399'); add('elbow' + s, 0.13, 0.42, 0.13, -0.2, '#b4b9bd'); add('leg' + s, 0.19, 0.4, 0.19, -0.18, '#7c8288'); add('knee' + s, 0.16, 0.5, 0.2, -0.24, '#a8adb2'); } };
   let dim = 0; const lights = () => { U.uDark.value = dim; }; rope.onBeforeRender = () => { lights(); rope.material.uniformsNeedUpdate = true; };
+  const areas = new Map(), dyed = (v, role) => typeof v === 'string' && v[0] === '#' ? '#' + S.recolor(role, C(v), C).getHexString() : Array.isArray(v) ? v.map(q => dyed(q, role)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, dyed(q, role)])) : v, area = l => { if (!S.recolor) return l; let q = areas.get(l); if (!q) areas.set(l, q = Object.fromEntries(Object.entries(l).map(([k, v]) => [k, dyed(v, k)]))); return q; }; // an area's colours, as this style sees them
   const palette = new Map(), col = h => { let q = palette.get(h); if (!q) palette.set(h, q = C(h)); return q; }, fixed = { break: '#e02c20', bouncy: '#e8487f', goal: '#f2b632', train: '#c7a13a', load: '#c98a2e', post: '#8a7a66', air: '#d9962c', ...S.fixed };
-  return { id: S.id, name: S.name, U, slots, sky, rope, drawRope, hero(J) { heroM.length = 0; hero(J); for (const m of heroM) m.onBeforeRender = () => { lights(); m.material.uniformsNeedUpdate = true; }; }, heroM, tools: T, piece, KIND, ropeColor: (a, b) => { const u = rope.material.uniforms; u.uRa.value = C(a); u.uRb.value = C(b); }, ropeGo: v => { rope.material.uniforms.uGo.value = v; }, inside: v => { dim = v; }, glowHero: v => { for (const m of heroM) m.material.uniforms.uGlow.value = v; },
+  return { id: S.id, name: S.name, area, goalSize: S.goalSize, postColor: S.postColor, pointColor: S.pointColor, U, slots, sky, rope, drawRope, hero(J) { heroM.length = 0; hero(J); for (const m of heroM) m.onBeforeRender = () => { lights(); m.material.uniformsNeedUpdate = true; }; }, heroM, tools: T, piece, KIND, ropeColor: (a, b) => { const u = rope.material.uniforms; u.uRa.value = C(a); u.uRb.value = C(b); }, ropeGo: v => { rope.material.uniforms.uGo.value = v; }, inside: v => { dim = v; }, glowHero: v => { for (const m of heroM) m.material.uniforms.uGlow.value = v; },
     color(s, look, out) { const f = fixed[s.kind], list = look[s.kind] || (s.kind === 'rock' || s.kind === 'stone' || s.kind === 'cave' || s.kind === 'caveroof' || s.kind === 'tooth' || s.land ? look.rock : look.tones); out.copy(col(f || list[(s.tone || 0) % list.length])); if (S.tint) S.tint(out, s, look, C); return out; },
     kind: s => s.land ? KIND.rock : KIND[s.kind] || 1, look(l) { return { a: C(l.haze[0]), b: C(l.haze[1]), top: C(l.sky[0]), mid: C(l.sky[1]), far: C(l.far.color), shape: l.far.shape, ...(S.sky ? S.sky(l, C) : {}) }; }, tick: S.tick || (() => {}) };
 }
@@ -1346,11 +1350,50 @@ function kit(THREE) { const meta = {"stride":24,"meshes":{"tree":{"v":0,"nv":66,
   for (const name in meta.meshes) { const m = meta.meshes[name], P3 = [], N3 = [], C3 = [], g = new THREE.BufferGeometry(), ix = []; for (let i = 0; i < m.nv; i++) { const b = m.v + i * st; for (let q = 0; q < 3; q++) { P3.push(d.getInt16(b + q * 2, true) * m.ps / 32767 + d.getInt16(b + 8 + q * 2, true) * m.os / 32767); N3.push(d.getInt8(b + 16 + q) / 127); C3.push(d.getUint8(b + 20 + q) / 255); } } for (let i = 0; i < m.ni; i++) ix.push(d.getUint16(m.i + i * 2, true));
     g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(new Float32Array(m.nv).fill(name[0] === 'j' ? 0.12 : 0), 1)); g.setIndex(ix); out[name] = g; } return out; }
 return { GRAIN, kit }; })();
-/* clean/styles/cardboard.mjs */ const $37 = (() => { const { makeStyle } = $35; const { GRAIN, kit } = $36;
+/* clean/styles/forms.mjs */ const $37 = (() => { const { GRAIN, kit } = $36;
+// What the four painted styles share: the forms of every kind of thing (layers of rock, bricks, ribs, bark, plates, windows), a noise picture, gears and the runner. A style only says what it is made of.
+
+let parts = null, tex = null;
+function noise(THREE) { if (tex) return tex; tex = new THREE.Texture(); const i = new Image(); i.onload = () => { tex.needsUpdate = true; }; i.src = GRAIN; tex.image = i; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4; return tex; }
+const runner = (J, { THREE, piece, heroM }) => { parts ||= kit(THREE); for (const j of ['hips', 'torso', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR']) { const m = new THREE.Mesh(parts['j_' + j], piece({ self: true, near: true })); m.frustumCulled = false; J[j].add(m); heroM.push(m); } };
+function gear(T, rim, hub, n = 12) { const { THREE, Cut, C, bar, mx } = T, a = new Cut(), b = C(rim), d = C(hub), flat = mx([0, 0, 0], [Math.PI / 2, 0, 0]); a.add(new THREE.CylinderGeometry(0.84, 0.84, 0.16, 24), b, flat); a.add(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 12), d, flat); a.add(new THREE.TorusGeometry(0.58, 0.05, 6, 24), d, mx([0, 0, 0.08])); for (let i = 0; i < n; i++) { const w = i / n * Math.PI * 2; a.add(bar(0.2, 0.2, 0.16), b, mx([Math.cos(w) * 0.92, Math.sin(w) * 0.92, 0], [0, 0, w])); } return a.geo; }
+function hoop(T, a, b, n = 16) { const { Cut, C, bar, mx } = T, g = new Cut(); for (let i = 0; i < n; i++) { const w = i / n * Math.PI * 2; g.add(bar(72 / n, 0.9, 0.5), C(i % 2 ? a : b), mx([Math.cos(w) * 12, Math.sin(w) * 12, 0], [0, 0, w + Math.PI / 2])); } return g.geo; }
+const NOISE = `uniform sampler2D uG;
+float nz(vec2 p){ return texture2D(uG,p).r-0.5; }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y); }
+float fbm(vec2 p){ return vn(p)*0.5+vn(p*2.1+7.0)*0.27+vn(p*4.3+3.0)*0.15+vn(p*8.7)*0.08; }
+`;
+// forms: x how deep a groove is here, y how light or dark this one stone or plate is (-0.5 to 0.5), z what stands out or is inlaid. rooms: x is a window, y how far in you look, z which room it is
+const FORMS = `float bx(vec2 p, vec2 h){ vec2 d=abs(p)-h; return max(d.x,d.y); }
+vec3 forms(vec2 uv, vec2 wh, float side, float kind, float seed, float px){ vec3 f=vec3(0.0); float fade=1.0-clamp(px*0.8,0.0,1.0);
+  if(kind>4.5&&kind<5.5){ if(side>0.5){ float t=uv.y+sin(uv.x*0.11+seed*30.0)*1.6+sin(uv.x*0.37+seed*9.0)*0.5, b=mod(t,7.0); f=vec3(ln(b-0.4,0.3,px),h21(vec2(floor(t/7.0),seed*13.0))-0.5,ln(b-1.0,0.2,px)); } }
+  else if(kind>5.5&&kind<7.5||kind>9.5&&kind<10.5){ float t=min(wh.x,wh.y); if(t<3.4&&side>0.5){ vec2 q=wh.x<wh.y?uv.yx:uv; float w=abs(q.y-t*0.5-sin(q.x*6.2832/(t*0.9))*t*0.30); f.x=(1.0-max(1.0-smoothstep(t*0.10,t*0.16+px,w),step(t*0.38,abs(q.y-t*0.5))))*(1.0-clamp(px/t*2.0-0.2,0.0,0.6)); } }
+  else if(kind>11.5&&kind<12.5){ if(side>0.5){ float w=abs(fract(uv.x*0.55)-0.5)*2.0; f.x=max(mix(0.6*smoothstep(0.35,0.65,w),0.3,clamp(px*0.9,0.0,1.0)),ln(mod(uv.y,9.0)-0.15,0.18,px)); f.z=max(ln(uv.x-0.7,0.35,px),ln(wh.x-uv.x-0.7,0.35,px)); } }
+  else if(kind>12.5&&kind<13.5){ if(side>0.5){ f.x=ln(mod(uv.y,3.0)-0.1,0.12,px)*0.7; vec2 q=vec2(mod(uv.x,11.0)-5.5,uv.y-wh.y+8.0); f.z=max(ln(uv.y-wh.y+3.2,0.6,px),1.0-smoothstep(-px,px,abs(length(q)-0.95)-0.22)); f.x=max(f.x,1.0-smoothstep(-px,px,length(q)-0.75)); } }
+  else if(kind>13.5&&kind<14.5){ float id=floor(uv.y/5.0), x=uv.x+mod(id,2.0)*4.0; if(side>0.5){ f.x=max(ln(mod(uv.y,5.0)-0.15,0.16,px),ln(mod(x,8.0)-0.15,0.16,px)); f.y=h21(vec2(id,floor(x/8.0)+seed*9.0))-0.5; if(wh.x>9.0&&h21(vec2(seed,6.1))>0.4){ vec2 q=vec2(abs(mod(uv.x,16.0)-8.0),mod(uv.y,25.0)-12.5); float d=min(abs(bx(q,vec2(4.2,4.2))+0.5)-0.45,abs(bx(q,vec2(1.6,1.6))+0.3)-0.4); f.z=1.0-smoothstep(-px,px,d); } } }
+  else if(kind>14.5&&kind<15.5){ float a=uv.x*0.8+uv.y*0.45+sin(uv.y*0.21+seed*9.0)*3.0, b=uv.x*0.5-uv.y*0.7+seed*20.0; f.z=(ln(mod(a,13.0)-6.5,0.16,px)+ln(mod(b,17.0)-8.0,0.12,px))*0.6; f.y=(h21(floor(vec2(a/13.0,b/17.0)))-0.5)*0.8; }
+  else if(kind>15.5&&kind<16.5){ if(side>0.5){ float w=abs(fract(uv.x*0.45+sin(uv.y*0.25+seed*7.0)*0.18)-0.5); f.x=(1.0-smoothstep(0.05,0.18,w))*fade*0.8; } }
+  else if(kind>16.5&&kind<17.5){ vec2 q=uv/3.4; float iy=floor(q.y), o=mod(iy,2.0)*0.5; vec2 p=vec2(fract(q.x+o)-0.5,fract(q.y)-0.5); f.x=smoothstep(-0.10,0.02,length(p*vec2(1.0,1.3))-0.46)*fade; f.y=h21(vec2(floor(q.x+o),iy)+seed*50.0)-0.5; }
+  else if(kind>17.5&&kind<18.5){ float m=min(min(uv.x,wh.x-uv.x),min(uv.y,wh.y-uv.y)); vec2 q=vec2(mod(uv.x,3.0)-1.5,mod(uv.y,3.0)-1.5); f.x=max(ln(mod(uv.y,15.0)-7.5,0.14,px),ln(mod(uv.x,18.0)-9.0,0.14,px)); f.z=max(ln(m-0.9,0.4,px),(1.0-smoothstep(-px,px,length(q)-0.24))*step(m,2.6)*fade); f.y=(h21(floor(uv/vec2(18.0,15.0)+0.5)+seed*7.0)-0.5)*0.6; }
+  else if(kind>18.5&&kind<19.5){ vec2 q=uv/2.6, id=floor(q); float d=length(fract(q)-0.5-0.22*(vec2(h21(id+seed),h21(id+7.0+seed))-0.5))-0.26*h21(id+3.0); f.z=(1.0-smoothstep(-0.08,0.08,d))*fade; f.y=(h21(id*1.3+seed)-0.5)*0.4*fade; }
+  else if(kind>19.5&&kind<20.5) f.x=ln(mod(uv.y+sin(uv.x*0.6)*0.6,6.0)-3.0,0.2,px)*0.5;
+  return f; }
+float gaps(vec2 p, vec2 wh, float k, float seed, out vec2 id){ id=vec2(0.0); if(k<0.5) return 9.0;
+  if(k<1.5){ float y=p.y-5.0; if(y<0.0||y>floor((wh.y-8.0)/9.0)*9.0) return 9.0; id=vec2(floor(p.x/6.0),floor(y/9.0)); return bx(vec2(p.x-wh.x*0.5,mod(y,9.0)-4.5),vec2(wh.x*0.5-2.4,1.3)); }
+  if(k<2.5){ vec2 n=vec2(max(2.0,floor(wh.x/6.5)),floor((wh.y-9.0)/8.0)), cs=vec2(wh.x/n.x,8.0), q=vec2(p.x,p.y-6.0); if(q.y<0.0||q.y>n.y*8.0) return 9.0; id=floor(q/cs); if(h21(id+seed*91.0)>0.72) return 9.0; return bx(mod(q,cs)-cs*0.5,vec2(1.45,1.8)); }
+  if(p.y>wh.y-6.0||p.y<4.0) return 9.0; float c=wh.x/3.0; id=vec2(floor(p.x/c),floor((p.y-4.0)/24.0)); return bx(vec2(mod(p.x,c)-c*0.5,mod(p.y-4.0,24.0)-12.0),vec2(1.1,10.2)); }
+vec3 rooms(vec2 uv, vec2 wh, float side, float kind, float seed, float px, vec3 view){ if(side<0.5||!(kind<4.5||kind>7.5&&kind<8.5)||wh.y<12.0||wh.x<6.0) return vec3(0.0); float r=h21(vec2(seed*5.0,8.0)), k=kind>3.5&&kind<4.5?3.0:r<0.28?0.0:r<0.55?1.0:r<0.84?2.0:3.0; vec2 id, i2; float m=1.0-smoothstep(-px*0.7,px*0.7,gaps(uv,wh,k,seed,id)); if(m<=0.0) return vec3(0.0);
+  vec2 q=uv-view.xy/max(view.z,abs(view.x)*0.3+abs(view.y)*0.3+0.001)*0.7; return vec3(m,1.0-smoothstep(-0.05-px,0.05+px,gaps(q,wh,k,seed,i2)),h21(id*1.7+seed*37.0)); }
+// what breaks and what bounces looks the same in every style: a cross with a pale line through it, and a pale diamond
+vec3 marked(vec3 c, vec2 uv, vec2 wh, float side, float kind, float px){ if(kind>8.5&&kind<9.5){ float s=min(abs(uv.x-wh.x*0.5),abs(mod(uv.y,17.0)-8.5)); c*=1.0-0.35*(1.0-smoothstep(0.2,0.7,s)); c=mix(c,vec3(0.97,0.92,0.80),ln(s,0.2,px)); } else if(kind>9.5&&kind<10.5&&side<0.5) c=mix(c,vec3(0.98,0.90,0.86),ln(abs(uv.x-wh.x*0.5)-abs(uv.y-wh.y*0.5)*0.7,0.55,px)); return c; }
+float rim(vec2 uv, vec2 wh){ return min(min(uv.x,wh.x-uv.x),min(uv.y,wh.y-uv.y)); }
+`;
+return { noise, runner, gear, hoop, NOISE, FORMS }; })();
+/* clean/styles/cardboard.mjs */ const $38 = (() => { const { makeStyle } = $35; const { kit } = $36; const { noise, runner } = $37;
 // Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
- 
+  
 function cardboard(K) {
-  const { THREE } = K, tex = new THREE.Texture(), img = new Image(); img.onload = () => { tex.needsUpdate = true; }; img.src = GRAIN; tex.image = img; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4; const KIT = kit(THREE);
+  const { THREE } = K, tex = noise(THREE), KIT = kit(THREE);
   return makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
     glsl: {
       lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.02,0.42,dot(n,normalize(vec3(0.40,0.86,-0.32)))); vec3 a=mix(vec3(0.34,0.27,0.24),vec3(0.42,0.52,0.60),n.y*0.5+0.5)+vec3(0.20,0.11,0.05)*max(0.0,-n.x); a=mix(a,vec3(0.52,0.42,0.33)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.05+vec3(1.62,1.40,1.06)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.5)); }`,
@@ -1389,16 +1432,106 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
       wheel: (() => { const a = new Cut(), b = C('#c08a4a'), d = C('#7f5a3c'); a.add(new THREE.CylinderGeometry(0.84, 0.84, 0.16, 24), b, mx([0, 0, 0], [Math.PI / 2, 0, 0])); a.add(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 12), d, mx([0, 0, 0], [Math.PI / 2, 0, 0])); a.add(new THREE.TorusGeometry(0.58, 0.05, 6, 24), d, mx([0, 0, 0.08])); for (let i = 0; i < 12; i++) { const w = i / 12 * Math.PI * 2; a.add(bar(0.2, 0.2, 0.16), b, mx([Math.cos(w) * 0.92, Math.sin(w) * 0.92, 0], [0, 0, w])); } return a.geo; })(),
       goal: KIT.lm_clock
     }),
-    hero(J, { THREE: T3, piece, heroM }) { for (const j of ['hips', 'torso', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR']) { const m = new THREE.Mesh(KIT['j_' + j], piece({ self: true, near: true })); m.frustumCulled = false; J[j].add(m); heroM.push(m); } }
+    hero: runner
   });
 }
 return { cardboard }; })();
-/* clean/styles/index.mjs */ const $38 = (() => { const { grey } = $35; const { cardboard } = $37;
-// All styles there are. Each is made when it is first picked.
+/* clean/styles/concrete.mjs */ const $39 = (() => { const { makeStyle } = $35; const { FORMS, NOISE, gear, hoop, noise, runner } = $37;
+// Concrete. Heavy cast blocks with the marks of the boards they were poured in, rain stains, deep windows and rusty iron, under a wide grey sky.
  
-const STYLES = { cardboard: { name: 'Cardboard', make: cardboard }, grey: { name: 'Grey boxes', make: grey } };
+const concrete = K => makeStyle(K, { id: 'concrete', name: 'Concrete', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
+  recolor(role, c, C) { const h = {}; c.getHSL(h); if (role === 'haze') return c.setHSL(h.h, h.s * 0.38, Math.min(0.80, h.l * 0.98)); if (role === 'sky') return c.setHSL(h.h, h.s * 0.42, h.l * 0.92 + 0.08); if (role === 'land') return c.setHSL(h.h, h.s * 0.3, h.l * 0.62 + 0.10).lerp(C('#77716a'), 0.4); if (role === 'line') return c.lerp(C('#d9d2c4'), 0.6); if (role === 'leaves') return c.setHSL(h.h, h.s * 0.55, h.l * 0.8); if (role === 'far') return c.setHSL(h.h, h.s * 0.3, h.l * 0.85); return c.setHSL(h.h, h.s * 0.42, 0.30 + h.l * 0.52).lerp(C('#aaa195'), 0.42); },
+  glsl: {
+    lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.08,0.75,dot(n,normalize(vec3(0.42,0.80,-0.40)))); vec3 a=mix(vec3(0.27,0.26,0.27),vec3(0.55,0.60,0.66),n.y*0.5+0.5)+0.05*n.x; a=mix(a,vec3(0.66,0.62,0.56)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.12+vec3(1.62,1.50,1.32)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.5)); }`,
+    box: FORMS + `vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float px, vec3 view){ float side=1.0-step(0.5,an.y), fade=1.0-clamp(px*1.6,0.0,1.0); vec2 su=uv+seed*17.0; float fine=nz(su/3.1)*fade, blot=nz(su.yx/43.0); vec3 c=c0*(1.0+fine*0.34+blot*0.42), f=forms(uv,wh,side,kind,seed,px); bool poured=kind<5.5||kind>7.5&&kind<8.5||kind>13.5&&kind<14.5;
+  if(poured&&side>0.5){ float b=uv.y/0.75, id=floor(b); c*=1.0+(h21(vec2(id,seed*9.0))-0.5)*0.13*(1.0-clamp(px*0.5,0.0,1.0)); c*=1.0-0.16*ln(fract(b)*0.75,0.035,px); if(kind<4.5){ vec2 p=vec2(12.0,9.0), q=mod(uv,p); c*=1.0-0.34*max(ln(q.x-0.1,0.09,px),ln(q.y-0.1,0.09,px)); vec2 h=abs(q-p*0.5)-vec2(3.6,2.4); c*=1.0-0.45*(1.0-smoothstep(-px,px,length(h)-0.17))*fade; }
+    float s=nz(vec2(uv.x/13.0+seed*3.0,uv.y/160.0))+nz(vec2(uv.x/5.0,uv.y/90.0+seed))*0.5; c*=1.0-0.42*smoothstep(0.02,0.34,s)*smoothstep(wh.y*0.15,wh.y,uv.y); c=mix(c,vec3(0.45,0.27,0.17),smoothstep(0.20,0.42,nz(vec2(uv.x/7.0+seed*5.0,uv.y/120.0)))*0.45); }
+  c*=1.0+f.y*0.26; c*=1.0-0.46*f.x; c=mix(c,kind>16.5&&kind<17.5?c:c0*1.25+0.05,f.z*0.7); float e=rim(uv,wh); c=mix(c,c0*1.18+0.06,(1.0-smoothstep(0.08,0.20+0.2*clamp(blot+fine+0.3,0.0,1.0)+px,e))*0.6); if(side<0.5&&poured) c*=0.93+0.16*blot;
+  vec3 w=rooms(uv,wh,side,kind,seed,px,view); c=mix(c,mix(c0*0.52,mix(vec3(0.07,0.08,0.09),vec3(0.36,0.42,0.46),step(0.78,w.z)*0.8),w.y),w.x); return marked(c,uv,wh,side,kind,px); }`,
+    land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ float p=max(px.x,px.y), b=nz(g.yx/47.0), f=nz(g/3.3)*(1.0-clamp(p,0.0,1.0)); vec2 q=abs(fract(g/vec2(22.0,24.0)+0.5)-0.5)*vec2(22.0,24.0), s=abs(fract(g/vec2(5.5,6.0)+0.5)-0.5)*vec2(5.5,6.0); c*=1.0+b*0.5+f*0.3; c*=1.0-0.14*max(ln(s.x,0.06,px.x),ln(s.y,0.06,px.y)); float dash=mix(step(0.4,fract(g.y/8.0)),0.6,clamp(px.y*0.2,0.0,1.0)); c=mix(c,line,ln(q.x,0.24,px.x)*dash*0.65); return c*(1.0-0.22*ln(q.y,0.3,px.y)); }`,
+    water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float w=sin(g.y*0.22+sin(g.x*0.17+uTime*0.3)*1.7-uTime*1.1)*sin(g.x*0.31-g.y*0.07); c=mix(c,vec3(0.30,0.34,0.35),0.55); return mix(c*0.6,c*(1.0+0.16*w*(1.0-clamp(px.y*0.3,0.0,1.0))),smoothstep(0.0,2.0,edge)); }`,
+    piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ vec2 q=abs(n.y)>0.6?o.xz:abs(n.x)>0.6?o.zy:o.xy; return c*(1.0+nz(q*0.4)*0.3*(1.0-g)); }`,
+    heaven: `vec3 heaven(vec3 c, vec3 d, float az, float px, float sd, vec3 hz){ float up=max(d.y,0.0); vec2 p=d.xz/(up+0.22)*1.3+vec2(uTime*0.006,0.0); float n=fbm(p), m=fbm(p*1.0+vec2(0.12,0.05)); vec3 w=mix(c*0.80,vec3(0.95,0.94,0.91),clamp(0.5+(n-m)*3.2+(n-0.5)*0.7,0.0,1.0)); c=mix(c,w,smoothstep(0.03,0.22,d.y)*smoothstep(0.34,0.56,n)*0.85*(1.0-uDark)); return c+vec3(0.20,0.18,0.14)*(exp(-sd*5.0)+0.6*(1.0-smoothstep(0.05,0.09,sd)))*(1.0-uDark); }`
+  }, fixed: { post: '#7d766d', load: '#b8862f' }, postColor: '#7d766d', pointColor: '#e8331f',
+  shapes: T => { const { THREE, Cut, C, mx, bar } = T, R = C('#e8331f'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.95, 0.27, 8, 20), R).add(bar(0.5, 0.9, 0.5), C('#f3ead8'), mx([0, 1.2, 0])).geo, wheel: gear(T, '#8d8579', '#7c4a30'), ring: hoop(T, '#e9e2d4', '#c5562f'), goal: new Cut().add(bar(5, 14, 5), C('#cfc6b6'), mx([0, 7, 0])).add(bar(6.4, 1.2, 6.4), C('#b8321c'), mx([0, 11, 0])).add(new THREE.CylinderGeometry(3.4, 3.4, 1.2, 24), C('#f2b632'), mx([0, 17.2, 0], [Math.PI / 2, 0, 0])).geo }; }, hero: runner });
+return { concrete }; })();
+/* clean/styles/giants.mjs */ const $40 = (() => { const { makeStyle } = $35; const { FORMS, NOISE, gear, hoop, noise, runner } = $37;
+// Stone giants. A world someone huge has carved: mossy blocks with beaded borders and sleeping faces, gold set into the stone, giants on the horizon, low warm sun.
+ 
+const giants = K => makeStyle(K, { id: 'giants', name: 'Stone giants', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
+  recolor(role, c, C) { const h = {}; c.getHSL(h); if (role === 'haze') return c.lerp(C('#dcd2a0'), 0.42); if (role === 'sky') return c.lerp(C('#6fa093'), 0.32); if (role === 'land') return c.lerp(C('#6d8450'), h.l > 0.75 ? 0.3 : 0.55); if (role === 'line') return c.lerp(C('#a59a6c'), 0.55); if (role === 'leaves') return c.setHSL(h.h, Math.min(1, h.s * 1.05), h.l * 0.86); if (role === 'far') return c.lerp(C('#8a9a78'), 0.5); return c.setHSL(h.h, h.s * 0.62, 0.24 + h.l * 0.56).lerp(C('#a8a488'), 0.36); },
+  glsl: {
+    lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.02,0.50,dot(n,normalize(vec3(0.52,0.66,-0.42)))); vec3 a=mix(vec3(0.25,0.26,0.20),vec3(0.42,0.54,0.52),n.y*0.5+0.5)+vec3(0.10,0.08,0.02)*max(0.0,n.x); a=mix(a,vec3(0.50,0.46,0.34)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.10+vec3(1.85,1.50,1.00)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.45)); }`,
+    box: FORMS + `float face(vec2 p){ p.x=abs(p.x); float brow=abs(p.y-1.35-p.x*0.10+p.x*p.x*0.06)-0.20; brow=max(brow,p.x-2.5); float eye=abs(length(vec2(p.x-1.35,(p.y-1.05)*1.0))-0.85)-0.13; eye=max(eye,p.y-0.72); float nose=max(abs(p.x-0.28-max(0.0,-p.y+0.2)*0.24)-0.11,max(p.y-1.3,-p.y-1.0)); float tip=max(abs(p.y+1.02)-0.12,p.x-0.62); float lip=max(abs(p.y+1.95+p.x*p.x*0.10)-0.14,p.x-1.15), lip2=max(abs(p.y+2.35+0.25-p.x*p.x*0.18)-0.12,p.x-0.85); return min(min(min(brow,eye),min(nose,tip)),min(lip,lip2)); }
+vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float px, vec3 view){ float side=1.0-step(0.5,an.y), fade=1.0-clamp(px*1.6,0.0,1.0); vec2 su=uv+seed*17.0; float fine=nz(su/3.7)*fade, blot=nz(su.yx/39.0), big=vn(su/9.0); vec3 c=c0*(1.0+fine*0.42+blot*0.40), f=forms(uv,wh,side,kind,seed,px), moss=vec3(0.36,0.46,0.20)*(1.0+blot*0.7+fine*0.5); bool stone=kind<5.5||kind>7.5&&kind<8.5; float e=rim(uv,wh);
+  if(stone&&kind<4.5&&side>0.5){ float id=floor(uv.y/6.0), x=uv.x+mod(id,2.0)*5.0+h21(vec2(id,seed))*3.0; f.x=max(ln(mod(uv.y,6.0)-0.15,0.14,px),ln(mod(x,10.0)-0.15,0.14,px)); f.y=h21(vec2(id,floor(x/10.0)+seed*9.0))-0.5;
+    if(wh.x>13.0&&wh.y>22.0){ vec2 q=vec2(uv.x-wh.x*0.5,uv.y-wh.y*0.62); float s=min(wh.x*0.13,wh.y*0.085), in1=step(max(abs(q.x)/2.7,abs(q.y)/3.2),s); if(h21(vec2(seed,4.4))>0.35){ f.x*=1.0-in1; f.y*=1.0-in1; float d=face(q/s)*s; c*=1.0-0.52*(1.0-smoothstep(-px,px,d)); c=mix(c,c0*1.25,(1.0-smoothstep(-px,px,face((q+vec2(0.0,0.35))/s)*s))*smoothstep(-px,px,d)*0.6); } }
+    if(wh.x>5.0&&wh.y>9.0){ float t=wh.y-uv.y-2.6; c*=1.0-0.35*max(ln(t+1.5,0.16,px),ln(t-1.5,0.16,px)); float r=length(vec2(mod(uv.x,2.2)-1.1,t))-0.72; c=mix(c,c0*1.22,(1.0-smoothstep(-px,px,r))*fade); if(h21(vec2(seed,9.7))>0.55) c=mix(c,vec3(0.93,0.67,0.20),(1.0-smoothstep(-px,px,r+0.30))*0.9); } }
+  c*=1.0+f.y*0.30; c*=1.0-0.48*f.x; c=mix(c,kind>13.5&&kind<14.5||kind>17.5&&kind<18.5?mix(c0*0.6,vec3(0.90,0.66,0.24),0.45):c0*1.22,f.z*0.75); c=mix(c,c0*1.2+0.03,(1.0-smoothstep(0.15,0.5+px,e))*0.5);
+  bool grown=stone||kind>13.5&&kind<14.5||kind>19.5; if(grown){ float m=side>0.5?smoothstep(0.0,5.5,uv.y-wh.y+1.2+big*6.0):smoothstep(0.30,0.56,big+blot*0.5); c=mix(c,moss,m*(side>0.5?0.80:0.62)); if(side>0.5) c=mix(c,moss*0.8,(1.0-smoothstep(0.0,6.0*big+0.5,uv.y))*0.7); }
+  vec3 w=rooms(uv,wh,side,kind,seed,px,view); if(wh.x>13.0&&wh.y>22.0&&h21(vec2(seed,4.4))>0.35) w.x=0.0; c=mix(c,mix(c0*0.5,vec3(0.10,0.10,0.07),w.y),w.x); return marked(c,uv,wh,side,kind,px); }`,
+    land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ float p=max(px.x,px.y), b=nz(g.yx/47.0), f=nz(g/2.9)*(1.0-clamp(p,0.0,1.0)), m=vn(g/13.0); vec2 q=g/vec2(11.0,12.0); q.x+=mod(floor(q.y),2.0)*0.5; vec2 e=(0.5-abs(fract(q)-0.5))*vec2(11.0,12.0); float slab=step(0.46,m+(h21(floor(q))-0.5)*0.5); c*=1.0+b*0.5+f*0.5; vec3 s=line*(0.92+0.2*h21(floor(q)+3.0)+b*0.4+f*0.3); s=mix(s,c*0.75,max(ln(e.x-0.1,0.22,px.x),ln(e.y-0.1,0.22,px.y))); return mix(c,s,slab*0.7*(1.0-clamp(p*0.12,0.0,0.6))); }`,
+    water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float n=vn(vec2(g.x*0.25,g.y*0.10-uTime*0.7))+vn(vec2(g.x*0.5,g.y*0.2-uTime*1.1))*0.5; c=mix(c,vec3(0.20,0.46,0.42),0.5); c*=0.85+0.3*n; return mix(vec3(0.80,0.88,0.74),c,smoothstep(0.1,1.8,edge)); }`,
+    piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ vec2 q=abs(n.y)>0.6?o.xz:abs(n.x)>0.6?o.zy:o.xy; return c*(1.0+nz(q*0.5)*0.35*(1.0-g)); }`,
+    heaven: `vec3 heaven(vec3 c, vec3 d, float az, float px, float sd, vec3 hz){ float n=fbm(vec2(az*2.2+uTime*0.004,d.y*9.0)); c=mix(c,vec3(1.0,0.95,0.80),smoothstep(0.52,0.74,n)*smoothstep(0.06,0.20,d.y)*(1.0-smoothstep(0.5,0.9,d.y))*0.7*(1.0-uDark)); c=mix(c,vec3(1.0,0.86,0.52),(exp(-sd*3.5)*0.45+(1.0-smoothstep(0.105-px,0.105+px,sd))*0.8)*(1.0-uDark)); return c; }`,
+    far: `float shape(float s,float az,float k){ float w=1.9+k*0.8, q=az*w+k*1.37+0.2, id=floor(q), x=abs(fract(q)-0.5)/w, t=h21(vec2(id,k*3.0+1.0)), z=(0.75+0.5*t)*(1.0-k*0.18), u=x/z; float body=u<0.085?0.115+0.018*sqrt(1.0-u*u/0.0073):u<0.115?0.115*(1.0-(u-0.085)*9.0):0.0, neck=step(u,0.018)*0.155, h=(u<0.036?0.172+sqrt(0.0013-u*u)*1.45:0.0), brow=step(u,0.042)*0.190; return max(max(max(body,neck),max(h,brow))*z*step(0.42,t),land1(s,az,k)*0.55); }` // heads and shoulders above the hills
+  }, fixed: { post: '#8d8a6c', load: '#b89040' }, postColor: '#9a9678', pointColor: '#f2481a',
+  shapes: T => { const { THREE, Cut, C, mx, bar } = T, G = C('#ffb51f'), P = C('#f2481a'), S = C('#c9c3a0'), E = C('#4a4d38'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.98, 0.30, 7, 12), P).add(new THREE.OctahedronGeometry(0.55), C('#ffd04a')).geo, wheel: gear(T, '#a9a383', '#c99a34', 10), ring: hoop(T, '#ffc64a', '#8f9c74', 12),
+    goal: new Cut().add(bar(12, 3, 9), S, mx([0, 1.5, 0])).add(bar(8.5, 11, 7), S, mx([0, 8.5, 0])).add(bar(9.6, 2, 8), G, mx([0, 15, 0])).add(bar(1.6, 4.2, 1.4), S, mx([0, 8, 3.9])).add(bar(2.2, 0.8, 0.5), E, mx([-2.3, 10, 3.6])).add(bar(2.2, 0.8, 0.5), E, mx([2.3, 10, 3.6])).add(bar(3.6, 0.7, 0.5), E, mx([0, 4.9, 3.6])).add(bar(1.6, 4.2, 1.4), S, mx([0, 8, -3.9])).add(bar(2.2, 0.8, 0.5), E, mx([-2.3, 10, -3.6])).add(bar(2.2, 0.8, 0.5), E, mx([2.3, 10, -3.6])).add(bar(3.6, 0.7, 0.5), E, mx([0, 4.9, -3.6])).geo }; }, hero: runner });
+return { giants }; })();
+/* clean/styles/lamplit.mjs */ const $41 = (() => { const { makeStyle } = $35; const { FORMS, NOISE, gear, hoop, noise, runner } = $37;
+// Lamplit. The same places after dark: moonlight from above, lamplight from the streets, windows with someone home, lanterns to grab.
+ 
+const lamplit = K => makeStyle(K, { id: 'lamplit', name: 'Lamplit', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
+  recolor(role, c, C) { const h = {}; c.getHSL(h); if (role === 'haze') return c.lerp(C('#2f6470'), 0.80).multiplyScalar(0.86); if (role === 'sky') return c.lerp(C('#143743'), 0.86).multiplyScalar(0.72); if (role === 'land') return c.lerp(C('#4d5a5c'), 0.62).multiplyScalar(0.80); if (role === 'line') return c.lerp(C('#c79a58'), 0.5); if (role === 'far') return c.lerp(C('#1c4550'), 0.82); return c.setHSL(h.h, Math.min(1, h.s * 0.85), 0.20 + h.l * 0.50).lerp(C('#5f7a80'), 0.26); },
+  glsl: { // colours above 1 shine by themselves
+    lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ vec3 e=max(c-1.0,0.0); c=min(c,1.0); float d=smoothstep(-0.02,0.55,dot(n,normalize(vec3(-0.40,0.80,-0.42)))); vec3 a=mix(vec3(0.20,0.25,0.31),vec3(0.42,0.56,0.68),n.y*0.5+0.5); a=mix(a,vec3(0.62,0.44,0.28)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; float low=(1.0-ao)*(1.0-uDark); vec3 r=c*(a*ao*1.15+vec3(0.62,0.80,0.98)*d*sun*mix(0.75,1.0,ao)+vec3(1.75,0.98,0.42)*low*(0.75-0.25*n.y))+e*e*1.1; return sqrt(1.0-exp(-r*1.5)); }`,
+    box: FORMS + `vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float px, vec3 view){ float side=1.0-step(0.5,an.y), fade=1.0-clamp(px*1.6,0.0,1.0); vec2 su=uv+seed*17.0; float fine=nz(su/3.3)*fade, blot=nz(su.yx/41.0); vec3 c=c0*(1.0+fine*0.30+blot*0.34), f=forms(uv,wh,side,kind,seed,px); float e=rim(uv,wh); vec3 lamp=vec3(1.95,1.42,0.72);
+  if(kind<4.5&&side>0.5){ float id=floor(uv.y/1.4), x=uv.x+mod(id,2.0)*1.6; c*=1.0-0.18*max(ln(mod(uv.y,1.4),0.05,px),ln(mod(x,3.2),0.05,px)); c*=1.0+(h21(vec2(id,floor(x/3.2))+seed*9.0)-0.5)*0.16*fade; if(wh.y>9.0){ float t=wh.y-uv.y; c=mix(c,c0*1.2,ln(t-1.5,0.4,px)); c*=1.0-0.35*ln(t-2.2,0.2,px); } }
+  c*=1.0+f.y*0.28; c*=1.0-0.46*f.x; c=mix(c,kind>12.5&&kind<13.5?lamp*0.9:kind>13.5&&kind<14.5?c0*0.55:c0*1.25,f.z*0.8);
+  if(kind>4.5&&kind<5.5||kind>13.5&&kind<16.5||kind>18.5){ vec2 g=uv/vec2(15.0,13.0), id=floor(g); float r=h21(id+seed*31.0); if(r>0.72&&side>0.5){ vec2 q=(fract(g)-0.5-0.25*(vec2(h21(id+3.0),h21(id+8.0))-0.5))*vec2(15.0,13.0); float l=length(q*vec2(1.0,0.8)); c=mix(c,lamp*1.05,1.0-smoothstep(0.42-px,0.42+px,l)); c+=vec3(0.50,0.27,0.09)*exp(-l*0.75)*step(0.42,l); } } // lanterns hung on the rock
+  if(kind>16.5&&kind<17.5){ vec2 q=uv/6.0, id=floor(q); float r=h21(id+seed*11.0); if(r>0.80){ float l=length((fract(q)-0.5)*6.0); c=mix(c,vec3(1.7,1.65,0.75),(1.0-smoothstep(0.2-px,0.2+px,l))*fade); c+=vec3(0.20,0.20,0.05)*exp(-l*1.5); } } // fireflies
+  c=mix(c,side<0.5?vec3(0.66,0.80,0.86):vec3(0.62,0.74,0.80),(1.0-smoothstep(0.06,0.20+px,e))*0.62); // moonlight on every edge, so a dark roof can still be read
+  vec3 w=rooms(uv,wh,side,kind,seed,px,view); if(w.x>0.0){ vec3 on=mix(vec3(2.1,1.42,0.62),vec3(1.8,1.62,1.02),fract(w.z*7.0)), off=vec3(0.07,0.12,0.15); c=mix(c,mix(c0*0.5+vec3(0.35,0.2,0.08)*step(0.42,w.z),w.z>0.42?on*(0.80+0.20*step(0.5,fract(uv.x*0.37+w.z*5.0))):off,w.y),w.x); } return marked(c,uv,wh,side,kind,px); }`,
+    land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ float p=max(px.x,px.y), b=nz(g.yx/47.0), f=nz(g/3.1)*(1.0-clamp(p,0.0,1.0)); vec2 q=abs(fract(g/vec2(22.0,24.0)+0.5)-0.5)*vec2(22.0,24.0), s=g/vec2(2.4,1.6); s.x+=mod(floor(s.y),2.0)*0.5; vec2 e=(0.5-abs(fract(s)-0.5))*vec2(2.4,1.6); c*=1.0+b*0.4+f*0.3; c*=1.0-0.22*max(ln(e.x,0.07,px.x),ln(e.y,0.07,px.y)); c=mix(c,line,max(ln(q.x,0.2,px.x),ln(q.y,0.2,px.y))*0.45); float l=length(q); return c+vec3(0.62,0.36,0.13)*exp(-l*0.42)*0.75+vec3(1.6,1.1,0.5)*(1.0-smoothstep(0.35,0.35+p+0.05,l))*(1.0-clamp(p*0.4,0.0,0.8)); }`,
+    water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float n=vn(vec2(g.x*0.4,g.y*0.12-uTime*0.6)); c=vec3(0.10,0.24,0.30)+c*0.15; float m=smoothstep(0.62,0.86,vn(vec2(g.x*0.9,g.y*0.35-uTime*0.8)))*(1.0-clamp(px.y*0.3,0.0,1.0)); c=c*(0.8+0.4*n)+vec3(0.50,0.52,0.42)*m*exp(-abs(g.x)*0.06); return mix(vec3(0.55,0.45,0.28),c,smoothstep(0.1,1.4,edge)); }`,
+    piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ return c; }`,
+    heaven: `vec3 heaven(vec3 c, vec3 d, float az, float px, float sd, vec3 hz){ float k=1.0-uDark; vec2 p=vec2(az*26.0*sqrt(max(0.0,1.0-d.y*d.y)),d.y*30.0), id=floor(p); vec2 q=fract(p)-0.5-0.6*(vec2(h21(id),h21(id+5.0))-0.5); float r=h21(id+11.0), l=length(q)/30.0; c+=vec3(0.85,0.90,0.80)*step(0.62,r)*(1.0-smoothstep(0.0012,0.0016+px,l))*smoothstep(0.10,0.30,d.y)*(0.35+0.65*fract(r*17.0))*k; float n=fbm(vec2(az*2.0+uTime*0.004,d.y*10.0)); c=mix(c,c*1.45+vec3(0.02,0.04,0.05),smoothstep(0.50,0.75,n)*smoothstep(0.05,0.2,d.y)*0.6*k); c+=vec3(0.30,0.36,0.32)*exp(-sd*5.0)*k; float m=1.0-smoothstep(0.072-px,0.072+px,sd); return mix(c,vec3(0.98,0.95,0.82)*(0.94+0.12*vn(d.xy*60.0)),m*k); }`
+  }, fixed: { post: '#4b5a60', load: '#c98a2e', break: '#f0402c', bouncy: '#f2559a' }, postColor: '#56666c', pointColor: '#ffbe4a',
+  shapes: T => { const { THREE, Cut, C, mx, bar } = T, L = C('#ffc24d'), D = C('#7a3d12'), cap = new THREE.CylinderGeometry(0.35, 0.95, 0.5, 8); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.CylinderGeometry(0.78, 0.62, 1.35, 8), L).add(cap, D, mx([0, 0.9, 0])).add(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 8), D, mx([0, -0.75, 0])).add(new THREE.TorusGeometry(0.34, 0.09, 6, 12), D, mx([0, 1.4, 0])).geo, wheel: gear(T, '#8f7340', '#d9a24a'), ring: hoop(T, '#ffd27a', '#2f7f8c'),
+    goal: new Cut().add(new THREE.CylinderGeometry(2.4, 3.8, 12, 12), C('#d8cbb0'), mx([0, 6, 0])).add(new THREE.CylinderGeometry(3.0, 3.15, 2.4, 12), C('#b4631b'), mx([0, 5.4, 0])).add(new THREE.CylinderGeometry(3.6, 3.6, 0.6, 12), C('#3a4a50'), mx([0, 12.3, 0])).add(new THREE.CylinderGeometry(2.0, 2.0, 3.4, 12), C('#ffdc7a'), mx([0, 14.2, 0])).add(new THREE.ConeGeometry(2.9, 2.6, 12), C('#b4631b'), mx([0, 17.2, 0])).geo }; }, hero: runner });
+return { lamplit }; })();
+/* clean/styles/habitat.mjs */ const $42 = (() => { const { makeStyle } = $35; const { FORMS, NOISE, gear, hoop, noise, runner } = $37;
+// Space habitat. The same places built inside a turning station: white panels, orange marks, lit strips, planted decks, and the land curving up over your head.
+ 
+const habitat = K => makeStyle(K, { id: 'habitat', name: 'Space habitat', uniforms: { uG: { value: noise(K.THREE) } }, head: NOISE,
+  recolor(role, c, C) { const h = {}; c.getHSL(h); if (role === 'haze') return c.lerp(C('#c6dcec'), 0.78); if (role === 'sky') return c.lerp(C('#4a7fb2'), 0.62); if (role === 'land') return c.lerp(C('#7f93a3'), 0.62); if (role === 'line') return c.lerp(C('#f2f6f8'), 0.6); if (role === 'leaves') return c.setHSL(h.h, Math.min(1, h.s * 1.1), h.l); if (role === 'far') return c.lerp(C('#8fabc2'), 0.7); return c.setHSL(h.h, h.s * 0.85, 0.50 + h.l * 0.42).lerp(C('#f4f8fa'), 0.52); },
+  glsl: {
+    lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ vec3 e=max(c-1.0,0.0); c=min(c,1.0); float d=smoothstep(-0.02,0.60,dot(n,normalize(vec3(0.38,0.84,-0.38)))); vec3 a=mix(vec3(0.36,0.41,0.49),vec3(0.56,0.67,0.79),n.y*0.5+0.5); a=mix(a,vec3(0.50,0.55,0.60)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.05+vec3(1.62,1.55,1.42)*d*sun*mix(0.75,1.0,ao))+e*e*1.2; return sqrt(1.0-exp(-r*1.4)); }`,
+    box: FORMS + `vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float px, vec3 view){ float side=1.0-step(0.5,an.y), fade=1.0-clamp(px*1.2,0.0,1.0); vec3 c=c0*(1.0+nz((uv+seed*17.0).yx/45.0)*0.10), f=forms(uv,wh,side,kind,seed,px); float e=rim(uv,wh), s1=h21(vec2(seed,2.2)); vec3 orange=vec3(0.92,0.38,0.08), dark=vec3(0.16,0.22,0.30), glow=vec3(1.45,1.75,1.95);
+  if(kind<5.5||kind>7.5&&kind<8.5){ vec2 n=max(floor(wh/vec2(kind>4.5?9.0:6.5,kind>4.5?7.0:5.0)),1.0), cs=wh/n, id=floor(uv/cs), q=mod(uv,cs); float g=min(min(q.x,cs.x-q.x),min(q.y,cs.y-q.y)), r=h21(id+seed*23.0); c*=1.0+(r-0.5)*0.12; c=mix(c,c*0.60,ln(g,0.10,px)); c=mix(c,min(c*1.16,1.0),ln(g-0.28,0.10,px)*fade*0.8);
+    if(r>0.90) c=mix(c,c0*0.72,1.0-smoothstep(-px,px,bx(q-cs*0.5,cs*0.30))); else if(r<0.06&&side>0.5) c=mix(c,orange,1.0-smoothstep(-px,px,bx(q-cs*0.5,vec2(cs.x*0.34,0.22))));
+    if(side>0.5&&kind<4.5&&wh.y>10.0){ float t=wh.y-uv.y; if(s1>0.35) c=mix(c,orange,ln(t-2.6,0.42,px)); if(s1<0.60) c=mix(c,glow,ln(t-1.2,0.20,px)); if(s1>0.72){ float b=abs(uv.x-wh.x*0.18)-0.7; c=mix(c,dark,(1.0-smoothstep(-px,px,b))*0.85); } }
+    if(side<0.5&&s1>0.55&&min(wh.x,wh.y)>9.0){ float l=length(uv-wh*0.5), R=min(wh.x,wh.y)*0.34; c=mix(c,orange,ln(l-R,0.28,px)); } }
+  c*=1.0+f.y*0.20*(kind<5.5?0.4:1.0); c*=1.0-0.42*f.x*(kind>4.5&&kind<5.5?0.5:1.0); c=mix(c,kind>12.5&&kind<13.5||kind>17.5&&kind<18.5?orange:kind>13.5&&kind<15.5?mix(c0,glow,0.7):min(c0*1.2,1.0),f.z*(kind>4.5&&kind<5.5?0.0:0.75)); c=mix(c,min(c0*1.15+0.05,1.0),(1.0-smoothstep(0.06,0.22+px,e))*0.75);
+  vec3 w=rooms(uv,wh,side,kind,seed,px,view); if(w.x>0.0){ vec3 gl=mix(vec3(0.11,0.24,0.38),vec3(0.32,0.52,0.68),clamp((uv.y*0.4+uv.x*0.25)-floor(uv.y*0.4+uv.x*0.25),0.0,1.0)*0.35); c=mix(c,mix(vec3(0.90,0.94,0.97),w.z>0.70?vec3(1.35,1.30,1.10):gl,w.y),w.x); } return marked(c,uv,wh,side,kind,px); }`,
+    land: `vec3 ground(vec3 c, vec3 line, vec2 g, vec2 px){ float p=max(px.x,px.y); vec2 cs=vec2(11.0,12.0), id=floor(g/cs), q=mod(g,cs), e=min(q,cs-q); float r=h21(id+4.0), m=min(e.x,e.y); c*=1.0+(r-0.5)*0.10+nz(g.yx/51.0)*0.16; vec3 green=vec3(0.36,0.55,0.30)*(1.0+nz(g/4.0)*0.5*(1.0-clamp(p,0.0,1.0))+nz(g.yx/23.0)*0.4); c=mix(c,green,step(0.66,r)*smoothstep(0.9-px.x,0.9+px.x,m)*0.9); c=mix(c,line,max(ln(e.x-0.7,0.16,px.x),ln(e.y-0.7,0.16,px.y))*step(0.66,r)*0.8); c*=1.0-0.30*max(ln(e.x,0.10,px.x),ln(e.y,0.10,px.y)); float s=abs(abs(g.x)-33.0); return mix(c,vec3(0.92,0.42,0.12),ln(s,0.3,px.x)*mix(step(0.35,fract(g.y/6.0)),0.65,clamp(px.y*0.3,0.0,1.0))*0.8); }`,
+    water: `vec3 water(vec3 c, vec2 g, vec2 px, float edge){ float w=vn(vec2(g.x*0.35,g.y*0.16-uTime*0.8)); c=mix(c,vec3(0.22,0.60,0.74),0.55)*(0.85+0.3*w); return mix(vec3(0.95,0.98,1.0),c,smoothstep(0.3,1.2,edge)); }`,
+    piece: `vec3 cut(vec3 c, vec3 o, vec3 n, float g){ return c; }`,
+    heaven: `vec3 heaven(vec3 c, vec3 d, float az, float px, float sd, vec3 hz){ float r=max(length(d.xy),0.02), a=atan(d.x,d.y)/6.28318*6.0+0.5, l=d.z/r, w=fwidth(a)+0.002, u=fract(a); float strip=mod(floor(a),2.0); if(abs(a)>2.9) return c; // seen from inside the drum: three bands of land, three of glass
+  vec2 g=vec2(u*7.0,l*4.5), id=floor(g); float t=h21(id+floor(a)*13.0), fl=clamp(fwidth(l)*4.5,0.0,1.0); vec3 land=mix(mix(vec3(0.42,0.62,0.42),vec3(0.78,0.76,0.58),step(0.55,t)),vec3(0.86,0.90,0.94),step(0.80,t)); land=mix(land,vec3(0.36,0.60,0.78),step(abs(u-0.5+sin(l*1.7)*0.12),0.05)); land=mix(land,vec3(0.62,0.72,0.68),fl);
+  vec2 s=vec2(u*34.0,l*26.0), si=floor(s); float st=step(0.93,h21(si+3.0))*(1.0-smoothstep(0.10,0.22,length(fract(s)-0.5)))*(1.0-fl); vec3 glass=mix(vec3(0.09,0.17,0.30),vec3(0.20,0.36,0.54),0.5+0.5*u)+st; float bar=max(ln(abs(u-0.5)-0.25,0.012,w),ln(fract(l*1.2)-0.5,0.03,fwidth(l)*1.2)); glass=mix(glass,vec3(0.80,0.87,0.92),bar*0.8);
+  float edge=ln(min(u,1.0-u),0.018,w); vec3 q=mix(strip<0.5?land:glass,vec3(0.94,0.97,0.99),edge); q=mix(q,mix(c,hz,0.4),1.0-exp(-abs(l)*0.32)*0.72); c=mix(c,q,smoothstep(0.10,0.34,d.y)*(1.0-uDark)); return c+vec3(0.55,0.52,0.42)*exp(-acos(clamp(d.z,-1.0,1.0))*4.0)*(1.0-uDark)*0.6; }`
+  }, fixed: { post: '#c3ced6', load: '#e0862a', train: '#e6a21f' }, postColor: '#cfd9e0', pointColor: '#ff6a14',
+  shapes: T => { const { THREE, Cut, C, mx, bar } = T, O = C('#ff6a14'), W = C('#f7fbff'); return { post: new Cut().add(bar(1, 1, 1), C('#ffffff')).geo, point: new Cut().add(new THREE.TorusGeometry(0.98, 0.25, 8, 6), O).add(new THREE.IcosahedronGeometry(0.46, 1), W).geo, wheel: gear(T, '#dfe7ec', '#e8590f', 8), ring: hoop(T, '#ffffff', '#ff7a1f', 18),
+    goal: new Cut().add(new THREE.CylinderGeometry(3.6, 4.6, 2, 8), C('#c7d3de'), mx([0, 1, 0])).add(new THREE.CylinderGeometry(1.4, 2.0, 12, 8), W, mx([0, 8, 0])).add(new THREE.TorusGeometry(4.2, 0.5, 8, 24), O, mx([0, 12, 0], [Math.PI / 2, 0, 0])).add(bar(8.4, 0.4, 0.4), W, mx([0, 12, 0])).add(bar(0.4, 0.4, 8.4), W, mx([0, 12, 0])).add(new THREE.IcosahedronGeometry(1.9, 1), C('#ffd23f'), mx([0, 16, 0])).geo }; }, hero: runner });
+return { habitat }; })();
+/* clean/styles/index.mjs */ const $43 = (() => { const { grey } = $35; const { cardboard } = $38; const { concrete } = $39; const { giants } = $40; const { lamplit } = $41; const { habitat } = $42;
+// All styles there are. Each is made when it is first picked.
+     
+const STYLES = { cardboard: { name: 'Cardboard', make: cardboard }, concrete: { name: 'Concrete', make: concrete }, giants: { name: 'Stone giants', make: giants }, lamplit: { name: 'Lamplit', make: lamplit }, habitat: { name: 'Space habitat', make: habitat }, grey: { name: 'Grey boxes', make: grey } };
 return { STYLES }; })();
-/* clean/rewards/save.mjs */ const $39 = (() => { 
+/* clean/rewards/save.mjs */ const $44 = (() => { 
 // What he has reached, kept in one place on this device, in the form the interface reads. Versioned. The old build's save is read and never written; a worse time never replaces a better one.
 const KEY = 'city-swing-2', OLD = 'city-swing-lab', V = 2, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, SKILLS = ['dash', 'jump', 'glide', 'sling'], LEVEL = /^[a-z]{2,10}([1-9]|1[0-5])$/;
 // only known fields and sane numbers get in, wherever they come from
@@ -1416,7 +1549,7 @@ function createSave(store, medals) {
     load(txt, q) { const m = /^(WHIPLINE1|CITYSWING1)\.([\w-]+)\.([0-9a-z]+)$/.exec(String(txt).slice(0, 80000).replace(/\s/g, '')); if (!m || sum(m[2]) !== m[3]) return false; let d; try { d = JSON.parse(atob(m[2].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return false; } join(q, m[1] === 'WHIPLINE1' ? clean(d) : fromOld(Array.isArray(d) ? { fix: 1, ...obj(d[0]) } : {}, medals)); keep(q); return true; } }; // true if it went in. Codes of the build before this one work too
 }
 return { fromOld, createSave }; })();
-/* clean/shell/camera.mjs */ const $40 = (() => { 
+/* clean/shell/camera.mjs */ const $45 = (() => { 
 // The camera of the frozen game, build 44, with one change: when something stands between him and the lens it never comes closer than 4.5 m. It goes up or aside instead, over a quarter of a second.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const LENS = { slow: 78, fast: 102, k: 0.333, size: 9.6, ahead: 8, near: 4.5 };
@@ -1446,7 +1579,7 @@ function createCamera(chance = Math.random) {
   return C;
 }
 return { LENS, createCamera }; })();
-/* clean/shell/controls.mjs */ const $41 = (() => { 
+/* clean/shell/controls.mjs */ const $46 = (() => { 
 // Thumbs, keys and mouse fill in one small record: x, y, grab, skill, press, let, side. The movement never knows which it was.
 // On a PC the mouse steers, always. A and D only dash to the side. W and S do nothing. The arrows steer for someone without a mouse.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -1482,7 +1615,7 @@ function createControls(page, on) { // on: running(), pause(), touch() (first pr
   return C;
 }
 return { createControls }; })();
-/* clean/shell/sound.mjs */ const $42 = (() => { 
+/* clean/shell/sound.mjs */ const $47 = (() => { 
 // Every sound is made here, from tones and noise. Nothing to load.
 function createSound() {
   let A = null, out = null, wind = null, noiseB = null; const S = { on: true, loud: 0.5 };
@@ -1495,7 +1628,7 @@ function createSound() {
   S.play = (what, ...a) => { if (P[what]) P[what](...a); }; S.volume = v => { S.on = v > 0; S.loud = v * v * 0.78; if (out) out.gain.value = S.loud; }; S.sleep = () => { if (wind) wind.g.gain.setTargetAtTime(0, A.currentTime, 0.05); }; return S;
 }
 return { createSound }; })();
-/* clean/shell/hero.mjs */ const $43 = (() => { 
+/* clean/shell/hero.mjs */ const $48 = (() => { 
 // The figure: joints, and the poses he takes. What hangs on the joints is the style's business.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, KEYS = ['aLx', 'aLz', 'eL', 'aRx', 'aRz', 'eR', 'lLx', 'lLz', 'kL', 'lRx', 'lRz', 'kR', 'tx', 'tz', 'hx', 'hy'];
 function createHero(THREE) {
@@ -1521,7 +1654,7 @@ function createHero(THREE) {
   return H;
 }
 return { createHero }; })();
-/* clean/shell/rope.mjs */ const $44 = (() => { 
+/* clean/shell/rope.mjs */ const $49 = (() => { 
 // The rope you see. The swing itself is exact; this is the line drawn between hand and point: thrown out with a wave running down it, a belly while it's slack, straight as it takes his weight, loose when he lets go.
 function createRope(THREE, n = 14) {
   const V = () => new THREE.Vector3(), P = Array.from({ length: n + 1 }, V), O = Array.from({ length: n + 1 }, V), D = Array.from({ length: n + 1 }, V), a = V(), b = V(), c = V(), T = V(), end = V(), R = { points: D, on: 0, shot: 0, back: 0, end }; let len = 0, was = 0, taut = 0, tw = 0, landed = false;
@@ -1538,7 +1671,7 @@ function createRope(THREE, n = 14) {
   return R;
 }
 return { createRope }; })();
-/* clean/shell/stage.mjs */ const $45 = (() => { 
+/* clean/shell/stage.mjs */ const $50 = (() => { 
 // Puts the world on the screen: one batch per section for each kind of thing, one shared batch for whatever moves. Nothing here decides anything; it only shows what the world and the movement say.
 // Everything is placed around a zero point that moves along with him (the start of the section he is in), so numbers stay small however far he gets.
 const WIDTH = 192, SUN = [0.40, 0.86, -0.32]; // the land's shade picture is this wide, one dot a metre; the sun stands still relative to the way
@@ -1561,7 +1694,7 @@ function createStage(THREE, renderer, looks) {
     for (const m of [pools.lines, pools.beam, pools.goalBeam, pools.lamps]) { m.frustumCulled = false; scene.add(m); } for (const m of [pools.bolt, pools.goal]) m.frustumCulled = false; pools.lamps.visible = false; if (W) for (const s of W.secs) add(s); };
   function boxes(n) { const m = inst(st.slots.box, n, true), a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); m.geometry.setAttribute('aI', a); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); return m; }
   const paint = (m, i, s, look, inside, foot) => { m.geometry.attributes.aI.setXYZW(i, s.dye ??= (Math.abs(Math.sin(s.x * 12.9898 + (s.oz ??= s.z) * 78.233 + s.hx) * 43758.5453) % 1), st.kind(s), foot, inside ? 1 : 0); st.color(s, look, col); m.instanceColor.setXYZ(i, col.r, col.g, col.b); };
-  const lookOf = s => looks[s.spec.area] || looks.city;
+  const lookOf = s => st.area(looks[s.spec.area] || looks.city);
   // --- a section, made a little at a time ---
   function* make(v) {
     const s = v.sec, look = lookOf(s), dark = s.inside ? v.dark : null, L = s.solids.filter(q => !q.late).concat(s.deco), g = v.group, m = boxes(L.length + (s.inside ? 12 : 0)); v.boxes = m; v.list = L; let n = 0;
@@ -1584,9 +1717,9 @@ function createStage(THREE, renderer, looks) {
     if (posts.length) { const w = inst(st.slots.post, posts.length), c = new THREE.Color(st.postColor || '#e0b983'); posts.forEach(([a, b, t], i) => { between(w, i, a, b, t); w.setColorAt(i, c); }); w.count = posts.length; g.add(w); air(w, dark); v.posts = w; }
     v.ready = true;
   }
-  function add(s) { const l = lookOf(s), d = new THREE.Color(l.rock[0]).multiplyScalar(0.16), v = { sec: s, group: new THREE.Group(), ready: false, dark: d }; views.set(s.id, v); v.group.visible = false; scene.add(v.group); v.job = make(v); jobs.push(v); }
+  function add(s) { if (views.has(s.id)) drop(views.get(s.id)); const l = lookOf(s), d = new THREE.Color(l.rock[0]).multiplyScalar(0.16), v = { sec: s, group: new THREE.Group(), ready: false, dark: d }; views.set(s.id, v); v.group.visible = false; scene.add(v.group); v.job = make(v); jobs.push(v); }
   function drop(v) { scene.remove(v.group); for (const m of v.group.children) { if (m.isInstancedMesh) m.dispose(); if (m === v.land || m === v.boxes) m.geometry.dispose(); if (m === v.land) m.material.dispose(); } if (v.tex) v.tex.dispose(); const i = jobs.indexOf(v); if (i >= 0) jobs.splice(i, 1); }
-  G.clear = () => { for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; bits = []; zero.id = -1; };
+  G.clear = () => { W = null; for (const v of views.values()) drop(v); views.clear(); jobs.length = 0; bits = []; zero.id = -1; };
   G.setWorld = w => { G.clear(); W = w; out = null; for (const s of W.secs) add(s); G.work(1e9); warm(); };
   function warm() { // every kind of thing is drawn once, out of sight, so nothing has to be prepared while he flies
     lookNow(0); const all = [...Object.values(pools), st.rope, ...views.values()].map(m => m.group || m), was = all.map(m => m.visible); M.makeScale(0, 0, 0); for (const m of Object.values(pools)) { if (m.isInstancedMesh) { m.setMatrixAt(0, M); if (!m.instanceColor && m !== pools.near && m !== pools.far && m !== pools.spool && m !== pools.wheel && m !== pools.ring) m.setColorAt(0, col.set('#fff')); m.count = 1; } } for (const m of all) m.visible = true; renderer.render(scene, cam); all.forEach((m, i) => { m.visible = was[i]; }); for (const m of Object.values(pools)) if (m.isInstancedMesh) m.count = 0; }
@@ -1627,7 +1760,7 @@ function createStage(THREE, renderer, looks) {
   const rel = [], shift = new THREE.Vector3(); return G;
 }
 return { WIDTH, SUN, createStage }; })();
-/* clean/shell/figure.mjs */ const $46 = (() => { const { createHero } = $43;
+/* clean/shell/figure.mjs */ const $51 = (() => { const { createHero } = $48;
 // The runner as he stands or hangs in the menus: the same joints and the same parts as in the game, drawn into a small picture of his own.
 
 const POSES = { // joints as [x, z] turns: arms, elbows, legs, knees
@@ -1643,7 +1776,7 @@ function createFigure(THREE, size = 640) {
   return F;
 }
 return { createFigure }; })();
-/* clean/shell/face.mjs */ const $47 = (() => { const { createFigure } = $46;
+/* clean/shell/face.mjs */ const $52 = (() => { const { createFigure } = $51;
 // The interface, loaded and laid over the game: its canvas, fonts, pictures and sounds, and what it needs to know about the levels. What was pressed comes back through go.
 
 function createFace(THREE, page, o) { // o: save, styles, make(style), medals, open, dev, go(what, data), pc()
@@ -1663,7 +1796,7 @@ function createFace(THREE, page, o) { // o: save, styles, make(style), medals, o
   return F;
 }
 return { createFace }; })();
-/* clean/shell/hud.mjs */ const $48 = (() => { 
+/* clean/shell/hud.mjs */ const $53 = (() => { 
 // The little that is the game's own on the glass, and not the interface's: the ring round him that runs out with the power-up, its flash, and a word when something big happened.
 function createHud(root) {
   root.insertAdjacentHTML('beforeend', '<svg id="rush" viewBox="-60 -60 120 120"><circle class="b" r="46"/><circle class="f" r="46" pathLength="100" transform="rotate(-90)"/></svg><div id="word"></div><div id="flash"></div>');
@@ -1674,7 +1807,7 @@ function createHud(root) {
   return H;
 }
 return { createHud }; })();
-/* clean/shell/main.mjs */ const $49 = (() => { const { createMovement } = $10; const { createWorld } = $14; const { SECTIONS } = $29; const { LOOKS } = $30; const { CHAIN, LEVELS } = $31; const { level, medals, nextBuilt, OURS } = $33; const { STYLES } = $38; const { createSave } = $39; const { createCamera } = $40; const { createControls } = $41; const { createSound } = $42; const { createHero } = $43; const { createRope } = $44; const { createStage } = $45; const { createFace } = $47; const { createHud } = $48;
+/* clean/shell/main.mjs */ const $54 = (() => { const { createMovement } = $10; const { createWorld } = $14; const { SECTIONS } = $29; const { LOOKS } = $30; const { CHAIN, LEVELS } = $31; const { level, medals, nextBuilt, OURS } = $33; const { STYLES } = $43; const { createSave } = $44; const { createCamera } = $45; const { createControls } = $46; const { createSound } = $47; const { createHero } = $48; const { createRope } = $49; const { createStage } = $50; const { createFace } = $52; const { createHud } = $53;
 // Puts the parts together: the world, the movement, the camera, the picture, the sound, the thumbs. This is the only file that knows them all.
        
        
@@ -1690,18 +1823,18 @@ const settings = () => { const q = kept().set; C.invert = q.invert !== false; C.
 // what was pressed in the interface. Only load, again, leave, pause and resume change a run
 function pressed(t, d) {
   if (t === 'load') { if (d.kind === 'level') { Object.assign(d, nextBuilt(d.area, d.level)); ui.save.next = { area: d.area, level: d.level }; save.keep(ui.save); } load(d); } else if (t === 'again') load(what); else if (t === 'leave') home(); else if (t === 'pause') { mode = 'paused'; C.release(); sound.sleep(); } else if (t === 'resume') { settings(); mode = ui.state.ready ? 'ready' : 'play'; last = 0; C.clear(); C.hold(); }
-  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (W) stage.setWorld(W); } string(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (game) stage.setWorld(W); } string(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
 }
 face = createFace(THREE, page, { save: save.data, styles: STYLES, make: k => STYLES[k].make({ THREE }), medals, open: (a, i) => !!level(a, i), dev: (a, i) => a === 'city' && i === 0 ? 11.8 : null, go: pressed, pc: () => C.pc }); const ui = face.ui;
 // what: { kind: 'level', area, level } or { kind: 'endless' }, from the interface. A check names a row of sections instead, and that starts by itself
 function load(d) { what = d; const endless = d.kind === 'endless', l = endless ? null : level(OURS[d.area], d.level); key = endless ? '' : OURS[d.area] + (d.level + 1); begin(endless ? 'endless' : l.id, endless ? null : l.list, endless ? kept().skill || 'dash' : l.skill, 0); mode = 'ready'; }
 function play(k) { what = null; key = ''; begin(k, k === 'endless' ? null : LEVELS.find(l => l[0] === k) || [k], kept().skill || 'dash'); mode = 'play'; }
 function begin(k, list, skill, pause) {
-  id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings();
+  id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings(); stage.clear(); // the old world goes first: a new one speaks up while it is being made
   W = createWorld({ seed, endless, next: i => endless ? SECTIONS[CHAIN(i + from, seed)] : list[i] ? SECTIONS[list[i]] : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } } });
   game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); start = P.p.z; beat = top = chain = 0; hud.clear(); C.clear(); last = 0;
 }
-function home() { mode = 'menu'; id = null; game = null; C.release(); sound.sleep(); hud.clear(); }
+function home() { mode = 'menu'; id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); }
 // the run is over: the numbers go to the interface, which shows them and keeps them
 function over(done) {
   mode = 'over'; C.release(); hud.clear(); if (!what) return; const m = game.m, P = m.P, S = ui.save, md = key ? medals(OURS[what.area], what.level) : null, best = key ? S.best[key] ?? null : null, dist = Math.max(0, Math.floor(P.p.z - start)), r = { done, kind: what.kind, time: done ? m.done : P.time, top, chain, hits: P.hits, dist, progress: way() };

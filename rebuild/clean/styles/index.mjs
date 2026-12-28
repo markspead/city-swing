@@ -1,3 +1,3 @@
 // All styles there are. Each is made when it is first picked.
-import { grey } from './base.mjs'; import { cardboard } from './cardboard.mjs';
-export const STYLES = { cardboard: { name: 'Cardboard', make: cardboard }, grey: { name: 'Grey boxes', make: grey } };
+import { grey } from './base.mjs'; import { cardboard } from './cardboard.mjs'; import { concrete } from './concrete.mjs'; import { giants } from './giants.mjs'; import { lamplit } from './lamplit.mjs'; import { habitat } from './habitat.mjs';
+export const STYLES = { cardboard: { name: 'Cardboard', make: cardboard }, concrete: { name: 'Concrete', make: concrete }, giants: { name: 'Stone giants', make: giants }, lamplit: { name: 'Lamplit', make: lamplit }, habitat: { name: 'Space habitat', make: habitat }, grey: { name: 'Grey boxes', make: grey } };

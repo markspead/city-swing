@@ -13,18 +13,18 @@ const settings = () => { const q = kept().set; C.invert = q.invert !== false; C.
 // what was pressed in the interface. Only load, again, leave, pause and resume change a run
 function pressed(t, d) {
   if (t === 'load') { if (d.kind === 'level') { Object.assign(d, nextBuilt(d.area, d.level)); ui.save.next = { area: d.area, level: d.level }; save.keep(ui.save); } load(d); } else if (t === 'again') load(what); else if (t === 'leave') home(); else if (t === 'pause') { mode = 'paused'; C.release(); sound.sleep(); } else if (t === 'resume') { settings(); mode = ui.state.ready ? 'ready' : 'play'; last = 0; C.clear(); C.hold(); }
-  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (W) stage.setWorld(W); } string(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (t === 'save') { ui.save.next = nextBuilt(ui.save.next.area, ui.save.next.level); save.keep(ui.save); } else if (t === 'set') settings(); else if (t === 'wear') { if (d.what === 'style') { dress(d.id); if (game) stage.setWorld(W); } string(); } else if (t === 'skill') { if (mode === 'ready') load(what); } else if (t === 'code') face.code(save.code(ui.save), q => save.load(q, ui.save)); else if (t === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
 }
 face = createFace(THREE, page, { save: save.data, styles: STYLES, make: k => STYLES[k].make({ THREE }), medals, open: (a, i) => !!level(a, i), dev: (a, i) => a === 'city' && i === 0 ? 11.8 : null, go: pressed, pc: () => C.pc }); const ui = face.ui;
 // what: { kind: 'level', area, level } or { kind: 'endless' }, from the interface. A check names a row of sections instead, and that starts by itself
 function load(d) { what = d; const endless = d.kind === 'endless', l = endless ? null : level(OURS[d.area], d.level); key = endless ? '' : OURS[d.area] + (d.level + 1); begin(endless ? 'endless' : l.id, endless ? null : l.list, endless ? kept().skill || 'dash' : l.skill, 0); mode = 'ready'; }
 function play(k) { what = null; key = ''; begin(k, k === 'endless' ? null : LEVELS.find(l => l[0] === k) || [k], kept().skill || 'dash'); mode = 'play'; }
 function begin(k, list, skill, pause) {
-  id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings();
+  id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings(); stage.clear(); // the old world goes first: a new one speaks up while it is being made
   W = createWorld({ seed, endless, next: i => endless ? SECTIONS[CHAIN(i + from, seed)] : list[i] ? SECTIONS[list[i]] : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } } });
   game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); start = P.p.z; beat = top = chain = 0; hud.clear(); C.clear(); last = 0;
 }
-function home() { mode = 'menu'; id = null; game = null; C.release(); sound.sleep(); hud.clear(); }
+function home() { mode = 'menu'; id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); }
 // the run is over: the numbers go to the interface, which shows them and keeps them
 function over(done) {
   mode = 'over'; C.release(); hud.clear(); if (!what) return; const m = game.m, P = m.P, S = ui.save, md = key ? medals(OURS[what.area], what.level) : null, best = key ? S.best[key] ?? null : null, dist = Math.max(0, Math.floor(P.p.z - start)), r = { done, kind: what.kind, time: done ? m.done : P.time, top, chain, hits: P.hits, dist, progress: way() };

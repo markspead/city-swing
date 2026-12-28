@@ -1,7 +1,7 @@
 // Cardboard. Everything is cut from card: buildings are shipping boxes, red pins are what you grab, the rope is twisted string, and he is a jointed wooden figure.
-import { makeStyle } from './base.mjs'; import { GRAIN, kit } from './cardboard-art.mjs';
+import { makeStyle } from './base.mjs'; import { kit } from './cardboard-art.mjs'; import { noise, runner } from './forms.mjs';
 export function cardboard(K) {
-  const { THREE } = K, tex = new THREE.Texture(), img = new Image(); img.onload = () => { tex.needsUpdate = true; }; img.src = GRAIN; tex.image = img; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4; const KIT = kit(THREE);
+  const { THREE } = K, tex = noise(THREE), KIT = kit(THREE);
   return makeStyle(K, { id: 'cardboard', name: 'Cardboard', uniforms: { uG: { value: tex } }, head: 'uniform sampler2D uG;\n',
     glsl: {
       lit: `vec3 lit(vec3 c, vec3 n, float sun, float ao){ float d=smoothstep(-0.02,0.42,dot(n,normalize(vec3(0.40,0.86,-0.32)))); vec3 a=mix(vec3(0.34,0.27,0.24),vec3(0.42,0.52,0.60),n.y*0.5+0.5)+vec3(0.20,0.11,0.05)*max(0.0,-n.x); a=mix(a,vec3(0.52,0.42,0.33)*(0.9+0.25*n.x-0.2*n.z),uDark); c*=c; vec3 r=c*(a*ao*1.05+vec3(1.62,1.40,1.06)*d*sun*mix(0.75,1.0,ao)); return sqrt(1.0-exp(-r*1.5)); }`,
@@ -40,6 +40,6 @@ vec3 surface(vec3 c0, vec2 uv, vec2 wh, vec3 an, float kind, float seed, float p
       wheel: (() => { const a = new Cut(), b = C('#c08a4a'), d = C('#7f5a3c'); a.add(new THREE.CylinderGeometry(0.84, 0.84, 0.16, 24), b, mx([0, 0, 0], [Math.PI / 2, 0, 0])); a.add(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 12), d, mx([0, 0, 0], [Math.PI / 2, 0, 0])); a.add(new THREE.TorusGeometry(0.58, 0.05, 6, 24), d, mx([0, 0, 0.08])); for (let i = 0; i < 12; i++) { const w = i / 12 * Math.PI * 2; a.add(bar(0.2, 0.2, 0.16), b, mx([Math.cos(w) * 0.92, Math.sin(w) * 0.92, 0], [0, 0, w])); } return a.geo; })(),
       goal: KIT.lm_clock
     }),
-    hero(J, { THREE: T3, piece, heroM }) { for (const j of ['hips', 'torso', 'head', 'armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR']) { const m = new THREE.Mesh(KIT['j_' + j], piece({ self: true, near: true })); m.frustumCulled = false; J[j].add(m); heroM.push(m); } }
+    hero: runner
   });
 }

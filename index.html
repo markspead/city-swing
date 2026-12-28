@@ -200,7 +200,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="screen" id="levels"><div class="panel in">
   <div class="ph"><h2>Levels</h2><button class="back" data-go="menu">Back</button></div>
   <div class="grid" id="lvGrid"></div>
-  <div class="soon">12 of the planned 50+ levels are in this build, in three settings: the city, a desert canyon and the mountains. Each level locks in one skill so you learn it.</div>
+  <div class="soon">14 of the planned 50+ levels are in this build, in four settings: the city, a desert canyon, the mountains and a jungle temple. Each level locks in one skill so you learn it.</div>
 </div></div>
 
 <div class="screen" id="endless"><div class="panel in">
@@ -247,7 +247,8 @@ const PALS = [
   { name: 'Smog violet', sky1: '#9b92ad', sky2: '#efe4e2', fog: '#ddd4d3', ground: '#3b3741', walk: '#77717a', b: ['#605a77', '#514c66', '#79728b', '#7d6e64', '#8c8479', '#685e75', '#7b5854'], win: '#cfe2dc' },
   { name: 'Haze green', sky1: '#84a29a', sky2: '#eaece0', fog: '#d5dacf', ground: '#31393b', walk: '#70756f', b: ['#46635e', '#54716b', '#65817a', '#7b7665', '#8b877b', '#3f5553', '#6f5b4d'], win: '#ead595' },
   { name: 'Desert', sky1: '#d6a57c', sky2: '#f4e4c8', fog: '#ecd5b2', ground: '#c99c69', walk: '#b88a5c', b: ['#b5653f', '#a45a3a', '#c27a4d', '#8f4e34', '#cf8f5e', '#9b6448'], win: '#ffe1a6' },
-  { name: 'Alpine', sky1: '#86aed3', sky2: '#eef3f7', fog: '#dde6ee', ground: '#e6ecf1', walk: '#cdd6de', b: ['#6f7a84', '#5d6770', '#808a92', '#4f5860', '#8e969c', '#69737a'], win: '#ffffff' }
+  { name: 'Alpine', sky1: '#86aed3', sky2: '#eef3f7', fog: '#dde6ee', ground: '#e6ecf1', walk: '#cdd6de', b: ['#6f7a84', '#5d6770', '#808a92', '#4f5860', '#8e969c', '#69737a'], win: '#ffffff' },
+  { name: 'Jungle', sky1: '#b4dca8', sky2: '#f2f6d6', fog: '#93b98c', ground: '#2f4127', walk: '#3a4d30', b: ['#6d7c58', '#5b6a4a', '#7d8862', '#4e5b43'], win: '#ffffff' }
 ];
 const SKILLS = {
   dash: { name: 'Air dash', desc: 'Tap to fling forward. Costs a third of the meter.', cost: 30 },
@@ -280,6 +281,8 @@ const LEVELS = [
   { name: 'Red narrows', skill: 'dash', pal: 3, theme: 'canyon', seed: 20, d: 0.7, rain: 1.6, hint: 'Falling boulders. Keep steering.', chunks: ['cnarrow', 'cledges', 'cpillars', 'cnarrow', 'cbridge', 'cnarrow', 'cpillars', 'cledges', 'cnarrow', 'cwide'] },
   { name: 'Switchback', skill: 'jump', pal: 4, theme: 'mountain', seed: 21, d: 0.45, rain: 1.0, hint: 'Swing from pines and the chairlift.', chunks: ['mcliffs', 'mlift', 'mforest', 'mcliffs', 'mspires', 'mlift', 'mforest', 'mcliffs'] },
   { name: 'Summit', skill: 'sling', pal: 4, theme: 'mountain', seed: 22, d: 0.85, rain: 1.9, hint: 'Thin air, tight spires.', chunks: ['mspires', 'mcliffs', 'mforest', 'mspires', 'mlift', 'mcliffs', 'mspires', 'mforest', 'mcliffs', 'mspires'] },
+  { name: 'Vine gorge', skill: 'glide', pal: 5, theme: 'jungle', seed: 23, d: 0.5, rain: 1.0, hint: 'Swing from the big trees.', chunks: ['jgorge', 'jtrees', 'jgorge', 'jruins', 'jtrees', 'jgorge', 'jtrees', 'jgorge'] },
+  { name: 'Old temple', skill: 'dash', pal: 5, theme: 'jungle', seed: 24, d: 0.82, rain: 1.8, hint: 'Temple columns, tight gaps.', chunks: ['jruins', 'jgorge', 'jtrees', 'jruins', 'jgorge', 'jruins', 'jtrees', 'jgorge', 'jruins', 'jtrees'] },
   { name: 'Downtown falls', skill: 'sling', pal: 1, seed: 18, d: 0.9, rain: 2.2, hint: 'Everything at once.', chunks: ['avenue', 'toppled', 'gap', 'fork', 'plaza', 'towers', 'toppled', 'gap', 'lowrise', 'fork', 'toppled', 'girders', 'gap', 'avenue', 'toppled'] }
 ];
 
@@ -315,7 +318,8 @@ const U = {
   fogR: { value: new THREE.Vector2(170, 600) },
   win: { value: new THREE.Color('#ffe98a') },
   ink: { value: new THREE.Color('#2a323f') },
-  px: { value: pixR }
+  px: { value: pixR },
+  winA: { value: 1 }, winB: { value: 1 }, winT: { value: 0 }, litK: { value: 1.3 }, winD: { value: 1 }, baseDk: { value: 1 }, shadow: { value: new THREE.Vector3(0.62, 0.62, 0.62) }
 };
 const VS = `
 varying vec3 vN; varying vec3 vW; varying vec3 vC;
@@ -335,26 +339,28 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const FS = `
-uniform vec3 uColor; uniform vec3 uLight; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uWinCol; uniform float uWin; uniform float uEmis; uniform float uPx;
+uniform vec3 uColor; uniform vec3 uLight; uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uWinCol; uniform float uWin; uniform float uEmis; uniform float uPx; uniform float uWinA; uniform float uWinT; uniform float uLitK; uniform vec3 uShadow; uniform float uWinD; uniform float uBaseDk;
 varying vec3 vN; varying vec3 vW; varying vec3 vC;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(){
   vec3 base = uColor * vC;
   vec3 n = normalize(vN);
   float d = dot(n, uLight);
-  float shade = mix(0.62, 1.0, smoothstep(-0.35, 0.55, d));
-  if (n.y > 0.7) shade = 1.08;
-  vec3 col = base * shade;
+  float sk = smoothstep(-0.35, 0.55, d); float shade = mix(0.62, 1.0, sk);
+  vec3 col = base * mix(uShadow, vec3(1.0), sk);
+  if (n.y > 0.7) { shade = 1.08; col = base * 1.08; }
   if (uWin > 0.5 && abs(n.y) < 0.5) {
     float u = abs(n.x) > 0.5 ? vW.z : vW.x;
     vec2 cell = vec2(u / 2.6, vW.y / 3.3);
     vec2 f = fract(cell);
     float win = step(0.2, f.x) * step(f.x, 0.8) * step(0.28, f.y) * step(f.y, 0.82) * step(3.0, vW.y);
+    win *= step(h21(floor(cell / vec2(4.0, 3.0)) + 17.0), uWinD); // only some blocks of windows, the rest plain wall
     float lit = step(0.74, h21(floor(cell) + floor(vW.xz * 0.013) * 7.0));
-    vec3 wc = lit > 0.5 ? uWinCol : base * 0.5 * shade;
-    col = mix(col, wc, win);
-    col *= mix(0.72, 1.0, clamp(vW.y / 14.0, 0.0, 1.0));
+    vec3 wc = uWinT > 0.5 ? (lit > 0.5 ? min(base * uLitK, vec3(1.0)) : base * 0.74 * shade) : (lit > 0.5 ? uWinCol : base * 0.5 * shade);
+    col = mix(col, wc, win * uWinA);
+    col *= mix(mix(1.0, 0.72, uWinA), 1.0, clamp(vW.y / 14.0, 0.0, 1.0));
   }
+  if (abs(n.y) < 0.5) col *= mix(uBaseDk, 1.0, clamp(vW.y / 26.0, 0.0, 1.0)); // walls darken toward the street
   col += base * uEmis;
   float fd = distance(vW, cameraPosition);
   gl_FragColor = vec4(mix(col, uFog, smoothstep(uFogR.x, uFogR.y, fd)), 1.0);
@@ -379,7 +385,7 @@ const OFS = `
 uniform vec3 uInk; uniform vec3 uFog; uniform vec2 uFogR; varying float vD;
 void main(){ gl_FragColor = vec4(mix(uInk, uFog, min(1.0, smoothstep(uFogR.x * 0.4, uFogR.y, vD) * 0.95 + 0.12)), 1.0); }`;
 function inkMat(color, o = {}) {
-  return new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color(color) }, uLight: U.light, uFog: U.fog, uFogR: U.fogR, uWinCol: U.win, uWin: { value: o.win ? 1 : 0 }, uEmis: { value: o.emis || 0 }, uPx: U.px }, vertexShader: VS, fragmentShader: FS });
+  return new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color(color) }, uLight: U.light, uFog: U.fog, uFogR: U.fogR, uWinCol: U.win, uWin: { value: o.win ? 1 : 0 }, uWinA: o.winB ? U.winB : U.winA, uWinT: U.winT, uLitK: U.litK, uShadow: U.shadow, uWinD: U.winD, uBaseDk: U.baseDk, uEmis: { value: o.emis || 0 }, uPx: U.px }, vertexShader: VS, fragmentShader: FS });
 }
 function lineMat(t) { return new THREE.ShaderMaterial({ uniforms: { uT: { value: t }, uInk: U.ink, uFog: U.fog, uFogR: U.fogR }, vertexShader: OVS, fragmentShader: OFS, side: THREE.BackSide }); }
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -397,10 +403,11 @@ const MAXB = 800;
 const BP = iPool(MAXB, inkMat('#ffffff', { win: true }), 0.06);   // buildings, girders, bridges (collide)
 const BPR = iPool(MAXB, inkMat('#ffffff'), 0.05);                  // canyon rock (collide, no windows)
 const AP = iPool(360, inkMat('#ffffff'), 0.03);                     // anchor stubs
+const APK = iPool(360, inkMat('#ffffff', { emis: 0.35 }), 0.05, ICO, lineMatS); // round grab knobs (redesign)
 const DP = iPool(200, inkMat('#ffffff'), 0.04);                    // debris
 const PP = iPool(48, inkMat('#f0609e', { emis: 0.45 }), 0.035);       // pickups
 const DEC = iPool(4400, inkMat('#ffffff'), 0.02);                   // props, rooftops, cars (no collision)
-const DECW = iPool(1600, inkMat('#ffffff', { win: true }), 0.05);    // back rows of buildings
+const DECW = iPool(1600, inkMat('#ffffff', { win: true, winB: true }), 0.05);    // back rows of buildings
 const SINK = iPool(24, inkMat('#ffffff'), 0.05);                    // distant collapsing towers
 const PUF = iPool(120, inkMat('#ffffff'), 0.02, ICO, lineMatS);     // dust puffs
 const RS = iPool(16, inkMat('#6cc4e0', { emis: 0.55 }), 0.012);     // grapple line segments
@@ -501,11 +508,12 @@ for (let i = 0; i < 200; i++) debris.push({ live: false, p: new THREE.Vector3(),
 
 function palB(R) { const p = PALS[world.genPal].b; return C(p[(R() * p.length) | 0]); }
 function addB(list, x, z, w, d, h, o = {}) {
-  const s = { x, y: (o.y0 || 0) + h / 2, z, hx: w / 2, hy: h / 2, hz: d / 2, col: o.col || palB(world.R), crumble: !!o.crumble, trig: o.trig || 80, on: false, t: 0, side: o.side ?? Math.sign(x), dec: [], anc: [], minTop: (o.y0 || 0) + h * 0.6 };
+  const s = { tag: TAG, x, y: (o.y0 || 0) + h / 2, z, hx: w / 2, hy: h / 2, hz: d / 2, col: o.col || palB(world.R), crumble: !!o.crumble, trig: o.trig || 80, on: false, t: 0, side: o.side ?? Math.sign(x), dec: [], anc: [], minTop: (o.y0 || 0) + h * 0.6 };
   list.S.push(s); return s;
 }
+let TAG = 0; // 1: clutter (props, facade bits), 2: something you can grab
 function dec(L, x, y, z, sx, sy, sz, col, owner, e) {
-  const o = { x, y, z, sx, sy, sz, col, q: e ? new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0] || 0, e[1] || 0, e[2] || 0)) : null };
+  const o = { tag: TAG, x, y, z, sx, sy, sz, col, q: e ? new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0] || 0, e[1] || 0, e[2] || 0)) : null };
   L.D.push(o); if (owner) owner.dec.push(o); return o;
 }
 function decW(L, x, y, z, sx, sy, sz, col) { L.W.push({ x, y, z, sx, sy, sz, col, q: null }); }
@@ -538,6 +546,7 @@ function roofClutter(L, t, R) {
   }
 }
 function building(L, cx, cz, w, d, h, side, o = {}) {
+  if (ART.clean) return buildingClean(L, cx, cz, w, d, h, side, o);
   const R = world.R, col = o.col || palB(R);
   const tiers = [];
   let base = h;
@@ -555,6 +564,7 @@ function building(L, cx, cz, w, d, h, side, o = {}) {
   const top = tiers[tiers.length - 1];
   dec(L, top.x, top.y + top.hy + 0.3, top.z, top.hx * 2 + 0.6, 0.6, top.hz * 2 + 0.6, top.col.clone().multiplyScalar(0.7), top);
   if (side) {
+    const _tg = TAG; TAG = 1;
     const fx = cx - side * w / 2;
     dec(L, fx - side * 0.12, 1.8, cz, 0.3, 3.4, d * 0.84, GLASS, null);
     dec(L, fx - side * 0.2, 4.05, cz, 0.35, 0.45, d * 0.9, col.clone().multiplyScalar(0.6), null);
@@ -572,8 +582,41 @@ function building(L, cx, cz, w, d, h, side, o = {}) {
       dec(L, fx - side * 0.5, by, cz, 0.25, 4.2, Math.min(d * 0.8, 9), WHITE2, null);
       dec(L, fx - side * 0.66, by, cz, 0.1, 3.6, Math.min(d * 0.8, 9) - 0.8, BILL[(R() * BILL.length) | 0], null);
     }
+    TAG = _tg;
   }
   roofClutter(L, top, R);
+  return tiers;
+}
+const tagWrap = (f, t) => function (...a) { const o = TAG; TAG = t; try { return f.apply(this, a); } finally { TAG = o; } };
+roofClutter = tagWrap(roofClutter, 1); car = tagWrap(car, 1); streetProps = tagWrap(streetProps, 1);
+// redesigned building: two or three stacked masses with clear setbacks and flat tops, plain walls,
+// and one facade idea on the side facing the street (glass strips, window bands, or a plain wall with a few lit floors)
+const GLASSD = C('#24303c'), TRIM = C('#e9e4d8');
+function buildingClean(L, cx, cz, w, d, h, side, o = {}) {
+  const R = world.R, col = o.col || palB(R), tiers = [];
+  const n = h > 50 ? 3 : h > 26 ? 2 : 1;
+  let y0 = 0, tw = w, td = d, tx = cx, tz = cz;
+  for (let i = 0; i < n; i++) {
+    const th = i === n - 1 ? h - y0 : h * (i === 0 ? 0.5 + R() * 0.12 : 0.28 + R() * 0.08);
+    const t = addB(L, tx, tz, tw, td, th, { y0, col: i && R() < 0.35 ? col.clone().multiplyScalar(0.86) : col, crumble: o.crumble && i === n - 1, trig: o.trig, side });
+    tiers.push(t);
+    dec(L, tx, y0 + th + 0.25, tz, tw + 0.5, 0.5, td + 0.5, TRIM.clone().lerp(col, 0.55), t); // a clean cap on each setback
+    y0 += th;
+    const nw = tw * (0.62 + R() * 0.16), nd = td * (0.66 + R() * 0.16);
+    tx += side * (tw - nw) / 2; tz += (R() - 0.5) * (td - nd) * 0.4; tw = nw; td = nd; // step back from the street
+  }
+  if (side) { // one facade idea, on the street side of the base and middle
+    const kind = R(), face = t => t.x - side * t.hx - side * 0.08;
+    for (const t of tiers.slice(0, 2)) {
+      const fz = t.z, fd = t.hz * 2, y1 = t.y - t.hy, y2 = t.y + t.hy;
+      if (kind < 0.4) { // tall glass strips
+        const k = fd > 20 ? 2 : 1;
+        for (let j = 0; j < k; j++) dec(L, face(t), (y1 + y2) / 2 + 1, fz + (k === 1 ? 0 : (j - 0.5) * fd * 0.45), 0.2, y2 - y1 - 4, Math.min(4.5, fd * 0.22), GLASSD, t);
+      } else if (kind < 0.75) { // horizontal window bands every few floors
+        for (let y = y1 + 6; y < y2 - 3; y += 7 + R() * 3) dec(L, face(t), y, fz, 0.2, 1.5, fd * 0.84, GLASSD, t);
+      } // else a plain wall
+    }
+  }
   return tiers;
 }
 function tierAt(tiers, y) { for (const t of tiers) if (y > t.y - t.hy + 1 && y < t.y + t.hy - 1) return t; return null; }
@@ -582,14 +625,14 @@ function crossAt(z) { const k = Math.round((z - 30) / 60); const zc = k * 60 + 3
 function sideRow(list, R, z0, L, hw, side, hmin, hmax, anchorP, crumbleP, d, aymin, noCross) {
   let z = z0 + R() * 3;
   while (z < z0 + L - 3) {
-    const dep = 9 + R() * 12, w = 12 + R() * 10, h = hmin + R() * (hmax - hmin);
+    const big = ART.clean, dep = big ? 18 + R() * 14 : 9 + R() * 12, w = big ? 16 + R() * 10 : 12 + R() * 10, h = hmin + R() * (hmax - hmin);
     if (!noCross) { const zc = crossAt(z + dep / 2); if (zc !== null && z < zc + 8 && z + dep > zc - 8) { z = zc + 8.5; continue; } }
     const tiers = building(list, side * (hw + w / 2), z + dep / 2, w, dep, h, side, { crumble: R() < crumbleP, trig: 70 + R() * 40 });
     if (R() < anchorP) {
       const y = clamp(h - 3 - R() * 9, aymin || 15, h - 2), t = tierAt(tiers, y);
       if (t) faceAnchor(list, t, side, t.z + (R() - 0.5) * t.hz * 1.1, y);
     }
-    z += dep + 0.8 + R() * 2.5;
+    z += dep + (ART.clean ? 0.3 + R() * 0.6 : 0.8 + R() * 2.5);
   }
 }
 // anchors on a steady beat, alternating sides, inside a height band; a cross street gets a beam across it instead
@@ -646,7 +689,7 @@ function car(L, x, z, R) {
 }
 function streetProps(L, z0, len, hw, R) {
   if (hw >= 6) {
-    for (let z = z0; z < z0 + len; z += 12) for (const s of [1, -1]) dec(L, s * (hw - 1.5), 0.15, z + 6, 3, 0.3, 12.2, C(PALS[world.genPal].walk), null);
+    { const _t = TAG; TAG = 0; for (let z = z0; z < z0 + len; z += 12) for (const s of [1, -1]) dec(L, s * (hw - 1.5), 0.15, z + 6, 3, 0.3, 12.2, C(PALS[world.genPal].walk), null); TAG = _t; }
     for (let z = z0 + 6 + R() * 6; z < z0 + len; z += 16 + R() * 6) {
       for (const s of [1, -1]) {
         if (R() < 0.25) continue;
@@ -836,16 +879,15 @@ function shiftList(list) {
   for (const p of list.P) p.x += offAt(p.z);
 }
 function planBend(type, z0, L, d, R) {
-  const x0 = CURVE.length ? CURVE[CURVE.length - 1].x1 : 0;
-  let x1 = x0;
-  const quiet = type === 'start' || type === 'finish' || type === 'plaza' || type === 'cwide';
-  if (!quiet && R() < 0.55 + d * 0.3) {
-    const mag = (R() < 0.5 ? 6 : 10) * (0.8 + d * 0.6);
-    let dir = R() < 0.5 ? -1 : 1; if (Math.abs(x0 + dir * mag) > 34) dir = -dir;
-    x1 = x0 + dir * mag;
+  // long, continuous sweeps: each bend runs 150-240 m and swings the street 18-42 m across, alternating into S-bends.
+  // A few chunks wait for the start; after that the street is never quite straight.
+  if (!CURVE.length) CURVE.push({ z0: -100, z1: z0 + 110, x0: 0, x1: 0 });
+  while (CURVE[CURVE.length - 1].z1 < z0 + L + 260) {
+    const c = CURVE[CURVE.length - 1], x0 = c.x1, len = 150 + R() * 90, mag = lerp(18, 34, d) + R() * 8;
+    let dir = c.x1 >= c.x0 ? -1 : 1; if (R() < 0.25) dir = -dir; // mostly S-bends, sometimes two the same way
+    if (Math.abs(x0 + dir * mag) > 48) dir = -dir;
+    CURVE.push({ z0: c.z1, z1: c.z1 + len, x0, x1: x0 + dir * mag });
   }
-  const a = z0 + 8 + R() * 6, b = a + Math.max(34, L - 24 - R() * 10);
-  CURVE.push({ z0: a, z1: b, x0, x1 });
 }
 
 /* ---------- beams that stop partway: girders, pipes, signs, walkways, the odd crane ---------- */
@@ -899,12 +941,12 @@ const rockC = R => rockSet[(R() * rockSet.length) | 0].clone();
 function rockWall(list, R, z0, L, hw, side, hmin, hmax, ledgeP, d) {
   let z = z0 + R() * 3;
   while (z < z0 + L - 2) {
-    const dep = 8 + R() * 10, w = 16 + R() * 12, h = hmin + R() * (hmax - hmin);
+    const dep = ART.clean ? 14 + R() * 12 : 8 + R() * 10, w = 16 + R() * 12, h = hmin + R() * (hmax - hmin);
     const base = addB(list, side * (hw + w / 2), z + dep / 2, w, dep, h * (0.45 + R() * 0.2), { col: rockC(R), side });
     base.rock = true;
     let y0 = base.y + base.hy;
     while (y0 < h - 4) {
-      const th = 6 + R() * 12, ww = w * (0.7 + R() * 0.3), jut = R() < 0.35 ? 0.6 + R() * 1.6 : -(R() * 3); // some tiers lean out over the canyon
+      const th = ART.clean ? 11 + R() * 12 : 6 + R() * 12, ww = w * (0.7 + R() * 0.3), jut = R() < 0.35 ? 0.6 + R() * 1.6 : -(R() * 3); // some tiers lean out over the canyon
       const t = addB(list, side * (hw - jut + ww / 2), z + dep / 2 + (R() - 0.5) * 2, ww, dep * (0.8 + R() * 0.3), Math.min(th, h - y0), { y0, col: rockC(R), side });
       t.rock = true; y0 += t.hy * 2;
     }
@@ -956,6 +998,7 @@ function canyonBack(L, z0, len, hw, R) {
     while (z < z0 + len) { const w = 60 + R() * 80, h = 90 + R() * 110; dec(L, side * (hw + 150 + R() * 120), h / 2, z, w, h, 50 + R() * 50, rockC(R), null); z += 60 + R() * 50; }
   }
 }
+girder = tagWrap(girder, 2); cable = tagWrap(cable, 2); ropeBridge = tagWrap(ropeBridge, 2);
 const CANYON = {
   cstart(list, z0, d, R) {
     const L = 46, hw = 12;
@@ -1082,7 +1125,7 @@ function mWalls(list, R, z0, L, hw, hmin, hmax, ledgeP, d) {
   rockSet = MROCKS; capCol = SNOW;
   rockWall(list, R, z0, L, hw, 1, hmin, hmax, ledgeP, d); rockWall(list, R, z0, L, hw, -1, hmin, hmax, ledgeP, d);
   rockSet = ROCKS; capCol = null;
-  for (const side of [1, -1]) for (let z = z0 + R() * 12; z < z0 + L - 4; z += 14 + R() * 16) if (R() < 0.6) pine(list, R, side * (hw + 3 + R() * 3), hmin * 0.55 + R() * 6, z, 12 + R() * 8, false);
+  for (const side of [1, -1]) for (let z = z0 + R() * 12; z < z0 + L - 4; z += 14 + R() * 16) if (R() < (ART.clean ? 0.3 : 0.6)) pine(list, R, side * (hw + 3 + R() * 3), hmin * 0.55 + R() * 6, z, 12 + R() * 8, false);
 }
 const MOUNTAIN = {
   mstart(list, z0, d, R) {
@@ -1129,13 +1172,13 @@ const MOUNTAIN = {
 };
 Object.assign(GEN, MOUNTAIN);
 // endless: city, then canyon, then mountains, round again; the last stretch of each zone blends into the next
-const ZONE_L = 1200, ZONES = ['city', 'canyon', 'mountain'], BLEND_L = 220;
+const ZONE_L = 1200, ZONES = ['city', 'canyon', 'mountain', 'jungle'], BLEND_L = 220;
 function zoneInfo(z) {
   const zone = Math.floor(Math.max(0, z) / ZONE_L), into = Math.max(0, z) - zone * ZONE_L;
   const blend = clamp((into - (ZONE_L - BLEND_L)) / BLEND_L, 0, 1) * 0.9;
-  return { zone, theme: ZONES[zone % 3], next: ZONES[(zone + 1) % 3], blend };
+  return { zone, theme: ZONES[zone % 4], next: ZONES[(zone + 1) % 4], blend };
 }
-const themePal = (theme, zone) => theme === 'canyon' ? 3 : theme === 'mountain' ? 4 : [0, 1, 2][(zone / 3 | 0) % 3];
+const themePal = (theme, zone) => theme === 'canyon' ? 3 : theme === 'mountain' ? 4 : theme === 'jungle' ? 5 : [0, 1, 2][(zone / 4 | 0) % 3];
 const PC = {}; for (const k of ['sky1', 'sky2', 'fog', 'ground', 'win']) PC[k] = PALS.map(p => new THREE.Color(p[k]));
 let lastZone = -1;
 const smooth = t => t * t * (3 - 2 * t);
@@ -1145,11 +1188,79 @@ function endlessPalette(z) { // colours slide from one terrain to the next as yo
   for (const k in palCur) palCur[k].copy(PC[k][a]).lerp(PC[k][b], t);
   applyPal(); palT = 1;
   groundMat.uniforms.uRoad.value = lerp(zi.theme === 'city' ? 1 : 0, zi.next === 'city' ? 1 : 0, t);
-  if (zi.zone !== lastZone) { if (lastZone >= 0 && mode === 'play') hint('Zone ' + (zi.zone + 1) + ': ' + ({ city: 'city', canyon: 'canyon', mountain: 'mountains' })[zi.theme], 2.5); lastZone = zi.zone; }
+  if (zi.zone !== lastZone) { if (lastZone >= 0 && mode === 'play') hint('Zone ' + (zi.zone + 1) + ': ' + ({ city: 'city', canyon: 'canyon', mountain: 'mountains', jungle: 'jungle' })[zi.theme], 2.5); lastZone = zi.zone; }
 }
+canyonProps = tagWrap(canyonProps, 1); mountainProps = tagWrap(mountainProps, 1);
 const ENDLESS_M = [['mcliffs', 2.5, 0], ['mlift', 2.2, 0], ['mspires', 2, 0.1], ['mforest', 2.2, 0]];
 const isMountain = type => type[0] === 'm' && !!MOUNTAIN[type];
-const themeOf = type => isMountain(type) ? 'mountain' : isCanyon(type) ? 'canyon' : 'city';
+
+/* ---------- jungle temple theme ---------- */
+const JROCKS = ['#6d7c58', '#5b6a4a', '#7d8862', '#4e5b43', '#87906a'].map(C), MOSSC = C('#8fb35a'), LEAVES = ['#2f7a3d', '#3c9246', '#25683a'].map(C), VINE = C('#3f6b2a'), BARKJ = C('#3a2e24');
+const leaf = R => LEAVES[(R() * LEAVES.length) | 0].clone();
+// a broad jungle tree: a straight trunk and two or three flat layers of canopy; big ones have a grab point under the canopy
+function jtree(list, R, x, y, z, h, grab) {
+  const tw = Math.max(0.5, h * 0.045);
+  if (grab) { const s = addB(list, x, z, tw * 1.6, tw * 1.6, h * 0.8, { y0: y, col: BARKJ.clone(), side: 0 }); s.rock = true; }
+  else dec(list, x, y + h * 0.4, z, tw, h * 0.8, tw, BARKJ, null);
+  for (let i = 0; i < 3; i++) { const w = h * (0.75 - i * 0.18); dec(list, x + (R() - 0.5) * 2, y + h * (0.74 + i * 0.1), z + (R() - 0.5) * 2, w, h * 0.08, w * (0.8 + R() * 0.3), leaf(R), null, [0, R() * 1.2, 0]); }
+  if (grab) { const ax = x - Math.sign(x || 1) * h * 0.25; anchorPush(list, null, { x: ax, y: y + h * 0.7, z, sx: ax, sy: y + h * 0.7 - 0.3, sz: z, ex: 0.45, ey: 0.6, ez: 0.45, rock: true }); }
+}
+function vines(list, R, z0, L, hw) { // vines hanging down the gorge walls: thin, just for looks
+  for (let z = z0 + R() * 10; z < z0 + L; z += 9 + R() * 12) { const side = R() < 0.5 ? -1 : 1, top = 34 + R() * 20, len = 10 + R() * 16; dec(list, side * (hw + 0.2), top - len / 2, z, 0.25, len, 0.25, VINE, null); }
+}
+function jWalls(list, R, z0, L, hw, hmin, hmax, ledgeP, d) {
+  rockSet = JROCKS; capCol = MOSSC;
+  rockWall(list, R, z0, L, hw, 1, hmin, hmax, ledgeP, d); rockWall(list, R, z0, L, hw, -1, hmin, hmax, ledgeP, d);
+  rockSet = ROCKS; capCol = null;
+  for (const side of [1, -1]) for (let z = z0 + R() * 16; z < z0 + L - 4; z += 22 + R() * 18) if (R() < 0.45) jtree(list, R, side * (hw + 5 + R() * 4), hmin * 0.6 + R() * 6, z, 14 + R() * 8, false);
+}
+function jungleBack(L, z0, len, hw, R) {
+  for (const side of [1, -1]) {
+    let z = z0 + R() * 20;
+    while (z < z0 + len) { jtree(L, R, side * (hw + 30 + R() * 40), 22 + R() * 20, z, 18 + R() * 10, false); z += 18 + R() * 20; }
+    z = z0 + R() * 40;
+    while (z < z0 + len) { const w = 80 + R() * 80, h = 70 + R() * 90, x = side * (hw + 150 + R() * 120); dec(L, x, h / 2, z, w, h, 60 + R() * 40, leaf(R).multiplyScalar(0.85), null); z += 70 + R() * 50; }
+  }
+}
+const JUNGLE = {
+  jstart(list, z0, d, R) {
+    const L = 46, hw = 12;
+    jWalls(list, R, z0 - 30, L + 30, hw, 55, 75, 0, d);
+    girder(list, z0 + 18, 45.4, hw, R, false, 'walkway', 1); list.A[list.A.length - 1].start = true;
+    return { L, hw, rain: 0.2 };
+  },
+  jgorge(list, z0, d, R) { // mossy gorge with ledges and a big tree now and then
+    const L = 96, hw = lerp(14, 10, d);
+    jWalls(list, R, z0, L, hw, 45, 75, 0.6, d); vines(list, R, z0, L, hw);
+    for (let z = z0 + 24 + R() * 10; z < z0 + L - 12; z += 36 + R() * 12) jtree(list, R, (R() < 0.5 ? -1 : 1) * (hw - 3 - R() * 2), 0, z, 26 + R() * 8, true);
+    pickup(list, 0, 16, z0 + 48);
+    return { L, hw, rain: 1 };
+  },
+  jtrees(list, z0, d, R) { // giant trees down the middle, vines strung across
+    const L = 100, hw = lerp(18, 14, d);
+    jWalls(list, R, z0, L, hw, 30, 50, 0.2, d);
+    for (let z = z0 + 12 + R() * 8; z < z0 + L - 8; z += 18 + R() * 8) { const side = R() < 0.5 ? -1 : 1; jtree(list, R, side * (hw - 3 - R() * 4), 0, z, 26 + R() * 10, true); }
+    for (let z = z0 + 30 + R() * 10; z < z0 + L - 10; z += 40) cable(list, z, 30 + R() * 6, hw, R, VINE);
+    return { L, hw, rain: 0.8 };
+  },
+  jruins(list, z0, d, R) { // temple columns with mossy caps
+    rockSet = JROCKS; capCol = MOSSC;
+    const out = CANYON.cpillars(list, z0, d, R);
+    rockSet = ROCKS; capCol = null;
+    vines(list, R, z0, 96, out.hw);
+    return out;
+  },
+  jfinish(list, z0, d, R) {
+    rockSet = JROCKS; capCol = MOSSC;
+    const out = CANYON.cfinish(list, z0, d, R);
+    rockSet = ROCKS; capCol = null;
+    return out;
+  }
+};
+Object.assign(GEN, JUNGLE);
+const ENDLESS_J = [['jgorge', 2.6, 0], ['jtrees', 2.4, 0], ['jruins', 2, 0.1]];
+const isJungle = type => type[0] === 'j' && !!JUNGLE[type];
+const themeOf = type => isJungle(type) ? 'jungle' : isMountain(type) ? 'mountain' : isCanyon(type) ? 'canyon' : 'city';
 
 // a squeeze: blocks jut in from one or both sides, leaving a narrow gap you have to steer through
 function squeeze(list, z, hw, d, R, theme) {
@@ -1165,10 +1276,10 @@ function squeeze(list, z, hw, d, R, theme) {
 
 const ENDLESS_W = [['avenue', 3, 0], ['girders', 3, 0], ['lowrise', 2, 0.04], ['towers', 2, 0.12], ['plaza', 1.4, 0.18], ['toppled', 1.6, 0.22], ['gap', 2.2, 0.3], ['fork', 1.8, 0.1]];
 function pickEndless(d, R, last, theme) {
-  const opts = (theme === 'canyon' ? ENDLESS_C : theme === 'mountain' ? ENDLESS_M : ENDLESS_W).filter(o => d >= o[2] && o[0] !== last);
+  const opts = (theme === 'canyon' ? ENDLESS_C : theme === 'mountain' ? ENDLESS_M : theme === 'jungle' ? ENDLESS_J : ENDLESS_W).filter(o => d >= o[2] && o[0] !== last);
   let tot = opts.reduce((a, o) => a + o[1], 0), r = R() * tot;
   for (const o of opts) { if ((r -= o[1]) <= 0) return o[0]; }
-  return theme === 'canyon' ? 'cnarrow' : theme === 'mountain' ? 'mcliffs' : 'avenue';
+  return theme === 'canyon' ? 'cnarrow' : theme === 'mountain' ? 'mcliffs' : theme === 'jungle' ? 'jgorge' : 'avenue';
 }
 function genNext() {
   const R = world.R;
@@ -1187,14 +1298,16 @@ function genNext() {
     type = world.queue[world.gi] || (world.gi === world.queue.length ? 'finish' : 'avenue');
     if (theme === 'canyon') type = type === 'start' ? 'cstart' : type === 'finish' ? 'cfinish' : type;
     if (theme === 'mountain') type = type === 'start' ? 'mstart' : type === 'finish' ? 'mfinish' : type;
+    if (theme === 'jungle') type = type === 'start' ? 'jstart' : type === 'finish' ? 'jfinish' : type;
   }
   world.gi++; world.lastType = type;
   const list = { S: [], A: [], P: [], F: [], D: [], W: [], K: [] };
   const z0 = genZ;
   const info = GEN[type](list, z0, d, R);
-  const st = type === 'start' || type === 'cstart' || type === 'mstart';
+  const st = type === 'start' || type === 'cstart' || type === 'mstart' || type === 'jstart';
   const th = themeOf(type);
-  if (th === 'mountain') { mountainBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); mountainProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
+  if (th === 'jungle') jungleBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R);
+  else if (th === 'mountain') { mountainBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); mountainProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
   else if (isCanyon(type)) { canyonBack(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); canyonProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
   else { backRows(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); streetProps(list, st ? z0 - 30 : z0, st ? info.L + 30 : info.L, info.hw, R); }
   // tighter squeezes now and then, more on harder ground
@@ -1378,7 +1491,9 @@ function stepDebris(dt, fz) {
 const puffs = []; for (let i = 0; i < 120; i++) puffs.push({ live: false, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1, life: 0, max: 1, c: new THREE.Color() });
 let puffRR = 0;
 const PUFFC = [C('#ece5d6'), C('#d9d1c1'), C('#c7c0b2')];
+let PUFF_ON = true;
 function puff(x, y, z, size, n = 1, spread = 1) {
+  if (!PUFF_ON) return;
   for (let k = 0; k < n; k++) {
     let o = puffs.find(p => !p.live); if (!o) o = puffs[(puffRR++) % puffs.length];
     o.live = true; o.p.set(x + (FX() - 0.5) * spread * size, y + (FX() - 0.3) * size * 0.5, z + (FX() - 0.5) * spread * size);
@@ -1904,7 +2019,7 @@ function stepPlayer(dt) {
   else p.addScaledVector(v, dt);
   const s2 = v.length(); if (s2 > 85) v.multiplyScalar(85 / s2);
   // buildings: side and top contact slides you along; only a head-on hit into a front face counts as a hit
-  const r = 0.7;
+  const r = ART.hs ? 0.5 : 0.7; // the character is drawn smaller, so the body is a little smaller too
   P.kickT -= dt;
   for (let i = sLo; i < sHi; i++) {
     const s = solids[i];
@@ -1943,7 +2058,7 @@ function stepPlayer(dt) {
   // falling pieces: the one you hang from never hits you, resting pieces only nudge you
   for (const d of debris) {
     if (!d.live || (P.rope && P.rope.dyn === d)) continue;
-    const dx = p.x - d.p.x, dy = p.y - d.p.y, dz = p.z - d.p.z, rs = d.r + 0.7;
+    const dx = p.x - d.p.x, dy = p.y - d.p.y, dz = p.z - d.p.z, rs = d.r + (ART.hs ? 0.5 : 0.7);
     if (dz > rs || dz < -rs || dx > rs || dx < -rs || dy > rs || dy < -rs) continue;
     const dd = Math.hypot(dx, dy, dz); if (dd >= rs || dd < 1e-4) continue;
     const nx = dx / dd, ny = dy / dd, nz = dz / dd;
@@ -1987,11 +2102,12 @@ function stepCamera(dt) {
   }
   if ((mode === 'play' || mode === 'ready' || mode === 'clearing') && P.alive) hero.visible = true;
   // closer than before so the city feels bigger; pulls back and widens as you speed up so you can still see ahead
-  const back = 3.6 + Math.min(sp, 60) * 0.065 + (P.sling ? 4 + P.slingT * 3 : 0);
-  V3.set(P.p.x - P.v.x * 0.03, P.p.y + 1.5 + Math.min(sp, 60) * 0.02 + (P.sling ? 1.5 : 0), P.p.z - back);
+  const cs = ART.cs || 1, cu = ART.cu || 1;
+  const back = (3.6 + Math.min(sp, 60) * 0.065) * cs + (P.sling ? 4 + P.slingT * 3 : 0);
+  V3.set(P.p.x - P.v.x * 0.03 * cs, P.p.y + (1.5 + Math.min(sp, 60) * 0.02) * cs * cu + (P.sling ? 1.5 : 0), P.p.z - back);
   if (V3.y < 2.5) V3.y = 2.5;
   camPos.lerp(V3, 1 - Math.exp(-4.5 * dt));
-  V3b.set(P.p.x + P.v.x * 0.12, P.p.y + 1.2 + clamp(P.v.y * 0.05, -2.5, 2), P.p.z + 16);
+  V3b.set(P.p.x + P.v.x * 0.12, P.p.y + (1.2 + clamp(P.v.y * 0.05, -2.5, 2)) * cs, P.p.z + 16);
   camLook.lerp(V3b, 1 - Math.exp(-6 * dt));
   { // keep the camera on the player's side of any building in between
     const ox = P.p.x, oy = P.p.y + 0.6, oz = P.p.z, dx = camPos.x - ox, dy = camPos.y - oy, dz = camPos.z - oz;
@@ -2016,7 +2132,7 @@ function stepCamera(dt) {
   camRoll = lerp(camRoll, inp.jx * 0.07 - P.v.x * 0.004, 1 - Math.exp(-5 * dt));
   camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
   camera.lookAt(camLook);
-  const tf = 68 + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0);
+  const tf = 68 + (ART.fov || 0) + clamp((sp - 18) * 0.6, 0, 28) + (P.dashT > 0 ? 6 : 0);
   fov = lerp(fov, tf, 1 - Math.exp(-4 * dt));
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
@@ -2104,7 +2220,7 @@ function stepHero(dt, t) {
     J.legL.rotation.set(jA.lLx, 0, jA.lLz); J.legR.rotation.set(jA.lRx, 0, jA.lRz);
     J.kneeL.rotation.x = Math.max(0, jA.kL); J.kneeR.rotation.x = Math.max(0, jA.kR);
     J.torso.rotation.set(jA.tx, 0, jA.tz); J.head.rotation.set(jA.hx, jA.hy, 0);
-    hero.scale.set(1 / Math.sqrt(sqA), sqA, 1 / Math.sqrt(sqA));
+    const hs = ART.hs || 1; hero.scale.set(hs / Math.sqrt(sqA), hs * sqA, hs / Math.sqrt(sqA)); if (ART.head) J.head.scale.setScalar(ART.head); else J.head.scale.setScalar(1);
   }
   stepRope(dt);
 }
@@ -2140,11 +2256,67 @@ function stepRope(dt) {
 let lastRangeKey = '';
 const PE = new THREE.Euler();
 const QI = new THREE.Quaternion();
+
+/* ---------- art direction: one switch for how the world is coloured (used to compare looks) ---------- */
+const HSL = { h: 0, s: 0, l: 0 }, TC = new THREE.Color();
+const pick = (list, c) => { const h = Math.floor(c.r * 977 + c.g * 541 + c.b * 313) % list.length; return list[h]; };
+const PD = ['#e4572e', '#f3a712', '#2e86ab', '#a23b72', '#ef8354', '#5e60ce', '#f25f5c', '#1f8fb3'].map(x => new THREE.Color(x));
+const PN = ['#1d4e6b', '#4b2a7a', '#6a1f5c', '#164f4a', '#2c2f7a', '#5a2346'].map(x => new THREE.Color(x));
+const PS = ['#e8683f', '#d94f70', '#b5487f', '#f08a4b', '#8e4a9b', '#f2b05e', '#c7365f'].map(x => new THREE.Color(x));
+const hue = c => { c.getHSL(HSL); return HSL; };
+const MARBLE = ['#f3eee4', '#e6ddcc', '#faf6ee', '#ddd2bf', '#efe4d2'].map(x => new THREE.Color(x));
+const MOSS = ['#6d7c58', '#5b6a4a', '#7d8862', '#4e5b43', '#87906a'].map(x => new THREE.Color(x)), LEAF = ['#2f7a3d', '#3c9246', '#25683a'].map(x => new THREE.Color(x));
+const STEELS = ['#2b3442', '#333d4f', '#3d4859', '#262d3a', '#465062'].map(x => new THREE.Color(x));
+const SCALE = { hs: 0.65, cs: 0.65 }; // character 0.65x, camera 0.65x closer: same size on screen, the world looks 1.5x bigger
+const ARTS = [
+  { name: 'Current' },
+  Object.assign({ name: 'City, redesigned', clean: true, clutter: false, winA: 0, winB: 0 }, SCALE),
+  Object.assign({ // sky ruins: marble ledges, arches and columns above a sea of cloud
+    name: 'Sky ruins', clean: true, clutter: false, winA: 0, winB: 0, level: 7, skin: 1, head: 1.3, fov: 8, cu: 1.25, road: 0,
+    bld: c => { const h = hue(c); return h.s > 0.25 && h.h > 0.15 && h.h < 0.45 ? new THREE.Color('#78b86a') : pick(MARBLE, c).clone(); },
+    back: c => pick(MARBLE, c).clone(), grab: '#ffb51f', haz: '#4a3f6e', ink: '#7c7391', shadow: [0.7, 0.66, 0.86], fogR: [150, 560],
+    pal: { sky1: '#79c3f0', sky2: '#ffe6f2', fog: '#eadcf2', ground: '#fbf7ff', win: '#ffffff', walk: '#ffffff', b: ['#f3eee4', '#e6ddcc'] }
+  }, SCALE),
+  Object.assign({ // jungle temple: mossy stone gorge, big trees, vines; camera low and close
+    name: 'Jungle temple', clean: true, clutter: false, winA: 0, winB: 0, level: 9, skin: 2, fov: 4, cu: 0.6, road: 0,
+    bld: c => { const h = hue(c); if (h.h > 0.2 && h.h < 0.5 && h.s > 0.2) return pick(LEAF, c).clone(); if (h.l > 0.9) return new THREE.Color('#9fc25e'); return pick(MOSS, c).clone(); },
+    back: c => pick(LEAF, c).clone().multiplyScalar(0.8), grab: '#ff3fa4', haz: '#1d2216', ink: '#1a2414', shadow: [0.5, 0.62, 0.5], fogR: [70, 360],
+    pal: { sky1: '#b4dca8', sky2: '#f2f6d6', fog: '#93b98c', ground: '#2f4127', win: '#ffffff', walk: '#3a4d30' }
+  }, SCALE),
+  Object.assign({ // foundry: dark steel blocks over a river of molten metal, cyan grab points; camera higher and wider
+    name: 'Foundry', clean: true, clutter: false, winA: 0, winB: 0, level: 3, skin: 0, fov: 6, cu: 1.6, road: 0,
+    bld: c => pick(STEELS, c).clone(), back: c => pick(STEELS, c).clone().multiplyScalar(0.7), grab: '#3ee6ff', haz: '#fff0c0', ink: '#0c0f14', shadow: [0.55, 0.5, 0.6], fogR: [60, 320],
+    pal: { sky1: '#1a0f10', sky2: '#6a2a16', fog: '#3a211c', ground: '#ff6a1a', win: '#ff8a2a', walk: '#2a2f38' }
+  }, SCALE)
+];
+let ART = ARTS[0], artId = 0;
+const PAL0 = PALS.map(p => Object.assign({}, p));
+function artCol(o, back) {
+  if (!ART.bld) return o.col;
+  if (o._aid === artId) return o._ac;
+  o._aid = artId;
+  o._ac = o.tag === 2 && ART.grabC ? ART.grabC : back ? ART.back(o.col) : ART.bld(o.col);
+  return o._ac;
+}
+function artSet(i) {
+  ART = ARTS[i]; artId++;
+  ART.grabC = ART.grab ? new THREE.Color(ART.grab) : null; ART.hazC = ART.haz ? new THREE.Color(ART.haz) : null;
+  for (let k = 0; k < PALS.length; k++) Object.assign(PALS[k], PAL0[k], ART.pal || {});
+  PUFF_ON = !ART.clean; if (ART.skin != null) applySkin(ART.skin);
+  U.winA.value = ART.winA ?? 1; U.winB.value = ART.winB ?? 1; U.winT.value = ART.winT || 0; U.litK.value = ART.litK || 1.3; U.shadow.value.set(...(ART.shadow || [0.62, 0.62, 0.62]));
+  U.fogR.value.set(...(ART.fogR || [170, 600]));
+  U.ink.value.set(ART.ink || '#2a323f');
+  BP.o.material.uniforms.uT.value = ART.thick ? 0.1 : 0.06;
+  DECW.o.visible = ART.backInk !== false;
+  setPalette(curPal, true);
+  rangesDirty = true;
+}
 function fillList(pool, arr, lo, hi, cap) {
-  let k = 0;
+  let k = 0; const back = pool === DECW;
   for (let i = lo; i < hi && k < cap; i++) {
-    const o = arr[i]; V3.set(o.x, o.y, o.z); S3.set(o.sx, o.sy, o.sz);
-    M4.compose(V3, o.q || QI, S3); pool.m.setMatrixAt(k, M4); pool.m.setColorAt(k, o.col); k++;
+    const o = arr[i]; if (ART.clutter === false && o.tag === 1) continue;
+    V3.set(o.x, o.y, o.z); S3.set(o.sx, o.sy, o.sz);
+    M4.compose(V3, o.q || QI, S3); pool.m.setMatrixAt(k, M4); pool.m.setColorAt(k, artCol(o, back)); k++;
   }
   pool.m.count = pool.o.count = k; pool.m.instanceMatrix.needsUpdate = true; pool.m.instanceColor.needsUpdate = true;
 }
@@ -2164,17 +2336,19 @@ function updateRanges(fz) {
     let k = 0, kr = 0;
     for (let i = sLo; i < sHi && k < MAXB && kr < MAXB; i++) {
       const s = solids[i]; M4.makeScale(2 * s.hx, 2 * s.hy, 2 * s.hz); M4.setPosition(s.x, s.y, s.z);
-      if (s.rock) { BPR.m.setMatrixAt(kr, M4); BPR.m.setColorAt(kr, s.col); kr++; }
-      else { BP.m.setMatrixAt(k, M4); BP.m.setColorAt(k, s.col); k++; }
+      if (s.rock) { BPR.m.setMatrixAt(kr, M4); BPR.m.setColorAt(kr, artCol(s, false)); kr++; }
+      else { BP.m.setMatrixAt(k, M4); BP.m.setColorAt(k, artCol(s, false)); k++; }
     }
     BP.m.count = BP.o.count = k; BP.m.instanceMatrix.needsUpdate = true; BP.m.instanceColor.needsUpdate = true;
     BPR.m.count = BPR.o.count = kr; BPR.m.instanceMatrix.needsUpdate = true; BPR.m.instanceColor.needsUpdate = true;
     k = 0;
     for (let i = aL; i < aHi && k < AP.n; i++) {
       const a = anchors[i]; if (a.gone) continue;
-      M4.makeScale(a.ex, a.ey, a.ez); M4.setPosition(a.sx, a.sy, a.sz); AP.m.setMatrixAt(k, M4); AP.m.setColorAt(k, COL_YEL); k++;
+      const AQ = ART.clean ? APK : AP;
+      if (ART.clean) { M4.makeScale(0.5, 0.5, 0.5); M4.setPosition(a.sx, a.sy, a.sz); } else { M4.makeScale(a.ex, a.ey, a.ez); M4.setPosition(a.sx, a.sy, a.sz); }
+      AQ.m.setMatrixAt(k, M4); AQ.m.setColorAt(k, ART.grabC || COL_YEL); k++;
     }
-    AP.m.count = AP.o.count = k; AP.m.instanceMatrix.needsUpdate = true; AP.m.instanceColor.needsUpdate = true;
+    for (const AQ of [AP, APK]) { AQ.m.count = AQ.o.count = (AQ === (ART.clean ? APK : AP)) ? k : 0; AQ.m.instanceMatrix.needsUpdate = true; AQ.m.instanceColor.needsUpdate = true; }
     fillList(DEC, decor, dLo, dHi, DEC.n);
     fillList(DECW, decorW, wLo, wHi, DECW.n);
   }
@@ -2194,7 +2368,7 @@ function uploadDynamic(t) {
   let k = 0;
   for (const d of debris) {
     if (!d.live) continue;
-    M4.compose(d.p, d.q, d.s); DP.m.setMatrixAt(k, M4); DP.m.setColorAt(k, d.c); k++;
+    M4.compose(d.p, d.q, d.s); DP.m.setMatrixAt(k, M4); DP.m.setColorAt(k, ART.hazC ? (d.big && d.v.lengthSq() < 4 ? ART.grabC : ART.hazC) : d.c); k++;
   }
   DP.m.count = DP.o.count = k; DP.m.instanceMatrix.needsUpdate = true; if (DP.m.instanceColor) DP.m.instanceColor.needsUpdate = true;
   k = 0;
@@ -2396,7 +2570,7 @@ const PROF = {}, PF = {};
 function groundCurve(fz) {
   const g = groundMat.uniforms, z0 = fz - 300; g.uCz0.value = z0;
   for (let i = 0; i < 92; i++) g.uCx.value[i] = offAt(z0 + i * 10);
-  if (!world.endless) { const c = chunkAt(fz + 30); g.uRoad.value = c && c.theme !== 'city' ? 0 : 1; }
+  if (!world.endless) { const c = chunkAt(fz + 30); g.uRoad.value = ART.road != null ? ART.road : c && c.theme !== 'city' ? 0 : 1; }
 }
 function safe(fn, ...a) { const t0 = performance.now(); try { fn(...a); } catch (e) { if (!safe.n || safe.n < 5) { safe.n = (safe.n || 0) + 1; console.error(e); } }  const dt = performance.now() - t0, k = fn.name || 'anon'; if (!(PROF[k] >= dt)) PROF[k] = dt; PF[k] = (PF[k] || 0) + dt; }
 function updateDynA() {
@@ -2420,7 +2594,7 @@ function spawnBig(x, y, z, vx, vy, vz, kind, col) {
 }
 function rainSpawn(fz, hw) {
   const z = fz + 85 + FX() * 60, x = offAt(z) + (FX() * 2 - 1) * (typeof hw === 'number' ? hw : 12) * 0.55, c = chunkAt(z);
-  if (c && c.theme !== 'city') { const RS2 = c.theme === 'mountain' ? MROCKS : ROCKS; spawnBig(x, 60 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, 'boulder', RS2[(FX() * RS2.length) | 0]); }
+  if (c && c.theme !== 'city') { const RS2 = c.theme === 'mountain' ? MROCKS : c.theme === 'jungle' ? JROCKS : ROCKS; spawnBig(x, 60 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, 'boulder', RS2[(FX() * RS2.length) | 0]); }
   else spawnBig(x, 70 + FX() * 18, z, (FX() - 0.5) * 2, -3 - FX() * 3, -2 - FX() * 2, FX() < 0.6 ? 'beam' : 'slab');
 }
 function shedding(dt, fz) {
@@ -2603,7 +2777,8 @@ function boot(data) {
   $('loading').style.display = 'none';
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.__cs = { get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
+artSet(1); // the redesigned look: bigger plain buildings, no clutter or smoke, smaller character with a closer camera
+window.__cs = { artSet: i => artSet(i), render: () => { uploadDynamic(0); renderer.render(scene, camera); }, get projCount() { return projCount; }, get dodgeN() { return DODGE.n; }, get projLive() { return PROJ.filter(o => o.live).length; }, set fp(v) { save.fp = v; }, heroQ: () => hero.quaternion.toArray().map(v => +v.toFixed(5)).join() + J.armL.rotation.x.toFixed(4), PROF, PF, resetPF() { for (const k in PF) PF[k] = 0; }, inside: (x, y, z) => { for (let i = sLo; i < sHi; i++) { const s = solids[i]; if (Math.abs(x - s.x) < s.hx + 1 && Math.abs(y - s.y) < s.hy + 1 && Math.abs(z - s.z) < s.hz + 1) return true; } return false; }, hazard: T => Object.assign({}, hazardAhead(T), { s: !!hazardAhead(T).s }), laneLim: (a, b) => Object.assign({}, laneLim(a, b)), spawnBig: (...a) => spawnBig(...a), updateDynA: () => updateDynA(), get dynA() { return dynA; }, STEP, tick: dt => update(dt), set simHold(v) { simHold = v; }, set noRender(v) { noRender = v; }, get logic() { return { last: logicT, max: logicMax }; }, resetLogic() { logicMax = 0; }, stepPlayer: dt => stepPlayer(dt), planSwing: () => planSwing(SWT), attach: t => attach(t), release: f => release(f), setMode: m => { mode = m; }, updateRanges: z => updateRanges(z), refreshRange: z => { while (genZ < z + 620) genNext(); updateRanges(z); }, get anchors() { return anchors; }, get solids() { return solids; }, get chunks() { return chunks; }, renderer, scene, P, inp, get mode() { return mode; }, startLevel, startEndless, bot: false, get world() { return world; }, debris, LEVELS };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

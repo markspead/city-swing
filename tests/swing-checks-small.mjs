@@ -110,7 +110,7 @@ const sweepFn = (lvOnly) => {
   return R;
 };
 const sweep = { n0: 0, wall0: 0, kinds: {}, airAttach: 0, noTarget: 0, lowN: 0, lowUp: 0, steerRawN: 0, steerRawOk: 0, skipInside: 0, doomedN: 0, doomedCrash: 0, swings: 0, ground: 0, dead: 0, wall: 0, lenErr: 0, lenDrift: 0, clearFail: 0, steerOk: 0, steerN: 0, slabSwings: 0, slabDead: 0, slabMovingAttach: 0, minClear: 99, worst: [] };
-for (const lv of [-1, 3, 9, 10]) {
+for (const lv of [-1, 3, 7, 11]) {
   p = await fresh(); const r = await p.evaluate(sweepFn, lv);
   for (const k of Object.keys(sweep)) { if (k === 'worst') sweep.worst.push(...r.worst.slice(0, 2)); else if (k === 'lenErr' || k === 'lenDrift') sweep[k] = Math.max(sweep[k], r[k]); else if (k === 'minClear') sweep[k] = Math.min(sweep[k], r[k]); else if (k === 'kinds') { for (const q in (r.kinds || {})) sweep.kinds[q] = (sweep.kinds[q] || 0) + r.kinds[q]; } else sweep[k] += (r[k] || 0); }
   if (r.steerFail) fs.writeFileSync('steer_' + lv + '.json', JSON.stringify(r.steerFail));

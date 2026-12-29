@@ -11,9 +11,9 @@ export function CHAIN(i, seed) {
     for (let j = 0; j < n && L.length; j++) { const id = L.splice(Math.floor(near(w.k * 10 + j, seed + 3) * L.length), 1)[0]; w.list.push(id); w.at.push(w.at[w.at.length - 1] + (SECTIONS[id].long || 1000)); } }
   return w.list[i];
 }
-const BYHAND = ['horn']; // laid by hand as one ride from start to gate
+const BYHAND = ['horn', 'narrows']; // laid by hand as one ride from start to gate
 // how hard it is after so many metres: nothing on the first 500, all of it at 5 km, and a little more after that
 export const hardAt = z => { const u = Math.max(0, z - 500); return u < 4500 ? (u / 4500) ** 0.8 : 1 + 0.35 * (1 - Math.exp(-(u - 4500) / 6000)); };
 export function ENDLESS(i, seed) { const id = CHAIN(i, seed), k = hardAt(ways.get(seed).at[i] + (i ? 250 : 0)), s = SECTIONS[id]; return k > 0.02 ? { ...s, id, hard: k } : s; }
 // What lies past the goal of a level: the same place once more, only to look at. Nothing there can be grabbed or picked up, so the last metres before the goal fly as they always did.
-export const beyond = id => { const s = SECTIONS[id], b = s.area === 'city' ? SECTIONS.rooftops : SECTIONS[id.split('-')[0]] || s; return { ...b, goal: null, start: null, rush: null, leaning: [], bare: true }; };
+export const beyond = id => { const s = SECTIONS[id], b = s.past ? SECTIONS[s.past] : s.area === 'city' ? SECTIONS.rooftops : SECTIONS[id.split('-')[0]] || s; return { ...b, goal: null, start: null, rush: null, leaning: [], bare: true }; };

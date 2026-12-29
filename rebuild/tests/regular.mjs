@@ -12,4 +12,4 @@ export function regular(o = {}) { const S = { n1: 0, n2: 0, seed: (o.seed || 0) 
   else if (ride) { return { x, y: 0, grab: false, side: 0 }; } else { grab = !!P.target && v.y < (o.rise || 6) && S.off > 0.25; if (S.dash > 0) { S.dash--; skill = true; grab = false; } else if (!grab && S.off > wait && P.meter >= (o.save || 32) && v.y < 16 && t0 > 0.35 && S.t - (S.last || -9) > 0.75) { S.dash = 7; S.last = S.t; skill = press = true; } 
     if (!skill && !grab && S.side > 1.05 && S.off > 0.3 && (away && t0 < 0.8 || !away && Math.abs(x) > 0.75)) { side = (away || Math.sign(x)) * (o.flip || 1); S.side = 0; } }
   return { x, y: dive, grab, side, skill, press }; } }
-export const REGULARS = Array.from({ length: 12 }, (_, i) => ({ up: i % 2 ? 26 : 18, ang: i % 4 < 2 ? 12 : 20, rise: i % 3 ? 14 : 6, seed: i + 1, shaky: 0.35 }));
+export const REGULARS = Array.from({ length: 12 }, (_, i) => ({ low: i % 3 ? 26 : 45, up: i % 2 ? 24 : 14, ang: i % 4 < 2 ? 12 : 20, rise: i % 3 ? 14 : 6, seed: i + 1, shaky: 0.35 }));

@@ -79,7 +79,7 @@ export function createStage(THREE, renderer, looks) {
   const P_ = new THREE.Vector3();
   // --- every picture ---
   G.draw = (dt, t, m, p, C, H, rope) => { // p: where he is drawn, in his axes
-    const round = C.round || 0, rear = round > 0.5 ? REAR : 0, fore = round > 2.2 ? 90 : round > 0.5 ? 130 : 1e9; // how far the camera has gone round him, 3 is all the way: then the way behind him is drawn, and what lies ahead is not
+    const round = C.round || 0, rear = round > 1.4 ? REAR : round > 0.7 ? 150 : 0, fore = round > 2.2 ? 90 : round > 1.75 ? 130 : round > 1.3 ? 300 : 1e9; // how far the camera has gone round him, 3 is all the way: then the way behind him is drawn, and what lies ahead is not
     const cur = W.at(p.z), U = st.U; if (seen !== p.z) { lookNow(p.z); seen = p.z; } if (zero.id !== cur.id && (zero.id < 0 || Math.abs(cur.X - zero.X) + Math.abs(cur.Z - zero.Z) > 3000)) { zero.id = cur.id; if (art) art.moved(); zero.X = cur.X; zero.Z = cur.Z; for (const v of views.values()) v.group.position.set(v.sec.X - zero.X, 0, v.sec.Z - zero.Z); }
     U.uTime.value = t; st.tick(U, dt, t); inn = lerp(inn, cur.inside ? 1 : 0, 1 - Math.exp(-6 * dt));
     for (const v of views.values()) { v.group.position.set(v.sec.X - zero.X, 0, v.sec.Z - zero.Z); const s = v.sec, d = s.z0 - p.z, near = cur.inside || s.inside ? art ? 480 : 210 : 760; v.group.visible = s === cur || (d > 0 ? d < Math.min(near, fore) : s.z0 + s.long > p.z - 34 - rear); v.shown = v.group.visible; }

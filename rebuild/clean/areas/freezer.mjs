@@ -17,7 +17,7 @@ const tower = (x, z, n, first = 0) => Array.from({ length: n + 2 }, (_, i) => [i
 const cord = (x, y, z, up) => ({ x, y, z, on: 'wire', wire: [[-96, up + 6], [x, up], [x, y]], up: y });
 const teeth = []; for (const [x, y, z] of [[22, 50, 868], [-26, 54, 888], [30, 48, 930], [-14, 52, 958], [-46, 50, 990], [18, 54, 1012], [44, 50, 1046], [-24, 48, 1066], [4, 52, 1100], [-40, 54, 1134], [34, 50, 1150], [-8, 48, 1188], [40, 54, 1222], [-32, 50, 1244], [14, 52, 1278], [-16, 50, 1318], [30, 54, 1340], [0, 50, 1364]]) teeth.push([x, y, z]);
 const cave = (LAST, race) => ({
-  area: 'ice', like: 'halls', name: 'The Freezer', long: LONG, sets: ['icet'], height: H, exit: DEEP, land: { shape: shape(LAST), floor: DEEP }, start: [0, 42, 34], goal: [0, E + 110], skill: 'dash',
+  area: 'ice', like: 'halls', then: [[A, 'icecave'], [E, 'ice']], name: 'The Freezer', long: LONG, sets: ['icet'], height: H, exit: DEEP, land: { shape: shape(LAST), floor: DEEP }, start: [0, 42, 34], goal: [0, E + 110], skill: 'dash',
   cavein: { floor: DEEP, from: D, to: E, top: LAST + 9, spots: [], hole: 0, race: { from: D + 34, least: 36, ...race } },
   rush: [0, 24, 770],
   pieces: [
@@ -27,7 +27,8 @@ const cave = (LAST, race) => ({
     { kit: 'set', kind: 'ice', at: [...lid(A + 4, B, ROOF), ...lid(B + 4, C, TALL - DEEP), ...lid(C + 4, D - 8, 60),
       ['ic_out', 0, 0.01, A, 0, 1], ['ic_jaw_up', 16, 0.01, 186, 0, 0.9], ['ic_jaw_down', -20, ROOF + 2, 196, 0, 1], ['ic_flake', 0, 0.01, 262, 0, 0.92], ['ic_slabs', 28, 0.01, 350, 0, 0.9], ['ic_cubes', -30, 14, 350, 0, 1.35], ['ic_jaw_down', -52, ROOF + 2, 392, 2, 1],
       ...[-66, -22, 22, 66].flatMap(x => [[x, 28], [x, 74], [x, 120]]).map(([x, y]) => ['ic_falls', x, y, C - 6, 0, 1, 1]),
-      ...tower(2, 574, 1).map((q, i) => i ? [...q, 1] : q), ['ic_falls', -62, 60, 520, 0, 1], ['ic_falls', -62, 86, 520, 0, 1], ['ic_column', 52, 0.01, 480, 0, 1.4], ['ic_jaw_up', -44, 0.01, 610, 0, 1.4], ['ic_jaw_up', 50, 0.01, 650, 2, 1.1],
+      ...tower(33, 462, 2, 1).map((q, i) => i ? [...q, 1] : q), ...tower(-50, 500, 2).map((q, i) => i ? [...q, 1] : q), ['ic_jaw_down', 20, ROOF + 2, 414, 0, 0.8],
+      ...tower(2, 574, 1).map((q, i) => i ? [...q, 1] : q), ['ic_falls', -62, 74, 530, 0, 1], ['ic_column', 52, 0.01, 480, 0, 1.4], ['ic_jaw_up', -44, 0.01, 610, 0, 1.4], ['ic_jaw_up', 50, 0.01, 650, 2, 1.1],
       ['ic_jaw_up', 22, 0.01, 738, 0, 0.8], ['ic_jaw_down', -18, 62, 800, 0, 0.95], ['ic_lolly', -14, 0.01, 744, 0, 0.8],
       ['ic_flake', -4, 0.01, 1040, 0, 0.92], ['ic_jaw_up', -36, 0.01, 1130, 0, 1], ['ic_slabs', 6, 0.01, 1180, 0, 1], ['ic_out', 0, 0.01, E + 16, 0, 1.2]] },
     { kit: 'teeth', from: D, h: LAST, at: teeth },

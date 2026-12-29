@@ -1,5 +1,5 @@
 // The movement. It is handed a world and a small record of inputs, and knows nothing of pictures, sound, menus, phones or keyboards.
-import { clamp, Vec } from './math.mjs'; import { STEP, MAX_STEPS, SLIDE, SPD, HARD, PICK } from './settings.mjs'; import { roadView } from './road-view.mjs';
+import { clamp, Vec } from './math.mjs'; import { STEP, MAX_STEPS, SLIDE, SPD, HARD, PICK, SKILL } from './settings.mjs'; import { roadView } from './road-view.mjs';
 import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; import { swing } from './swing.mjs'; import { air } from './air.mjs'; import { feet } from './feet.mjs'; import { wind } from './wind.mjs'; import { ski } from './ski.mjs'; import { chase } from './chase.mjs'; import { cavein } from './cavein.mjs'; import { powers } from './powers.mjs'; import { body } from './body.mjs';
 export const MODES = ['ready', 'play', 'dying', 'clearing', 'over', 'paused', 'menu'];
 export function createMovement(world, start) {
@@ -12,6 +12,7 @@ export function createMovement(world, start) {
     say: listen ? (what, ...a) => listen(what, ...a) : () => {}, flip() { m.say('flip'); }, chance: start.chance || (() => 1), why: '' };
   m.die = why => { if (m.mode !== 'play') return; P.alive = false; m.mode = 'dying'; m.why = why; m.release(false); m.say('dead', why); };
   m.end = why => m.die(why);
+  m.give = o => { if (o.power !== undefined) P.meter = o.power; if (o.charged && !SK.ready) { SK.n = Math.max(SK.n, 10); SK.fill = 10; SK.ready = true; m.say('charged', 'GIFT', SK.n); } }; m.costs = k => SKILL[k]; // for the lessons, which lend him what they are about
   for (const part of [streak, speed, swing, air, feet, wind, ski, chase, cavein, powers, body]) part(m, start);
   const { SK, HH, CH, WR, SD, SL, RUS, WD, RP } = m, last = new Vec();
   if (start.at) { m.mode = 'play'; P.autoHold = false; P.p.set(...start.at); P.v.set(...start.speed); if (start.power !== undefined) P.meter = start.power; if (start.charged) { SK.n = 10; SK.fill = 1; SK.ready = true; } if (start.chain) CH.v = start.chain; if (start.shaken) { HH.on = true; HH.left = HARD.need; } last.copy(P.p); }

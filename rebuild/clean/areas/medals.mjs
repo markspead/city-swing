@@ -32,6 +32,7 @@ export const MEDALS = {
   'arches-islands': [15.2, 17, 21.5],
   'horn': [26, 29.5, 38],
   'narrows': [17, 20, 26],
+  'idol': [23.5, 27, 35],
   'freezer': [21, 23.5, 30],
   'ridge-climb': [16.3, 17, 19.5],
   'ridge-thread': [16.1, 16.6, 19],

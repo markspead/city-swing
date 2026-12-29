@@ -1,5 +1,5 @@
 // The levels that were laid by hand, as endless mode goes through them: without the first rope and without the gate, open at both ends. And two pieces cut out of them that lie between two areas: a climb up the inside of a mountain, 200 m, and a fall of 240 m down a waterfall.
-import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER } from './freezer.mjs';
+import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER } from './freezer.mjs'; import { IDOL } from './idol.mjs';
 // (heights are counted from the guide line of the piece, foot too)
 const pole = (x, y, z, foot = 0) => ({ on: 'pole', x, y: y + foot, z, foot, up: y + foot + 2 });
 const MOVE = { // where a kit keeps its places along the way, and how one of them is moved
@@ -15,6 +15,7 @@ export const RIDES = {
   'horn-ride': { ...part(HORN, 0, EDGE + 330, pins(pole(-14, 48, 34), pole(-16, 48, EDGE + 262, -60), pole(14, 50, EDGE + 308, -60))), exit: END },
   'narrows-ride': part(NARROWS, 0, 1448, pins(pole(-10, 46, 4), pole(12, 48, 40), pole(-6, 48, 64), pole(10, 50, 1424))),
   'freezer-ride': part(FREEZER, 0, 1520, pins(pole(12, 46, 2), pole(-10, 48, 34), pole(10, 48, 76), pole(-12, 48, 1494))),
+  'idol-ride': part(IDOL, 0, IDOL.goal[1] + 44, pins(pole(12, 46, 2), pole(-8, 48, 36), pole(10, 48, 60), pole(-10, 48, IDOL.goal[1] + 14))),
   'horn-climb': { ...part(HORN, 322, 1016, { ski: null, chase: null, show: [], name: 'The climb' }), exit: HORN.height[1015] },
   'narrows-fall': part(NARROWS, 850, 1448, { name: 'The falls', ...pins(pole(-14, 48, 868), pole(10, 50, 1424)) }),
 };

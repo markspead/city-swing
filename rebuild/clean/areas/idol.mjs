@@ -1,0 +1,56 @@
+// Jungle 1, laid by hand. He falls into the jungle, is thrown back up out of it by mushrooms, and falls again, twice as far, down a cliff with a temple at its foot: in through the door, through the halls where stone faces slam, and out the other side.
+//   0 to 66       the edge: off the first rope, the river falls away under him
+//   66 to 210     the drop, 80 m, between two giant trees with a curtain of vines hung between them: over the bar, or down through the gaps
+//   210 to 460    a giant leaf across the river with holes in it, a root arching over it, then a hollow log on the left with the speed-up inside. On the right a red pot shuts the way: over it, or through it
+//   460 to 530    mushrooms right across the way, two rows: whoever comes down here is thrown up on to the stair
+//   530 to 800    the stair: five steps the river comes down over, ropes between the trees, and on the third step the second field of mushrooms
+//   800 to 940    along the top, in the crowns: a red fence between two trees, over it or through it
+//   940 to 1236   the edge again: 160 m down between trees as high as the cliff, and ahead the temple, cut into a wall of rock
+//   1236 to 1600  in through the door and eleven halls. Stones with faces slam from the left, from the right and from above, all on one clock: slow to open, quick to shut, and there is always a side that stays open
+//   1600 to 1700  out into the light and through the gate
+// x is to the left, z ahead, heights are from the river at the foot of the first drop.
+const RIM = 80, STEP = 10, FIRST = 530, DEEP = 60, TOP = 5 * STEP, EDGE = 940, DOWN = -110, DOOR = 1236, HALLS = 11, HALL0 = DOOR + 30, OUT = HALL0 + HALLS * 32 - 16, LONG = 1800, CLIFF = DOWN + 300;
+const floor = z => z < 66 ? RIM : z < FIRST ? 0 : z < EDGE ? Math.min(TOP, STEP * (1 + Math.floor((z - FIRST) / DEEP))) : DOWN;
+const H = Array.from({ length: LONG + 1 }, (_, z) => floor(z));
+// the banks rise to both sides: the way is a valley, and at the edges of what he sees stands forest
+const shape = (x, z) => { const a = Math.abs(x), y = floor(z), w = z < 66 ? 90 : z > DOOR - 8 && z < OUT ? 38 : 62; const e = Math.max(0, a - w); return y + Math.min(z > EDGE ? 120 : 46, e * 0.45 + e * e * 0.006) + (a > w + 6 ? 3 * Math.sin(x * 0.09 + z * 0.05) : 0); };
+const trunk = (x, z, n, y0, first = 0, bare = 0) => Array.from({ length: n + 2 }, (_, i) => [i === 0 ? 'ju_tree_foot' : i === n + 1 ? 'ju_tree_top' : i % 2 ? 'ju_tree_mid_a' : 'ju_tree_mid_b', x, y0 + i * 60 + 0.01, z, (first + (i >> 1)) % 2 * 2, 1, ...(bare ? [bare] : [])]);
+const SIDES = ['ju_side_a', 'ju_side_b'], shroom = (x, z, k) => ['ju_shroom', x, 0.01, z, 0, k];
+const press = (z, x0, x1, y0, y1, shift, k = 1.25) => ({ z, hx: 9 * k, hy: 11 * k, hz: 5 * k, x: x0, y: y0, kind: 'press', own: 1, mover: { kind: 'press', x: [x0, x1], y: [y0, y1], period: 2.6, shift, k } });
+const hall = i => HALL0 + i * 32, wire = (x, y, z, w = 58) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[w, y + 9], [x, y + 1], [-w, y + 9]] });
+// two rows of mushrooms right across the way, close together: whoever comes down here lands on one
+const field = z => [-46, -23, 0, 23, 46].map((x, i) => shroom(x, z + (i % 2) * 7, 0.5)).concat([-34, -11, 12, 35].map((x, i) => shroom(x, z + 25 + (i % 2) * 6, 0.62)));
+function dress(ground, r) {
+  const P = [], put = (n, x, y, z, k = 1, t = 0, far) => P.push([n, x, y - ground(x, z), z, k, t, far]);
+  // the river falls over every step of the stair
+  for (let s = 0; s < 5; s++) { const z = FIRST + s * DEEP, y = (s + 1) * STEP; put('fall_sheet', 0, y - 60, z - 8, 1, 0); put('fall_lip', 0, y, z - 8, 1, 0); }
+  // the wall the temple is cut into, high over its top
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 48; if (j || Math.abs(x) > 80) put(SIDES[(i + j) % 2], x, DOWN + j * 66 - (j ? 0 : 6), DOOR + 40 + j * 9, 1.5, 0); }
+  // green
+  const green = [['ju_fern', 5, 6], ['ju_tree_s', 2, 9], ['ju_fern', 4, 5], ['ju_stump', 1, 1], ['ju_fern', 6, 7]];
+  for (let i = 0; i < 74; i++) { const z = 10 + r() * (LONG - 200), s = i % 2 ? 1 : -1; if (z > DOOR - 20 && z < OUT + 10) continue; const x = s * (30 + r() * 60), [n, m, w] = green[Math.floor(r() * green.length)]; for (let k = 0; k < m; k++) { const X = x + (r() - 0.5) * 2 * w, Z = z + (r() - 0.5) * 2 * w; if (Math.abs(floor(Z - 5) - floor(Z + 5)) > 1) continue; put(n, X, ground(X, Z) - 0.1, Z, 0.8 + r() * 0.6, r() * 6.28); } }
+  for (let i = 0; i < 44; i++) { const z = 20 + i * 38, s = i % 2 ? 1 : -1; if (z > DOOR - 40 && z < OUT) continue; const x = s * (104 + r() * 70); put(i % 3 ? 'ju_kapok' : 'ju_tree_s', x, ground(x, z) - 1, z, 1.1 + r() * 0.8, r() * 6.28); }
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? -1 : 1, z = 60 + (i >> 1) * 140; put('ju_hills', s * (236 + 14 * Math.sin(i * 2.1)), ground(s * 236, Math.min(LONG, z)) - 12, z, 1.5, s * 1.57); }
+  return P;
+}
+export const IDOL = {
+  area: 'jungle', art: 'falls', like: 'river', past: 'river', name: 'The Idol', long: LONG, wide: 128, sets: ['jungt', 'junglewalls', 'waterfall'], height: H, exit: DOWN, land: { shape, sunk: 2.5, floor: DOWN - 30 }, dress, start: [0, 42, 34], goal: [0, OUT + 100], skill: 'dash',
+  rush: [24, 21, 420],
+  pieces: [
+    { kit: 'put', at: Array.from({ length: 5 }, (_, k) => ({ x: 0, z: (FIRST + k * DEEP - 7 + EDGE) / 2, y: (k + 1) * STEP - 30, hx: 128, hy: 30, hz: (EDGE - FIRST - k * DEEP + 7) / 2, open: 1, roof: 1, cliff: 1, kind: 'rock', own: 1 })) }, // the steps
+    { kit: 'put', at: [ // the rock over and beside the temple: nobody flies over it or round it
+      { x: 0, z: (DOOR + 26 + OUT) / 2, y: (DOWN + 64 + CLIFF) / 2, hx: 128, hy: (CLIFF - DOWN - 64) / 2, hz: (OUT - DOOR - 26) / 2, open: 0, kind: 'rock', own: 1 }, ...[-1, 1].map(s => ({ x: s * 84, z: (DOOR + 26 + OUT) / 2, y: DOWN + 40, hx: 44, hy: 60, hz: (OUT - DOOR - 26) / 2, kind: 'rock', own: 1 })),
+      press(hall(2), 34, 8, DOWN + 24, DOWN + 24, 0), press(hall(4), 2, 2, DOWN + 66, DOWN + 17, 0.35), press(hall(6), -34, -8, DOWN + 26, DOWN + 26, 0.1), press(hall(8), 34, 9, DOWN + 20, DOWN + 20, 0.6), press(hall(9), -34, -9, DOWN + 34, DOWN + 34, 0.1)] },
+    { kit: 'set', at: [
+      ...trunk(52, 128, 2, 0, 0, 1), ...trunk(-52, 128, 2, 0, 1, 1), ['ju_curtain', 0, 34, 118, 0, 1],
+      ['ju_leaf', 2, 0.01, 236, 0, 1], ['ju_root', -6, 0.01, 330, 0, 1], ['ju_hollow', 24, 5, 412, 0, 1], ['ju_pot', -22, 0.01, 410, 0, 1.1],
+      ...field(486), ...field(690),
+      ...trunk(70, 640, 3, 0), ...trunk(-72, 580, 3, 0, 1),
+      ...trunk(52, 866, 0, 0), ...trunk(-52, 872, 0, 0, 1), ['ju_bamboo', 0, 0.01, 868, 0, 1.1],
+      ...trunk(66, 1010, 1, 0, 0, 1), ...trunk(-68, 1040, 1, 0, 1, 1),
+      ['ju_bigtemple', 0, 0.01, DOOR, 0, 1], ...Array.from({ length: HALLS }, (_, i) => ['ju_hall', 0, 0.01, hall(i), 0, 1]),
+      ['ju_bamboo', -6.5, 0.01, hall(5), 0, 0.58], ['ju_pot', -7, 0.01, hall(7) + 6, 0, 0.7], ['ju_break', 8, 0.01, hall(10), 0, 0.8]] },
+    { kit: 'pins', at: [ wire(0, 52, 176), wire(14, 50, 212), wire(-10, 52, 268), wire(8, 52, 308), wire(-4, 56, 350), wire(-14, 54, 392), wire(4, 54, 432), wire(8, 50, 566), wire(-8, 52, 612), wire(4, 50, 660), wire(-8, 54, 756), wire(6, 54, 806), wire(-6, 52, 852), wire(6, 48, 906), wire(20, 46, 1108), wire(-22, 46, 1150), wire(12, 46, 1184), wire(0, 44, 1216), ...[[-14, 48, OUT + 34], [12, 48, OUT + 76]].map(([x, y, z]) => ({ x, y, z, on: 'pole', foot: 0, up: y + 2 })) ] },
+    { kit: 'spools', at: [[-15, 41, 236], [24, 21, 396], [0, 46, 560], [0, 18, 868], [0, 60, 1034], [0, 18, hall(3)], [-12, 20, hall(8)]] },
+  ],
+};

@@ -26,7 +26,7 @@ const hammer = (z, x0, x1, y0, y1, period, shift, k = 1.5, turn = 0) => ({ z, hx
 export const HAMMERS = [hammer(282, 20, 20, 92, 20, 3, 0), hammer(322, -20, -20, 92, 20, 3, 0.5), hammer(690, -24, -24, 120, 26, 2.8, 0), hammer(806, 24, 24, 120, 26, 2.5, 0.4), hammer(912, 22, 22, 124, 30, 2.2, 0.2), hammer(1016, -30, -30, 120, 28, 1.9, 0.1), hammer(1016, 30, 30, 120, 28, 1.9, 0.6)];
 const wire = (x, y, z, w = W + 6, h = 10) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[w, y + h], [x, y + 1], [-w, y + h]] }), pole = (x, y, z) => ({ on: 'pole', x, y, z, foot: 0, up: y + 2 });
 export const CLOCKWORK = {
-  area: 'steam', art: 'gears', then: [[DOOR + 20, 'clock'], [OUT, 'docks']], past: 'clockwork', name: 'Wound Up', long: LONG, wide: 128, exact: 1, sets: ['steamwalls', 'steamt'], bends: [[90, 260, 40], [270, 500, -44]], height: H, exit: DOWN, land: { shape, floor: DOWN - 30 }, start: [0, 42, 34], goal: [0, END], skill: 'slow',
+  area: 'steam', art: 'gears', then: [[DOOR + 20, 'clock'], [OUT, 'docks']], past: 'clockwork', name: 'Wound Up', long: LONG, wide: 128, exact: 1, sets: ['steamwalls', 'steamt'], bends: [[90, 260, 40], [270, 500, -44]], height: H, exit: DOWN, land: { shape, floor: DOWN - 30, far: 800 }, start: [0, 42, 34], goal: [0, END], skill: 'slow',
   blow: { at: 930, x: 0, y: 90, z: 1060, wall: OUT - 4 },
   rush: [0, 40, 600],
   pieces: [

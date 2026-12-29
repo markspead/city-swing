@@ -25,7 +25,10 @@ function dress(ground, r) {
   // the river falls over every step of the stair
   for (const [z, y] of STAIR) { put('fall_sheet', 0, y - 60, z - 8, 1, 0); put('fall_lip', 0, y, z - 8, 1, 0); }
   // the wall the temple is cut into, high over its top
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 48; if (j || Math.abs(x) > 80) put(SIDES[(i + j) % 2], x, DOWN + j * 66 - (j ? 0 : 6), DOOR + 40 + j * 9, 1.5, 0); }
+  // big faces of rock, no two alike beside each other, that step back as they rise, with forest on the ledges and a fall to each side of it
+  { const W = [0, 1, 2, 1], top = [1.7, 2.1, 1.85, 2.3, 1.6, 2]; for (let j = 0; j < 4; j++) for (let i = 0; i < 6 + j % 2; i++) { const k = top[(i * 5 + j * 3) % 6], x = (i - 2.5 - (j % 2) / 2) * 60 + 7 * Math.sin(i * 3.7 + j * 2.1); if (!j && Math.abs(x) < 78) continue; put(SIDES[(i + W[j]) % 2], x, DOWN + j * 62 - 8 + 9 * Math.sin(i * 2.3 + j), DOOR + 42 + j * 15 + 5 * Math.sin(i * 1.9 + j * 4), k, 0); }
+    for (let i = 0; i < 15; i++) { const j = 1 + i % 3, x = -170 + i * 24.6 + 6 * Math.sin(i * 5); put(i % 4 === 1 ? 'ju_kapok' : i % 2 ? 'ju_tree_s' : 'ju_fern', x, DOWN + j * 62 + 26 + 9 * Math.sin(i), DOOR + 30 + j * 13, i % 2 ? 1.7 : 3, i * 1.3); }
+    for (const s of [1, -1]) for (let j = 0; j < 4; j++) put('fall_sheet', s * (104 - j * 2), DOWN + j * 60 - 4, DOOR + 27 + j * 14, 1, 0); }
   // green
   const green = [['ju_fern', 5, 6], ['ju_tree_s', 2, 9], ['ju_fern', 4, 5], ['ju_stump', 1, 1], ['ju_fern', 6, 7]];
   for (let i = 0; i < 74; i++) { const z = 10 + r() * (LONG - 200), s = i % 2 ? 1 : -1; if (z > DOOR - 20 && z < OUT + 10) continue; const x = s * (30 + r() * 60), [n, m, w] = green[Math.floor(r() * green.length)]; for (let k = 0; k < m; k++) { const X = x + (r() - 0.5) * 2 * w, Z = z + (r() - 0.5) * 2 * w; if (Math.abs(floor(Z - 5) - floor(Z + 5)) > 1) continue; put(n, X, ground(X, Z) - 0.1, Z, 0.8 + r() * 0.6, r() * 6.28); } }

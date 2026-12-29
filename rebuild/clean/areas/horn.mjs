@@ -61,7 +61,7 @@ const arm = (x, y, z, o) => ({ on: 'arm', x, y, z, owner: o }), wire = (x, y, z,
 const tower = (x, z, n, y0, first = 0) => Array.from({ length: n + 2 }, (_, i) => [i === 0 ? 'mt_tower_foot' : i === n + 1 ? 'mt_tower_top' : i % 2 ? 'mt_tower_mid_a' : 'mt_tower_mid_b', x, y0 + i * 60, z, (first + (i >> 1)) % 2 * 2, 1]);
 const at = (n, dx, y, z, t = 0, s = 1) => [n, Math.round(mid(z) + dx), y, z, t, s], slit = (dx, z, gap, s = 1) => [at('mt_fin', dx + gap / 2, -6 * s, z, 0, s), at('mt_fin', dx - gap / 2, -6 * s, z, 2, s)];
 export const HORN = {
-  area: 'mountains', art: 'alps', name: 'The Horn', long: LONG, wide: 128, sets: ['ground', 'peak', 'avalanche'], ways: [0, 1, 2].map(() => MID), height: H, exit: NEXT, land: { shape, sunk: 2.5, floor: FLOOR }, dress, start: [0, 42, 34], goal: [0, EDGE + 270], skill: 'dash',
+  area: 'mountains', art: 'alps', name: 'The Horn', long: LONG, wide: 128, sets: ['ground', 'peak', 'avalanche'], ways: [0, 1, 2].map(() => MID), height: H, exit: NEXT, land: { shape, sunk: 2.5, floor: FLOOR, far: 800 }, dress, start: [0, 42, 34], goal: [0, EDGE + 270], skill: 'dash',
   climb: [[482, -14], [850, 190], [900, 200], [1000, 206]],
   ski: { mid: MID, soft: 60, runs: [{ from: SNOW + 0.5, to: CRACK[0], half: HALF }, { from: CRACK[1], to: EDGE, half: HALF }], ramps: JUMPS.map(([n, z, dx]) => [n === 'mt_kicker' ? [0, 0.1, 0.35, 0.95, 1.7, 2.6, 3.75, 5.1, 6.7, 8.5, 9.9] : [1.7, 1.7, 1.7, 1.7, 1.9, 2.8, 4, 5.4, 7, 8.8, 10.8, 13, 15.5, 18.2, 21.2, 24.4, 26], Math.round(mid(z) + dx), z, n === 'mt_kicker' ? 24 : 30, n === 'mt_kicker' ? 34 : 80, n === 'mt_kicker' ? 0.62 : 0.9]) },
   chase: { from: SNOW + 300, front: SNOW + 226, to: EDGE + 40, mid: MID, half: 66, line: h, edge: EDGE },

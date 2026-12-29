@@ -20,7 +20,7 @@ const step = (z, y, to, h = RISE) => ({ x: 0, z: (z - 7 + to) / 2, y: y - h / 2,
 const tower = (x, z, n, t = 0) => Array.from({ length: n + 2 }, (_, i) => ['at_tower_' + (i === 0 ? 'foot' : i === n + 1 ? 'top' : i % 2 ? 'mid_a' : 'mid_b'), x, i * 60 + 0.01, z, (t + (i >> 1) % 2 * 2) % 4, 1, 2]);
 const wire = (x, y, z, w = 42, h = 0) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[w, y + 8 + h], [x, y + 1], [-w, y + 8 + h]] }), pole = (x, y, z) => ({ on: 'pole', x, y, z, foot: 0, up: y + 2 });
 export const DAYLIGHT = {
-  area: 'atlantis', art: 'trench', then: [820, 'reef'], past: 'daylight', name: 'Daylight', long: LONG, wide: 128, sets: ['seawalls', 'seat'], bends: [[110, 300, 46], [310, 450, -30]], height: H, exit: UP, land: { shape, sunk: 2.5, floor: -30 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'jump',
+  area: 'atlantis', art: 'trench', then: [[820, 'reef']], past: 'daylight', name: 'Daylight', long: LONG, wide: 128, sets: ['seawalls', 'seat'], bends: [[110, 300, 46], [310, 450, -30]], height: H, exit: UP, land: { shape, sunk: 2.5, floor: -30 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'jump',
   rush: [0, 52, 262],
   pieces: [
     { kit: 'set', kind: 'coral', at: walls.concat([

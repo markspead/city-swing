@@ -1,0 +1,4 @@
+// The same good players, but with slow eyes: everything they do comes 0, 100, 167 and 233 ms late, with the power and without it. City 1 keeps 12 of 12 at every delay, so what drops here is what a hand feels as hard.
+import { fly } from './played.mjs'; import { regular, REGULARS } from './regular.mjs';
+const id=process.argv[2]; const lag=(f,n)=>{const q=[];return m=>{q.push(f(m));return q.length>n?q.shift():{x:0,y:0,grab:false,side:0};}};
+for(const n of [0,6,10,14]) for(const save of [undefined,999]){ let used=0; const R=REGULARS.map(o=>fly(id,lag((g=>m=>{const i=g(m); if(i.press&&m.P.skill==='slow')used++; return i;})(regular({...o,save})),n))); const d=R.filter(r=>r.done); console.log(Math.round(n/60*1000)+' ms late',save?'without':'with   ',d.length,'of 12, used',used,R.map(r=>r.done?r.time.toFixed(1):Math.round(r.z)+' '+r.why.slice(0,6)).join(' | ')); }

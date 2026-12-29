@@ -1,5 +1,5 @@
 // The levels that were laid by hand, as endless mode goes through them: without the first rope and without the gate, open at both ends. And two pieces cut out of them that lie between two areas: a climb up the inside of a mountain, 200 m, and a fall of 180 m down a waterfall.
-import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER_LOW } from './freezer.mjs'; import { IDOL } from './idol.mjs'; import { SINKHOLE } from './sinkhole.mjs'; import { CASTOFF } from './castoff.mjs'; import { DAYLIGHT } from './daylight.mjs';
+import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER_LOW } from './freezer.mjs'; import { IDOL } from './idol.mjs'; import { SINKHOLE } from './sinkhole.mjs'; import { CASTOFF } from './castoff.mjs'; import { DAYLIGHT } from './daylight.mjs'; import { CLOCKWORK, CLOCKRIDE } from './clockwork.mjs';
 // (heights are counted from the guide line of the piece, foot too)
 const pole = (x, y, z, foot = 0) => ({ on: 'pole', x, y: y + foot, z, foot, up: y + foot + 2 });
 const MOVE = { // where a kit keeps its places along the way, and how one of them is moved
@@ -20,6 +20,7 @@ export const RIDES = {
   'sinkhole-ride': part({ ...SINKHOLE, pieces: SINKHOLE.pieces.map(k => k.kit === 'topple' ? { ...k, hold: 1 } : k) }, 0, SINKHOLE.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-6, 46, 250), pole(4, 44, 372), pole(-10, 48, SINKHOLE.goal[1] + 14))),
   'castoff-ride': part(CASTOFF, 0, CASTOFF.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, CASTOFF.goal[1] + 14))),
   'daylight-ride': part(DAYLIGHT, 0, DAYLIGHT.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, DAYLIGHT.goal[1] + 14))),
+  'clockwork-ride': part(CLOCKRIDE, 0, CLOCKWORK.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, CLOCKWORK.goal[1] + 14))),
   'horn-climb': { ...part(HORN, 322, 1016, { ski: null, chase: null, show: [], name: 'The climb' }), exit: HORN.height[1015] },
   'narrows-fall': part(NARROWS, 850, 1448, { name: 'The falls', ...pins(pole(-14, 48, 868), pole(10, 50, 1424)) }),
 };

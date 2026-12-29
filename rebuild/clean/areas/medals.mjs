@@ -35,6 +35,7 @@ export const MEDALS = {
   'sinkhole': [20.5, 24, 31],
   'castoff': [20.5, 24, 31],
   'daylight': [24, 28, 36],
+  'clockwork': [23.5, 28, 36],
   'idol': [26, 29.5, 37],
   'freezer': [19.5, 22, 30],
   'ridge-climb': [16.3, 17, 19.5],

@@ -4,13 +4,13 @@
 //   340 to 560    the basin: 115 m wide and round to the right. A tower in the middle, 190 m high, with a stone mushroom before the left lane and one behind the right lane
 //   560 to 830    the second narrows: 46 m wide, round to the left, in the shadow. A crack 24 m wide with red mine beams across its lower half, the speed-up behind them. Then two shelves, one from each side
 //   830 to 930    the walls end. The river runs out over a flat table with two mushrooms on it, and then there is nothing more ahead
-//   930 to 1380   the waterfall: 240 m down between two curtains of water, with nothing up there to hold on to (the thin falls are only there to dodge), past a rope bridge and a tower, and at the bottom from rope to rope, low over the pool, between two mushrooms to the gate
+//   930 to 1380   the waterfall: 240 m down between two curtains of water, with nothing up there to hold on to (the thin falls are only there to dodge), past two shelves and a rope bridge to a giant window in the rock: through it, over its shoulders or over the top. Behind it the gorge opens, and it goes from rope to rope over the pool, between two mushrooms to the gate
 // x is to the left, z ahead along the winding way, heights are from the river
 const F = 932, RIM = 72, DOWN = -240, LONG = 1700;
 const curve = (L, z) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] < z) i++; const [a, p] = L[i], [b, q] = L[i + 1], t = Math.min(1, Math.max(0, (z - a) / (b - a))); return p + (q - p) * t * t * (3 - 2 * t); };
 // how far the foot of the wall stands from the middle, left and right
 const LEFT = [[0, 34], [90, 34], [150, 26], [215, 32], [280, 24], [346, 30], [350, 57], [440, 60], [546, 54], [548, 40], [606, 25], [640, 22], [700, 28], [770, 21], [830, 28], [843, 28], [847, 66]], RIGHT = [[0, 34], [90, 30], [150, 32], [215, 22], [280, 30], [346, 27], [350, 54], [460, 60], [546, 56], [548, 40], [606, 25], [640, 24], [700, 20], [770, 27], [830, 30], [843, 30], [847, 66]];
-const GORGE = [[F, 50], [F + 100, 50], [F + 340, 60], [F + 480, 84], [LONG, 120]], END = 846; // where the walls of the canyon stop
+const GORGE = [[F, 50], [F + 100, 50], [F + 256, 58], [F + 284, 96], [F + 480, 100], [LONG, 120]], END = 846; // where the walls of the canyon stop
 const shape = (x, z) => { const a = Math.abs(x); if (z < 68) return RIM; if (z > F + 3) return a > curve(GORGE, z) + 25 ? 0 : DOWN; const L = x > 0 ? LEFT : RIGHT, w = Math.max(curve(L, z), curve(L, z - 25)), top = z > END + 30 ? 0 : z > END ? RIM - 4 - (z - END) * 2.2 : RIM - 3; return a > w + 25 ? top : a > w + 19 && z < END ? 8 : 0; };
 const H = Array.from({ length: LONG + 1 }, (_, z) => z < 67 ? RIM : z <= F + 3 ? 0 : DOWN);
 const SIDES = ['cy_side_a', 'cy_side_b', 'cy_side_c'], walls = [], noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
@@ -46,10 +46,10 @@ export const NARROWS = {
       ['cy_blade', 12, 0, 640, 0, 1], ['cy_blade', -12, 0, 640, 2, 1], ['cy_truss', 0, 12, 640, 0, 0.62],
       ['cy_ropebridge', 0, 74, 684, 0, 1.4], ['cy_overhang', 25, 14, 724, 0, 0.85], ['cy_overhang', -21, 24, 786, 2, 0.85],
       ['cy_hoodoo_a', 30, 0, 880, 2, 0.8], ['cy_hoodoo_b', -13, 0, 896, 2, 1.4],
-      ...tower(-4, F + 196, 0, 0), ...tower(-50, F + 402, 0, 0).map(q => [...q, 1]), ['cy_ropebridge', 0, 128, F + 128, 0, 1.75], ['cy_hoodoo_a', 30, 0, F + 318, 2, 1], ['cy_hoodoo_b', -30, 0, F + 366, 0, 1.3] ],
+      ...tower(-50, F + 402, 0, 0).map(q => [...q, 1]), ['cy_overhang', 30, 215, F + 78, 0, 1], ['cy_overhang', -30, 165, F + 118, 2, 1], ['cy_eye', 0, 0, F + 262, 0, 2.2], ['cy_ropebridge', 0, 128, F + 128, 0, 1.75], ['cy_hoodoo_a', 30, 0, F + 318, 2, 1], ['cy_hoodoo_b', -30, 0, F + 366, 0, 1.3] ],
       [nose(1, 48, 112), nose(-1, 50, 150), nose(1, 47, 192), nose(-1, 52, 232), nose(1, 48, 272), nose(-1, 49, 314), nose(1, 50, 352), nose(-1, 46, 396), nose(1, 48, 420), nose(-1, 50, 500), nose(1, 46, 504), nose(-1, 48, 544), nose(-1, 46, 612), nose(1, 50, 676), nose(-1, 48, 706), nose(1, 47, 748), nose(-1, 50, 790), nose(1, 48, 828), nose(-1, 24, 196), nose(1, 24, 300), nose(-1, 24, 600), nose(1, 24, 760)]) },
     { kit: 'put', at: curtain.concat(SPOUTS.map(([x, z]) => ({ x, z, y: DOWN / 2, hx: 3.4, hy: -DOWN / 2, hz: 3.4, kind: 'rock', own: 1 }))) },
-    { kit: 'pins', at: [ wire(0, 52, 84, [38, 62], [-38, 60]), wire(-2, 52, 292, [40, 58], [-44, 58]), wire(0, 48, 574, [40, 56], [-40, 56]), wire(0, 50, 652, [38, 56], [-38, 56]), wire(0, 50, 850, [50, 56], [-52, 56]), { on: 'pole', x: 12, y: 46, z: 916, foot: 0, up: 48 }, wire(10, 52, F + 246, [66, 62], [-66, 60]), wire(-8, 50, F + 292, [66, 58], [-66, 60]), wire(8, 50, F + 340, [72, 58], [-72, 60]), wire(-6, 50, F + 392, [80, 60], [-80, 60]) ] },
+    { kit: 'pins', at: [ wire(0, 52, 84, [38, 62], [-38, 60]), wire(-2, 52, 292, [40, 58], [-44, 58]), wire(0, 48, 574, [40, 56], [-40, 56]), wire(0, 50, 652, [38, 56], [-38, 56]), wire(0, 50, 850, [50, 56], [-52, 56]), { on: 'pole', x: 12, y: 46, z: 916, foot: 0, up: 48 }, wire(-8, 52, F + 306, [90, 64], [-90, 66]), wire(8, 50, F + 344, [94, 62], [-94, 64]), wire(-6, 50, F + 392, [96, 64], [-96, 64]) ] },
     { kit: 'spools', at: [[20, 18, 236], [-36, 24, 470], [0, 20, 700], [18, 22, 866], [-13, 214, F + 88], [14, 110, F + 142], [-30, 60, F + 200]] },
   ],
 };

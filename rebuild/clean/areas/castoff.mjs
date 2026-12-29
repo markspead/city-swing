@@ -4,6 +4,7 @@
 //   262 to 600    the alley: 54 m between containers five high, round to the left and back. Beams across it, two loads that swing on their cables, a red sail that shuts the low way
 //   600 to 640    between two towers of drawers, 300 m high, a red ring on the edge, and the quay ends
 //   640 to 1680   the open sea, 30 m lower: a paper boat, a three-master to fly through, and then twice nearly 200 m of nothing but water to the next one: over it with the slingshot, or the long way round by the little boat far out on one side. Every ship rolls, and the waves grow from 5 m to 13 m
+//                 in the long gaps two corks with a flag on each: who falls short comes down on one and is thrown up again, at the price of his speed
 //   1690 on       a raft of containers with the gate on it, and the candle that has shown the way
 // x is to the left, z ahead, heights are from the floor of the yard, and those of the pieces and pins from the floor under them; the sea lies at -30.
 const TOP = 46, QUAY = 640, SEA = -30, BED = -44, END = 1720, LONG = 2120, W = 27, DOCK = 262;
@@ -28,7 +29,7 @@ export const CASTOFF = {
       ['sy_beam', 0, 22, 318, 0, 1], ['sy_beam', 0, 44, 366, 0, 1], ['sy_sail', 0, 0, 470, 0, 1.15], ['sy_beam', 0, 30, 520, 0, 1], ['sy_ring', 0, 44, 632, 0, 1],
       ...tower(64, 606, 3, 0), ...tower(-64, 606, 3, 2) ]) },
     { kit: 'put', at: [load(176, 0.8, 34), load(400, 0), load(572, 1.6, 30), { x: 0, z: END + 24, y: -35, hx: 46, hy: 9.5, hz: 34, kind: 'stack', roof: 1}] },
-    { kit: 'fleet', tops: { sy_boat_a: [[0, 38, 0]], sy_boat_b: [[0, 54, 0]] }, at: [ ['sy_boat_a', -18, 728, 0, 1.5], ['sy_bigship', 14, 880, 0, 1], ['sy_boat_a', 74, 1010, 0, 1], ['sy_bigship', -16, 1150, 0, 1], ['sy_boat_b', 26, 1310, 0, 1.2], ['sy_boat_a', -78, 1420, 0, 1], ['sy_bigship', 0, 1560, 0, 1] ] },
+    { kit: 'fleet', tops: { sy_boat_a: [[0, 38, 0]], sy_boat_b: [[0, 54, 0]] }, at: [ ['sy_boat_a', -18, 728, 0, 1.5], ['sy_bigship', 14, 880, 0, 1], ['sy_boat_a', 66, 1010, 0, 1.2], ['sy_bigship', -16, 1150, 0, 1], ['sy_boat_b', 26, 1310, 0, 1.2], ['sy_boat_a', -56, 1430, 0, 1.3], ['sy_bigship', 0, 1560, 0, 1], ['sy_buoy', 6, 1000, 0, 3.2], ['sy_buoy', -14, 1070, 0, 3.2], ['sy_buoy', 14, 1400, 0, 3.2], ['sy_buoy', -8, 1470, 0, 3.2] ] },
     { kit: 'pins', at: [ pole(-20, 50, 72), cable(1, 54, 118), cable(-1, 56, 236), wire(0, 52, 290), cable(1, 54, 340), wire(-6, 52, 388), cable(-1, 54, 440), wire(4, 52, 492), cable(1, 54, 540), wire(0, 54, 596, 47, 64), wire(0, 87, 632, 47, 98), pole(-10, 48, END - 26) ] },
     { kit: 'spools', at: [[0, 24, 150], [0, 50, 420], [0, 60, 680], [-14, 40, 850], [60, 40, 990], [6, 70, 1040], [10, 44, 1140], [-60, 40, 1400], [10, 66, 1430]] },
   ],

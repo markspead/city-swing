@@ -3,7 +3,7 @@
 import { clamp } from './math.mjs'; import { CHASE } from './settings.mjs';
 export function chase(m, start) {
   const { P, W } = m, AV = m.AV = { on: false, z: 0, v: 0, t: 0, sec: null, lead: 1e9 }, LB = m.LB = { t: 0, z: 0, of: CHASE.look }, done = new Set();
-  m.lookBack = z => { if (start.look === false) return; LB.t = CHASE.look; LB.z = z; m.say('lookBack'); };
+  m.lookBack = (z, up = 13) => { if (start.look === false) return; LB.up = up; LB.t = CHASE.look; LB.z = z; m.say('lookBack'); };
   m.lookedBack = rdt => { LB.t -= rdt; if (LB.t <= 0) { LB.t = 0; return 1; } const a = clamp((CHASE.look - LB.t) / 0.18, 0, 1), b = clamp(LB.t / 0.3, 0, 1); return 1 - (1 - CHASE.slow) * Math.min(a, b); };
   m.chaseStep = dt => {
     const s = AV.on ? AV.sec : W.at ? W.at(P.p.z) : null, c = s && s.chase; if (!c) return; const p = P.p;

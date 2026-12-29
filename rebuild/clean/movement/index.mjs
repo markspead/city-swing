@@ -1,6 +1,6 @@
 // The movement. It is handed a world and a small record of inputs, and knows nothing of pictures, sound, menus, phones or keyboards.
 import { clamp, Vec } from './math.mjs'; import { STEP, MAX_STEPS, SLIDE, SPD, HARD, PICK } from './settings.mjs'; import { roadView } from './road-view.mjs';
-import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; import { swing } from './swing.mjs'; import { air } from './air.mjs'; import { feet } from './feet.mjs'; import { wind } from './wind.mjs'; import { ski } from './ski.mjs'; import { chase } from './chase.mjs'; import { powers } from './powers.mjs'; import { body } from './body.mjs';
+import { streak } from './streak.mjs'; import { speed } from './speed.mjs'; import { swing } from './swing.mjs'; import { air } from './air.mjs'; import { feet } from './feet.mjs'; import { wind } from './wind.mjs'; import { ski } from './ski.mjs'; import { chase } from './chase.mjs'; import { cavein } from './cavein.mjs'; import { powers } from './powers.mjs'; import { body } from './body.mjs';
 export const MODES = ['ready', 'play', 'dying', 'clearing', 'over', 'paused', 'menu'];
 export function createMovement(world, start) {
   const W = world.window ? world : roadView(world, start.place), listen = start.listen;
@@ -12,7 +12,7 @@ export function createMovement(world, start) {
     say: listen ? (what, ...a) => listen(what, ...a) : () => {}, flip() { m.say('flip'); }, chance: start.chance || (() => 1), why: '' };
   m.die = why => { if (m.mode !== 'play') return; P.alive = false; m.mode = 'dying'; m.why = why; m.release(false); m.say('dead', why); };
   m.end = why => m.die(why);
-  for (const part of [streak, speed, swing, air, feet, wind, ski, chase, powers, body]) part(m, start);
+  for (const part of [streak, speed, swing, air, feet, wind, ski, chase, cavein, powers, body]) part(m, start);
   const { SK, HH, CH, WR, SD, SL, RUS, WD, RP } = m, last = new Vec();
   if (start.at) { m.mode = 'play'; P.autoHold = false; P.p.set(...start.at); P.v.set(...start.speed); if (start.power !== undefined) P.meter = start.power; if (start.charged) { SK.n = 10; SK.fill = 1; SK.ready = true; } if (start.chain) CH.v = start.chain; if (start.shaken) { HH.on = true; HH.left = HARD.need; } last.copy(P.p); }
   else { const a = W.anchors.find(q => q.start) || W.anchors[0]; P.p.set(a.x, a.y - 13, a.z - 11); P.v.set(0, -2, 25); const L = Math.sqrt((P.p.x - a.x) * (P.p.x - a.x) + (P.p.y - a.y) * (P.p.y - a.y) + (P.p.z - a.z) * (P.p.z - a.z)); P.rope = { px: a.x, py: a.y, pz: a.z, x: a.x, y: a.y, z: a.z, src: a, kind: 'anchor', L, Lz: L }; P.ropeL = L; }
@@ -36,7 +36,7 @@ export function createMovement(world, start) {
     if (inp.grab && !P.rope && P.target && P.grabLock <= 0 && !P.sling) m.attach(P.target); if (inp.grab) P.autoHold = false; if (P.autoHold && P.rope && P.p.z > P.rope.pz + 1 && P.v.y > 1) P.autoHold = false; if (!inp.grab && P.rope && !P.autoHold) m.release(true);
     if (!P.glide && !P.sling && !(P.phase > 0)) P.meter = Math.min(100, P.meter + 6.5 * dt);
     m.acc += dt; let n = 0; while (m.acc >= STEP && n < MAX_STEPS) { m.prev.copy(P.p); m.step(STEP); m.acc -= STEP; n++; if (m.mode !== 'play') break; } if (n === MAX_STEPS) m.acc = 0; m.show();
-    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z, m); m.phaseStep(dt); m.chaseStep(dt); m.leanStep(dt * 0.7, P.p.z);
+    P.inv = Math.max(0, P.inv - dt); P.grabLock -= dt; P.dashT -= dt; P.time += dt; picks(dt); W.window(P.p.z, m); m.phaseStep(dt); m.chaseStep(dt); m.caveStep(dt); m.leanStep(dt * 0.7, P.p.z);
     if (P.rope && P.rope.src && P.rope.src.gone) { P.rope.src = null; P.rope.x = P.rope.px; P.rope.y = P.rope.py; P.rope.z = P.rope.pz; }
   }
   return { frame, m, // m is for reading: camera, pose, sound and test players look at it, nobody writes to it

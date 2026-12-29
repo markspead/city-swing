@@ -2749,10 +2749,98 @@ function createSound() {
   S.rumble = k => { if (!low || !k && !S.near) return; S.near = k; low.g.gain.setTargetAtTime(S.on ? k * k * 1.5 : 0, A.currentTime, 0.12); low.f.frequency.setTargetAtTime(90 + 420 * k * k, A.currentTime, 0.12); }; // the avalanche, nearer and nearer
   const scale = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
   const P = { grab: () => { noise(0.05, 2600, 900, 0.2, 'bandpass'); tone(520, 0.05, 'triangle', 0.13, 260); }, fling: good => noise(0.25, good ? 1800 : 900, 300, 0.16, 'bandpass'), link: (why, n) => tone(scale[Math.min(10, n)], 0.14, 'triangle', 0.13), charged: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'square', 0.07, 0, i * 0.05)), smash: () => { noise(0.7, 5000, 120, 0.5); tone(90, 0.5, 'sawtooth', 0.3, 30); }, hit: () => { noise(0.3, 900, 80, 0.45); tone(120, 0.25, 'square', 0.2, 45); }, dead: () => { noise(0.5, 700, 60, 0.4); tone(220, 0.6, 'sawtooth', 0.15, 55); }, finish: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.4, 'triangle', 0.14, 0, i * 0.09)), pick: () => { tone(880, 0.08, 'square', 0.07); tone(1320, 0.12, 'square', 0.07, 0, 0.06); }, ring: n => { noise(0.8, 500, 3000, 0.25, 'bandpass'); tone(440 + n * 60, 0.5, 'sine', 0.14, 880 + n * 60); }, wall: () => noise(0.12, 1400, 500, 0.16, 'bandpass'), jump: () => tone(260, 0.16, 'triangle', 0.14, 520), land: () => noise(0.12, 500, 120, 0.25), slide: () => noise(0.4, 2400, 700, 0.18, 'bandpass'), bounce: () => tone(180, 0.35, 'sine', 0.25, 620), slammed: d => { noise(0.45, 1400, 70, 0.3 + Math.min(0.25, d / 400)); tone(95, 0.4, 'sine', 0.3, 38); noise(0.5, 600, 4200, 0.2, 'bandpass', 0.06); }, slowEnd: () => tone(180, 0.35, 'sine', 0.14, 520), skill: id => { if (id === 'slam') { noise(0.7, 3800, 260, 0.26, 'bandpass'); tone(620, 0.6, 'triangle', 0.16, 90); return; } if (id === 'bounce') { tone(300, 0.12, 'triangle', 0.14, 420); tone(420, 0.16, 'triangle', 0.12, 560, 0.09); return; } if (id === 'slow') { tone(520, 0.9, 'sine', 0.18, 120); noise(0.9, 2400, 160, 0.16); return; } if (id === 'leap') { noise(0.9, 400, 6000, 0.34, 'bandpass'); tone(130, 0.7, 'triangle', 0.26, 1040); return; } if (id === 'phase') { noise(0.5, 5200, 500, 0.22, 'bandpass'); tone(880, 0.6, 'sine', 0.13, 220); return; } noise(0.35, 700, 3200, 0.24, 'bandpass'); tone(200, 0.3, 'sawtooth', 0.1, 600); }, phaseEnd: () => { noise(0.12, 700, 2600, 0.2, 'bandpass'); tone(330, 0.1, 'triangle', 0.14, 660); }, stuck: () => tone(140, 0.5, 'square', 0.1, 90), sideDash: () => noise(0.22, 2600, 700, 0.22, 'bandpass'), rush: () => { noise(0.9, 300, 7000, 0.35, 'bandpass'); tone(110, 0.8, 'sawtooth', 0.22, 880); [440, 660, 880, 1320].forEach((f, i) => tone(f, 0.22, 'square', 0.08, 0, i * 0.06)); }, rushOff: () => { tone(880, 0.7, 'sawtooth', 0.14, 110); noise(0.7, 4000, 300, 0.2, 'bandpass'); }, beat: n => tone(990 - n * 110, 0.12, 'square', 0.12), deny: () => tone(150, 0.1, 'square', 0.08), clank: () => tone(900, 0.05, 'triangle', 0.14, 420), shaken: () => tone(300, 0.4, 'sawtooth', 0.12, 140), steady: () => tone(600, 0.2, 'triangle', 0.12, 900), creak: () => noise(0.4, 300, 90, 0.35), horn: loud => { for (const f of [311, 370, 466]) { tone(f, loud ? 0.55 : 0.9, 'sawtooth', loud ? 0.13 : 0.1); if (loud) tone(f, 0.7, 'sawtooth', 0.13, 0, 0.65); } }, windOut: () => noise(0.5, 1800, 200, 0.15, 'bandpass') };
+  S.context = () => A; S.awake = () => !!A && A.state === 'running';
   S.play = (what, ...a) => { if (P[what]) P[what](...a); }; S.volume = v => { S.on = v > 0; S.loud = v * v * 0.78; if (out) out.gain.value = S.loud; }; S.sleep = () => { if (low) low.g.gain.setTargetAtTime(0, A.currentTime, 0.05); if (wind) wind.g.gain.setTargetAtTime(0, A.currentTime, 0.05); }; return S;
 }
 return { createSound }; })();
-/* clean/shell/hero.mjs */ const $72 = (() => { 
+/* clean/shell/tune.mjs */ const $72 = (() => { 
+// The first tune, written out: "Cut Along the Line". Instruments one could build from what lies about in the game's world: a box ukulele, a rubber band, a carton to kick, a paper to slap, rice in a tube, a glockenspiel, a thumb piano.
+// Data and a few sums, no sound yet: what() says which notes start on a step, make() gives every instrument as numbers. music.mjs plays it, tests/music.mjs reads it.
+// It stands in C major, the key the clean moves already sing in, so the notes a player makes fall into the tune.
+const BPM = 148, STEP = 60 / BPM / 4, BARS = 64; // a step is a sixteenth
+const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = s => N[s[0]] + 12 * (+s[1] + 1);
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+// the ukulele's four strings for each chord, and the bass under it
+const CH = { Am: [[69, 60, 64, 69], 45], F: [[69, 60, 65, 69], 41], C: [[67, 60, 64, 72], 48], G: [[67, 62, 67, 71], 43], Em: [[67, 64, 67, 71], 40], Dm: [[69, 62, 65, 69], 50] };
+const A = ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G'], B = ['F', 'G', 'Em', 'Am', 'F', 'G', 'C', 'C'], C = ['Dm', 'Am', 'F', 'G', 'Dm', 'Am', 'F', 'G'];
+const FORM = [A, A, B, A, C, A, B, B], PART = ['a', 'a', 'b', 'a', 'c', 'a', 'b', 'e']; // eight times eight bars
+// step:note:how many steps it rings, a bar to a line
+const read = t => t.trim().split('\n').map(l => l.trim() === '-' ? [] : l.trim().split(/\s+/).map(q => { const [s, n, d] = q.split(':'); return [+s, midi(n), +d || 3]; }));
+const HOOK = read(`0:E5 3:G5 6:A5:4 10:G5:2 12:E5:4
+  0:C5 3:D5 6:E5:6 12:D5:2 14:C5:2
+  0:E5 3:G5 6:C6:4 10:A5:2 12:G5:4
+  0:D5:6 6:E5:2 8:D5:8
+  0:E5 3:G5 6:A5:4 10:G5:2 12:E5:4
+  0:A5 3:G5 6:E5:4 10:D5:2 12:C5:4
+  0:E5 3:E5 6:G5:2 8:E5 11:D5 14:C5:2
+  0:D5:4 4:G4:4 8:D5:4 12:G5:4`);
+const LIFT = read(`0:A5:6 6:G5:2 8:A5:4 12:C6:4
+  0:B5:6 6:A5:2 8:G5:8
+  0:G5:6 6:E5:2 8:G5:4 12:B5:4
+  0:A5:12 12:G5:2 14:A5:2
+  0:A5 3:C6 6:A5:2 8:G5:4 12:C5:4
+  0:D5 3:E5 6:G5:6 12:D5:4
+  0:C6:6 6:G5:2 8:E5:4 12:G5:4
+  0:C6:12`);
+const STRUM = [[0, 1, 1], [3, 0.6, -1], [6, 0.8, 1], [8, 0.95, 1], [11, 0.6, -1], [14, 0.7, -1]], SOFT = [[0, 0.9, 1], [6, 0.7, 1], [11, 0.55, -1]], BASS = [[0, 0, 3], [3, 0, 2], [6, 12, 2], [8, 0, 2], [10, 7, 2], [12, 0, 2], [14, 12, 2]], PICK = [0, 2, 3, 1, 2, 3, 0, 1, 2, 3, 1, 2, 3, 2, 1, 2];
+const wob = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q) - 0.5; }; // always the same, never quite even
+const LAYERS = ['strings', 'bass', 'beat', 'shaker', 'lead', 'sparkle']; // from the menu to full speed, one after another
+// what starts on this step: { on: layer, play: instrument, n: pitch, v: how loud, at: seconds after the step, len: seconds }
+function what(step) {
+  const s = step % 16, bar = Math.floor(step / 16) % BARS, sec = bar >> 3, b = bar & 7, chord = FORM[sec][b], [str, root] = CH[chord], part = PART[sec], out = [], late = b === 7, put = (on, play, n, v, at = 0, len = 1) => out.push({ on, play, n, v: v * (1 + 0.16 * wob(step, n || 1)), at: Math.max(0, at + 0.005 * wob(step + 3, n || 2) + 0.0025), len });
+  for (const [q, v, way] of part === 'c' ? SOFT : STRUM) if (q === s) str.forEach((n, i) => put('strings', 'uke', n, v * (i === 0 ? 0.75 : 1), 0.013 * (way > 0 ? i : 3 - i), 0.9));
+  for (const [q, up, d] of BASS) if (q === s && !(part === 'c' && b < 4 && q % 8)) put('bass', 'band', root + (up === 12 && root > 47 ? 0 : up), q ? 0.8 : 1, 0, d * STEP);
+  const quiet = part === 'c' && b < 6; if (!quiet && s % 4 === 0 || quiet && s === 0) put('beat', 'box', 0, s % 8 ? 0.82 : 1); if (!quiet && s === 14 && b % 2) put('beat', 'box', 0, 0.5); if (s === 4 || s === 12) put('beat', 'slap', 0, quiet ? 0.45 : 0.95);
+  if (late && s >= 8 && s !== 12) put('beat', s % 2 ? 'slap' : 'tom', s < 12 ? 55 : 50, 0.35 + s * 0.03); // the run into the next eight bars
+  put('shaker', 'rice', 0, s % 4 === 2 ? 1 : s % 2 ? 0.35 : 0.6);
+  const L = part === 'a' ? HOOK : part === 'b' || part === 'e' ? LIFT : null; if (L) for (const [q, n, d] of L[b]) if (q === s) put('lead', part === 'a' ? 'thumb' : 'glock', n, 1, 0, d * STEP + 0.3); if (part === 'c' && s % 2 === 0) put('lead', 'thumb', str[PICK[s]] + (s % 8 ? 0 : 12), 0.62, 0, 0.6);
+  if (part !== 'c' ? s % 2 === 0 || s % 8 === 7 : s % 4 === 0) put('sparkle', 'glock', str[PICK[(s + b * 3) % 16]] + 12, 0.5, 0, 0.5); if (s === 0 && b === 0) put('sparkle', 'rip', 0, 0.8);
+  return out;
+}
+// the instruments. Each is one short piece of sound at one pitch; other pitches are the same piece played quicker or slower
+const lp = (f, sr) => { let y = 0; const k = 1 - Math.exp(-6.2832 * f / sr); return x => y += (x - y) * k; }, noise = seed => () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1, TAU = Math.PI * 2;
+function string(sr, f, sec, bright, damp, body, dull = 0.5) { // a plucked string: a burst of noise that goes round and round and wears off
+  const n = Math.round(sec * sr), o = new Float32Array(n), P = sr / f - dull, len = Math.floor(P), fr = P - len, d = new Float32Array(len + 1), N = noise(97), a = lp(bright, sr), pick = Math.max(2, Math.floor(len * 0.18)), raw = Array.from({ length: len + 1 }, () => a(N())); for (let i = 0; i <= len; i++) d[i] = raw[i] - raw[(i + pick) % (len + 1)] * 0.9; let w = 0, last = 0, m1 = 0, m2 = 0; const r = 0.985, c = 2 * r * Math.cos(TAU * body / sr);
+  for (let i = 0; i < n; i++) { const x0 = d[w], x1 = d[(w + 1) % (len + 1)], x = x0 * fr + x1 * (1 - fr), y = (x * (1 - dull) + last * dull) * damp; last = x; d[w] = y; w = (w + 1) % (len + 1); const q = x + c * m1 - r * r * m2; m2 = m1; m1 = q; o[i] = x * 0.8 + q * 0.05; } return o;
+}
+const even = (o, sr, top = 0.9) => { let m = 0; for (const v of o) m = Math.max(m, Math.abs(v)); const e = Math.min(o.length, Math.round(sr * 0.02)); for (let i = 0; i < o.length; i++) { o[i] *= top / (m || 1); if (i > o.length - e) o[i] *= (o.length - i) / e; } return o; };
+const render = (sr, sec, fn) => { const o = new Float32Array(Math.round(sec * sr)); for (let i = 0; i < o.length; i++) o[i] = fn(i / sr); return even(o, sr); };
+const bars = (list, d) => t => list.reduce((s, [h, v], i) => s + Math.sin(TAU * h * t) * v * Math.exp(-t / (d / (1 + i * 1.4))), 0) * Math.min(1, t / 0.0015);
+const TOOLS = { // name: [pitch it is made at, how to make it]
+  uke: [66, sr => even(string(sr, hz(66), 1.1, 9000, 0.991, 420, 0.13), sr)], band: [45, sr => { const o = even(string(sr, hz(45), 0.9, 1500, 0.988, 190), sr), f = lp(1700, sr); let p = 0; for (let i = 0; i < o.length; i++) { const t = i / sr; p += hz(45) * (1 + 0.05 * Math.exp(-t * 30)) / sr; o[i] = Math.tanh((f(o[i]) * 1.1 + Math.sin(p * TAU) * 0.55 * Math.exp(-t / 0.3)) * 1.5); } return even(o, sr); }],
+  box: [0, sr => { const N = noise(5), f = lp(1300, sr); let p = 0; return render(sr, 0.3, t => { p += (62 + 105 * Math.exp(-t * 42)) / sr; return Math.sin(p * TAU) * Math.exp(-t / 0.085) + f(N()) * 1.6 * Math.exp(-t / 0.011) + Math.sin(TAU * 196 * t) * 0.22 * Math.exp(-t / 0.04); }); }],
+  slap: [0, sr => { const N = noise(23), a = lp(6200, sr), b = lp(700, sr); return render(sr, 0.22, t => { const n = a(N()); return (n - b(n)) * (Math.exp(-t / 0.035) + (t > 0.011 ? Math.exp(-(t - 0.011) / 0.05) : 0)) + Math.sin(TAU * 215 * t) * 0.18 * Math.exp(-t / 0.03); }); }],
+  tom: [52, sr => { let p = 0; return render(sr, 0.35, t => { p += hz(52) * (1 + 0.5 * Math.exp(-t * 28)) / sr; return Math.sin(p * TAU) * Math.exp(-t / 0.1); }); }],
+  rice: [0, sr => { const N = noise(71), b = lp(5200, sr); return render(sr, 0.09, t => { const n = N(); return (n - b(n)) * Math.min(1, t / 0.012) * Math.exp(-t / 0.022); }); }],
+  thumb: [74, sr => render(sr, 0.9, bars([[hz(74), 1], [hz(74) * 2.01, 0.12], [hz(74) * 5.6, 0.3], [hz(74) * 9.8, 0.14]], 0.42))], glock: [84, sr => render(sr, 1.2, bars([[hz(84), 1], [hz(84) * 2.76, 0.4], [hz(84) * 5.4, 0.18]], 0.6))],
+  rip: [0, sr => { const N = noise(41), a = lp(7000, sr), b = lp(1200, sr); let c = 0, s = 1; return render(sr, 0.5, t => { if (--c <= 0) { c = Math.round(sr / (70 + 260 * t)); s = 0.3 + 0.7 * Math.abs(N()); } const n = N(); return (a(n) - b(n)) * s * Math.min(1, t / 0.03) * Math.exp(-t / 0.2); }); }]
+};
+const LOUD = { uke: 0.085, band: 0.17, box: 0.3, slap: 0.26, tom: 0.2, rice: 0.13, thumb: 0.17, glock: 0.09, rip: 0.09 };
+return { BPM, STEP, BARS, hz, LAYERS, what, TOOLS, LOUD }; })();
+/* clean/shell/music.mjs */ const $73 = (() => { const { what, TOOLS, LOUD, LAYERS, STEP, BARS } = $72;
+// Plays the tune, a little ahead of time, and lets it grow with the run: strings and rice in the menu, the band and the box when he starts, the melody when he is fast, everything at full speed.
+// It never starts over when a run does, so ten quick tries are one tune.
+
+const MIX = { menu: [0.8, 0, 0, 0.5, 0, 0], low: [1, 1, 0.9, 0.8, 0, 0], mid: [1, 1, 1, 1, 1, 0], high: [1, 1, 1, 1, 1, 1], rest: [0.7, 0.5, 0, 0.3, 0, 0] };
+function createMusic(sound) {
+  let A = null, out = null, veil = null, gains = null, bufs = null, step = 0, next = 0, mood = '', loud = 0.5, still = 0; const M = { on: true, get mood() { return mood; }, get playing() { return !!A && still < 0.5; } }, todo = Object.keys(TOOLS);
+  function begin() { // one instrument a picture, so that nothing stutters while they are made
+    if (!A) { A = sound.context(); if (!A) return false; out = A.createGain(); out.gain.value = 0; veil = A.createBiquadFilter(); veil.type = 'lowpass'; veil.frequency.value = 18000; out.connect(veil); veil.connect(A.destination); gains = LAYERS.map(() => { const g = A.createGain(); g.gain.value = 0; g.connect(out); return g; }); bufs = {}; }
+    if (todo.length) { const k = todo.shift(), d = TOOLS[k][1](A.sampleRate), b = A.createBuffer(1, d.length, A.sampleRate); b.getChannelData(0).set(d); bufs[k] = b; return false; } return true;
+  }
+  function note(q, t) { const b = bufs[q.play], s = A.createBufferSource(), g = A.createGain(), base = TOOLS[q.play][0], rate = base ? 2 ** ((q.n - base) / 12) : 1, end = Math.min(b.duration / rate, Math.max(0.08, q.len)); s.buffer = b; s.playbackRate.value = rate; const v = q.v * LOUD[q.play]; g.gain.setValueAtTime(v, t); if (q.len < b.duration / rate) { g.gain.setValueAtTime(v, t + end * 0.75); g.gain.linearRampToValueAtTime(0.0001, t + end); } s.connect(g); g.connect(gains[LAYERS.indexOf(q.on)]); s.start(t); s.stop(t + end + 0.02); }
+  // once a picture. want: menu, low, mid, high or rest; dull: heard through a wall (paused, slow motion, after a fall)
+  M.step = (want, dull) => {
+    if (!M.on || !sound.awake()) return; if (!begin()) return; const now = A.currentTime;
+    if (want !== mood) { const m = MIX[want], quick = want === 'rest' || want === 'menu' ? 0.35 : 0.12; gains.forEach((g, i) => g.gain.setTargetAtTime(m[i], now, quick)); mood = want; } if (dull !== M.dull) { M.dull = dull; veil.frequency.setTargetAtTime(dull ? 620 : 18000, now, dull ? 0.05 : 0.12); out.gain.setTargetAtTime(loud * (dull ? 0.6 : 1), now, 0.1); }
+    if (next < now - 0.02) { next = now + 0.06; if (step % 16) step += 16 - step % 16; } // after a stop it comes in again on the next bar
+    while (next < now + 0.22) { for (const q of what(step)) if (MIX[mood][LAYERS.indexOf(q.on)] > 0) note(q, next + q.at); step = (step + 1) % (BARS * 16); next += STEP; }
+  };
+  M.volume = v => { M.on = v > 0; loud = v * v * 0.95; if (out) out.gain.setTargetAtTime(M.on ? loud * (M.dull ? 0.6 : 1) : 0, A.currentTime, 0.05); else if (M.on) M.dull = undefined; };
+  return M;
+}
+return { createMusic }; })();
+/* clean/shell/hero.mjs */ const $74 = (() => { 
 // The figure: joints, and the poses he takes. What hangs on the joints is the style's business.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, KEYS = ['aLx', 'aLz', 'eL', 'aRx', 'aRz', 'eR', 'lLx', 'lLz', 'kL', 'lRx', 'lRz', 'kR', 'tx', 'tz', 'hx', 'hy'];
 function createHero(THREE) {
@@ -2781,7 +2869,7 @@ function createHero(THREE) {
   return H;
 }
 return { createHero }; })();
-/* clean/shell/rope.mjs */ const $73 = (() => { 
+/* clean/shell/rope.mjs */ const $75 = (() => { 
 // The rope you see. The swing itself is exact; this is the line drawn between hand and point: thrown out with a wave running down it, a belly while it's slack, straight as it takes his weight, loose when he lets go.
 function createRope(THREE, n = 14) {
   const V = () => new THREE.Vector3(), P = Array.from({ length: n + 1 }, V), O = Array.from({ length: n + 1 }, V), D = Array.from({ length: n + 1 }, V), a = V(), b = V(), c = V(), T = V(), end = V(), R = { points: D, on: 0, shot: 0, back: 0, end }; let len = 0, was = 0, taut = 0, tw = 0, age = 0, landed = false;
@@ -2799,7 +2887,7 @@ function createRope(THREE, n = 14) {
   return R;
 }
 return { createRope }; })();
-/* clean/shell/gate.mjs */ const $74 = (() => { 
+/* clean/shell/gate.mjs */ const $76 = (() => { 
 // The finish: one gate for every area and every style, black and white checks on two tall posts and a banner, right on the line he has to cross. Nothing else in the game looks like it.
 // It stands in the world like any other thing: what is in front of it hides it, the air takes it as far off as everything else, and it is the same size from anywhere.
 const GATE = { wide: 78, high: 58, post: 6, banner: 15, check: 5 };
@@ -2813,7 +2901,7 @@ function createGate(THREE) {
   return { root, set(x, y, z, turn, look) { root.position.set(x, y, z); root.rotation.y = turn; const L = look && look.gate ? look : null; if (L !== of) { of = L; mesh.material = L ? L.gate(tex) : plain; } } };
 }
 return { GATE, createGate }; })();
-/* clean/shell/stage.mjs */ const $75 = (() => { const { createGate } = $74;
+/* clean/shell/stage.mjs */ const $77 = (() => { const { createGate } = $76;
 // Puts the world on the screen: one batch per section for each kind of thing, one shared batch for whatever moves. Nothing here decides anything; it only shows what the world and the movement say.
 // Everything is placed around a zero point that moves along with him (the start of the section he is in), so numbers stay small however far he gets.
 
@@ -2927,7 +3015,7 @@ function createStage(THREE, renderer, looks) {
   const shown = [], rel = [], shift = new THREE.Vector3(); return G;
 }
 return { WIDTH, SUN, createStage }; })();
-/* clean/shell/figure.mjs */ const $76 = (() => { const { createHero } = $72; const { wardrobe } = $53;
+/* clean/shell/figure.mjs */ const $78 = (() => { const { createHero } = $74; const { wardrobe } = $53;
 // The runner as he stands or hangs in the menus: the same joints and the same parts as in the game, drawn into a small picture of his own.
  
 const POSES = { // joints as [x, z] turns: arms, elbows, legs, knees
@@ -2943,12 +3031,12 @@ function createFigure(THREE, size = 640) {
   return F;
 }
 return { createFigure }; })();
-/* clean/shell/size.mjs */ const $77 = (() => { 
+/* clean/shell/size.mjs */ const $79 = (() => { 
 // How big the picture is. Opened from an iPhone's home screen, the window says it is shorter than the screen by the height of the clock bar, and a strip at the bottom would stay empty.
 const alone = () => !!navigator.standalone, side = () => { const a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height); return innerHeight > innerWidth ? a : b; };
 const tall = () => { if (!alone()) return innerHeight; const gap = side() - innerHeight; return gap > 0 && gap <= 70 ? side() : innerHeight; };
 return { tall }; })();
-/* clean/shell/face.mjs */ const $78 = (() => { const { createFigure } = $76; const { tall } = $77; const { OUTFITS, COLORS, EXTRA, WITHOUT, OWN_ROPE } = $53;
+/* clean/shell/face.mjs */ const $80 = (() => { const { createFigure } = $78; const { tall } = $79; const { OUTFITS, COLORS, EXTRA, WITHOUT, OWN_ROPE } = $53;
 // The interface, loaded and laid over the game: its canvas, fonts, pictures and sounds, and what it needs to know about the levels. What was pressed comes back through go.
   
 function createFace(THREE, page, o) { // o: save, styles, make(style), medals, open, dev, go(what, data), pc()
@@ -2972,7 +3060,7 @@ function createFace(THREE, page, o) { // o: save, styles, make(style), medals, o
   return F;
 }
 return { createFace }; })();
-/* clean/shell/hud.mjs */ const $79 = (() => { 
+/* clean/shell/hud.mjs */ const $81 = (() => { 
 // The little that is the game's own on the glass, and not the interface's: the ring round him that runs out with the power-up, its flash, and a word when something big happened.
 function createHud(root) {
   root.insertAdjacentHTML('beforeend', '<svg id="rush" viewBox="-60 -60 120 120"><circle class="b" r="46"/><circle class="f" r="46" pathLength="100" transform="rotate(-90)"/></svg><div id="word"></div><div id="flash"></div><div id="phase"></div>');
@@ -2983,13 +3071,13 @@ function createHud(root) {
   return H;
 }
 return { createHud }; })();
-/* clean/areas/dev-track.mjs */ const $80 = (() => { 
+/* clean/areas/dev-track.mjs */ const $82 = (() => { 
 // The developer's run through the open district. Written by tests/track.mjs. Each row: x, y, z, speed x y z, what he does (1 rope, 2 slide, 3 4 wall, 5 roof, 6 roll, 7 dash), and the point he hangs on.
 const TIME = 11.8;
 const GAP = 0.05;
 const ROWS = [[0,31,-1,0,-2,25,1,0,44,10],[0.01,30.84,0.31,0.6,-3.9,27.2,1,0.5,44,10],[0.06,30.64,1.49,1.6,-5.6,28.8,1,0.9,44,10],[0.18,30.3,2.97,3,-7.6,30.5,1,1.4,44,10],[0.37,29.86,4.54,4.5,-9.5,31.9,1,1.9,44,10],[0.64,29.34,6.18,6.1,-10.2,33.6,1,2.4,44,10],[1.01,28.93,7.92,8.2,-6.7,35.3,1,2.9,44,10],[1.48,28.71,9.71,10.2,-2.8,36.1,1,3.4,44,10],[2.05,28.7,11.51,12.1,1.5,36.1,1,3.9,44,10],[2.71,28.92,13.29,13.9,6.7,35.2,1,4.4,44,10],[3.58,29.5,15.28,15.7,12.2,33.4,1,5,44,10],[4.28,30.09,16.73,18.6,15.4,42.2,0],[5.26,30.81,18.87,20.2,13.7,43.3,0],[6.43,31.45,21.21,35.6,12.6,61.2,7],[8.22,32.02,24.29,36,10.6,61.8,7],[10.01,32.5,27.38,35.6,8.5,61.6,7],[12.07,32.91,30.94,34.8,6.2,60.6,7],[13.79,33.16,33.95,34,4,59.8,7],[15.46,33.3,36.91,33,1.9,58.9,7],[17.07,33.32,39.83,31.7,-0.4,58.1,7],[18.61,33.26,42.72,30,-1.7,57.4,0],[20.06,33.14,45.56,28,-3,56.6,0],[21.4,32.94,48.37,25.9,-4.4,56,0],[22.63,32.67,51.16,23.8,-6.2,55.5,0],[23.74,32.3,53.92,20.8,-8.2,55,0],[24.66,31.83,56.66,16.7,-10.3,54.7,0],[25.37,31.25,59.38,12.2,-12.3,54.4,0],[25.84,30.57,62.09,7.1,-14.4,54.1,0],[26.03,29.78,64.8,1.5,-16.8,54.2,0],[25.94,28.87,67.52,-3.9,-19,54.5,0],[25.61,27.85,70.25,-8.2,-21.3,54.8,0],[25.12,26.72,72.99,-10.8,-23.8,55.1,0],[24.57,25.46,75.76,-10.7,-26.1,55.4,0],[24.11,25.99,79.31,-7.5,9.7,70.8,7],[23.88,26.41,82.84,-2.3,7.3,70.3,7],[23.93,26.7,86.34,3.4,5.1,69.9,7],[24.26,26.88,89.82,8.6,2.7,69.5,7],[24.82,26.95,93.29,13.1,0.4,69.1,7],[25.58,26.9,96.73,16.6,-1.9,68.7,7],[26.48,26.74,100.15,18.9,-4.1,68.3,7],[27.47,26.46,103.56,20.2,-6.5,68.1,0],[28.5,26.07,106.98,20.8,-8.9,68.5,0],[29.53,25.56,110.42,20.6,-11.1,69,0],[30.52,24.94,113.88,18.8,-13.4,69.4,0],[31.34,24.21,117.36,14.4,-15.5,69.9,0],[31.88,23.37,120.87,7.9,-17.7,70.3,0],[32.08,22.42,124.4,1.1,-19.7,70.7,0],[32.98,21.66,127.98,-0.1,-4.2,72.5,3],[32.98,21.5,131.67,0.2,-2.8,74.8,3],[32.99,21.39,135.48,0.5,-1.7,77,3],[32.99,21.33,139.39,0.7,-0.8,79.2,3],[32.99,21.31,143.39,0.9,-0.1,80.2,3],[32.6,21.88,147.39,-7,12.9,79.9,0],[32.43,22.45,151.39,-1.3,10.6,79.9,0],[32.42,22.91,155.38,-0.3,8.2,79.9,0],[32.32,23.26,159.38,-3.6,6.1,79.8,0],[32,23.5,163.36,-8.5,3.9,79.5,0],[31.42,23.63,167.34,-13.9,1.8,79.8,0],[30.57,23.66,171.34,-19,-0.3,80,0],[29.49,23.58,175.34,-23.2,-2.4,80,0],[28.23,23.39,179.34,-26.6,-4.6,80,0],[26.85,23.1,183.34,-27.9,-6.8,80,0],[25.53,22.69,187.34,-24.7,-9.1,80,0],[24.47,22.17,191.34,-18.2,-11.4,80,0],[23.81,21.53,195.34,-9.5,-13.7,80,0],[23.6,20.78,199.34,-0.7,-15.8,80,1,23.4,40.8,203.6],[23.74,20,203.35,4.8,-14.9,80.3,1,23.9,40.8,203.6],[24.1,19.39,207.38,8.5,-9.9,81,1,24.4,40.8,203.6],[24.64,18.82,211.42,12.7,-12.4,80.6,0],[25.41,18.13,215.44,17.3,-15,80.2,0],[26.4,17.31,219.44,21.5,-17.4,80,0],[27.58,16.36,223.44,24.8,-19.9,80,0],[28.88,15.3,227.44,26.8,-22.4,80,0],[30.25,14.11,231.44,27.8,-24.8,80,0],[31.74,15.36,235.61,29.9,24.1,83.7,7],[33.23,16.51,239.81,29.7,22.1,84.2,7],[34.7,17.55,244.03,29.2,19.9,84.7,7],[36.15,18.48,248.28,28.6,17.5,84.9,7],[37.56,19.28,252.51,27.8,14.8,84.5,7],[38.92,19.93,256.72,26.9,11.9,84,7],[40.2,20.44,260.91,24.4,8.8,83.6,7],[41.3,20.79,265.08,20,5.6,83.2,0],[42.15,20.99,269.23,14.8,2.5,82.8,0],[42.72,21.03,273.36,8.8,-0.1,82.5,1,40.5,46.1,303.5],[43.02,20.97,277.48,4.1,-1.9,82.2,1,40.1,46.1,303.5],[43.11,20.83,281.58,0.5,-3.6,82,1,39.7,46.1,303.5],[43.06,20.6,285.68,-2.1,-5.4,81.8,1,39.4,46.1,303.5],[42.89,20.27,289.76,-4,-7.2,81.5,1,39.1,46.1,303.5],[42.65,19.86,293.83,-5.4,-9,81.3,1,38.7,46.1,303.5],[42.35,19.36,297.88,-6.4,-10.8,81,1,38.5,46.1,303.5],[42,18.81,301.93,-7.7,-9.6,81.2,1,38.2,46.1,303.5],[41.56,18.52,306,-9.4,-3,81.4,1,38,46.1,303.5],[41.04,18.56,310.06,-11.3,3.5,80.9,1,37.5,46.1,303.5],[40.42,18.69,314.2,-13.6,1.2,82.6,0],[39.64,18.66,318.32,-17.3,-2.2,82.2,0],[38.65,18.46,322.42,-21.2,-5.7,81.8,0],[37.53,18.07,326.5,-23.2,-9.2,81.4,0],[36.29,17.51,330.56,-25.8,-12.8,81.1,0],[34.85,17.44,334.82,-30.1,3.8,87.4,7],[33.34,17.54,339.18,-29.9,0.4,87,7],[31.87,17.51,343.52,-29.2,-1.1,86.6,7],[30.43,17.41,347.84,-28.5,-2.5,86.1,7],[29.02,17.24,352.13,-27.9,-4,85.7,7],[27.64,16.98,356.4,-27.5,-5.7,85.3,7],[26.27,16.64,360.65,-27.3,-7.6,84.9,7],[24.94,16.21,364.88,-25.7,-9.3,84.5,1,24,47.5,388.1],[23.72,15.69,369.1,-23.4,-11.1,84.1,1,23.8,47.5,388.1],[22.65,15.09,373.29,-20,-12.9,83.8,1,23.6,47.5,388.1],[21.7,14.39,377.47,-18.2,-14.6,83.5,1,23.4,47.5,388.1],[20.86,13.61,381.64,-15.8,-16.3,83.2,1,23.3,47.5,388.1],[20.16,12.99,385.83,-12.9,-9.7,84.2,1,23.3,47.5,388.1],[19.61,12.68,390.06,-9.7,-4.5,84.6,0],[19.21,12.39,394.27,-6.5,-6.6,84.2,0],[19.89,12,398.51,33.6,-8.7,85.2,0],[21.7,11.58,402.82,1.4,-1.5,86.9,3],[23.39,11.53,407.29,1.1,-0.8,91.5,3],[23.39,11.5,412,1.1,-0.3,96,3],[23.39,11.5,416.93,0.6,0.1,100.5,3],[23.02,11.97,422.03,-6.7,8.8,102.3,1,19.7,36.1,477.9],[22.7,12.38,427.14,-6.5,9.5,103.3,0],[22.3,12.81,432.29,-9.6,7.9,102.7,0],[21.68,13.15,437.41,-14.5,6.1,102.1,0],[20.79,13.4,442.5,-20.1,4.2,101.6,0],[19.64,13.54,447.56,-24.9,2.1,101,0],[18.3,13.58,452.59,-28,-0.2,100.4,0],[16.62,13.94,458.29,-36.4,10.6,120.8,7],[14.81,14.42,464.33,-35.6,8.7,120.8,7],[13.08,14.79,470.37,-33.9,6.6,120.7,7],[11.47,15.06,476.4,-30.3,4.4,120.6,7],[10.15,15.21,482.41,-23.2,1.9,119.8,7],[9.3,15.23,488.38,-12.3,-0.8,119,7],[9.02,15.12,494.3,-1.3,-2.9,118.3,1,5.4,61,506],[9.18,14.93,500.2,5.9,-4.7,117.6,1,5.9,61,506],[9.62,14.68,506.06,10.6,-3.7,117,1,6.3,61,506],[10.18,14.69,511.89,11.1,3,116.4,1,6,61,506],[10.67,15.03,517.68,8.8,9.5,115.2,1,5.5,61,506],[11.02,15.69,523.4,5.3,15.9,113.6,1,5,61,506],[11.17,16.67,529.02,1.3,22.1,111.5,1,4.5,61,506],[11.11,17.94,534.52,-2.7,27.9,109,1,4,61,506],[10.86,19.5,539.89,-6.6,33.5,106,1,3.5,61,506],[10.42,21.33,545.09,-10.5,38.8,102.6,1,3,61,506],[9.73,23.21,550.85,-17.6,37.8,115.3,0],[7.22,25.12,556.62,-65.5,38.6,115.5,0],[3.42,27.06,562.33,-73.3,39.2,112.7,0],[-0.37,29.03,567.91,-77,39.3,110.1,0],[-4.24,30.99,573.37,-75.4,39.3,108.7,0],[-7.54,32.94,578.78,-58,39,107.9,0],[-9.95,34.91,584.33,-44.8,41.3,126,7],[-12.04,36.97,590.61,-38.9,41.4,125.3,7],[-13.64,39.03,596.86,-26.5,40.7,124.7,1,-13.4,73.1,642.9],[-14.57,41.01,603.12,-13.1,39.9,124.9,7],[-14.83,42.99,609.34,0.2,39.5,124.2,7],[-14.47,44.94,615.53,12.1,39,123.3,7],[-13.64,46.83,621.67,19.3,36.9,122.5,1,-15.9,52.6,693.5],[-12.55,48.62,627.77,23.2,34.9,121.7,1,-15.5,52.6,693.5],[-11.33,50.3,633.83,24.6,32.9,120.9,1,-15.5,52.6,693.5],[-10.13,51.89,639.85,23.3,30.9,120.1,1,-15.9,52.6,693.5],[-9.06,53.38,645.83,20,28.9,119.3,1,-16.4,52.6,693.5],[-8.18,54.76,651.78,15.7,26.9,118.6,1,-16.9,52.6,693.5],[-7.53,56.06,657.7,10.7,25.5,118.7,0],[-7.21,57.28,663.62,3,23.5,117.9,0],[-7.33,58.38,669.49,-6.2,21.2,117.2,0],[-8.26,59.38,675.35,-36.7,19.2,117.6,0],[-11.31,60.29,681.25,-68.6,17.2,118.3,0],[-14.88,61.08,687.18,-73,15,118.5,0],[-18.6,61.76,693.09,-75,12.5,117.6,0],[-22.04,62.31,698.93,-60.7,9.7,116.4,0],[-24.39,62.71,704.72,-38.6,6.8,115.5,0],[-26.03,62.97,710.48,-30.6,3.9,114.8,0],[-27.35,63.07,716.19,-22.7,0.8,114,0],[-28.17,63.03,721.87,-11.8,-2.2,113.3,0],[-28.53,62.83,727.52,-5.2,-5.5,112.5,0],[-28.78,62.46,733.12,-5.6,-8.8,111.8,0],[-29.17,61.93,738.69,-9.8,-12,111.1,0],[-29.83,61.24,744.22,-15.5,-15.5,110.4,0],[-30.77,60.37,749.72,-21.3,-18.8,109.7,0],[-31.99,59.34,755.19,-26.5,-22.4,109.1,0],[-33.45,58.12,760.63,-30.7,-25.9,108.5,0],[-35.07,56.72,766.04,-33.6,-29.9,108,0],[-36.82,55.12,771.42,-35.6,-33.7,107.4,0],[-38.63,53.33,776.78,-36.7,-37.6,106.9,0],[-40.47,51.34,782.11,-36.8,-41.9,106.4,0],[-42.27,49.16,787.41,-34.9,-44.1,106,1,-39,74.8,858.9],[-43.92,46.99,792.72,-31.4,-42.6,106.4,1,-39,74.8,858.9],[-45.39,44.92,798.06,-28,-40.4,107,1,-39,74.8,858.9],[-46.69,42.91,803.41,-24.7,-40.8,106.8,1,-39,74.8,858.9],[-47.84,40.83,808.73,-21.8,-42.3,106.2,1,-39,74.8,858.9],[-48.87,38.67,814.02,-20,-43.9,105.5,1,-39,74.8,858.9],[-49.83,36.43,819.28,-18.7,-45.4,104.9,1,-39.1,74.8,858.9],[-50.73,34.12,824.51,-17.7,-46.9,104.3,1,-39.3,74.8,858.9],[-51.59,31.73,829.71,-17,-48.4,103.7,1,-39.4,74.8,858.9],[-52.46,29.26,834.88,-17.5,-50.2,103,0],[-53.34,26.69,840.01,-17.9,-51.9,102.4,0],[-54.24,24.05,845.11,-18.1,-53.7,101.7,0],[-55.14,21.31,850.18,-17.7,-55.5,101.1,0],[-55.95,18.48,855.21,-14.9,-57.3,100.4,0],[-56.43,18.72,861.35,-6.7,4.2,122.9,7],[-56.52,18.89,867.51,2.2,2.8,123.5,7],[-56.13,18.98,873.71,11.6,1.3,124.1,7],[-55.31,19,879.92,19.2,-0.5,124.1,1,-53.3,34.7,894.1],[-54.22,18.92,886.1,23.2,-2.3,123.3,1,-52.8,34.7,894.1],[-52.99,18.76,892.24,25.4,-4,122.5,1,-52.4,34.7,894.1],[-51.69,18.62,898.35,26.4,-0.2,121.8,1,-52.2,34.7,894.1],[-50.39,18.79,904.4,25.6,5.9,120.6,1,-52.3,34.7,894.1],[-49.18,19.24,910.39,23,10.9,119.1,1,-52.7,34.7,894.1],[-48.15,19.9,916.3,18.7,14.9,117.5,1,-53.2,34.7,894.1],[-47.36,20.75,922.12,13.5,18.2,115.7,0],[-46.83,21.59,927.91,8.6,15.6,116.3,0],[-46.59,22.31,933.7,2,13.7,115.5,0],[-46.62,22.94,939.45,-2.2,11.8,114.8,0],[-46.74,23.48,945.17,-1.9,9.8,114.1,0],[-46.57,23.93,951.56,6.9,8.5,134.4,7],[-46.06,24.3,958.24,12.7,6.5,133.2,7],[-45.23,24.57,964.87,19.4,4.6,132.1,7],[-44.06,24.74,971.45,26.1,2.6,131,7],[-42.58,24.79,977.97,31.9,-0.3,130,7],[-40.86,24.68,984.43,36.1,-3.6,128.9,7],[-38.96,24.41,990.85,39.2,-7,127.8,7],[-36.94,23.96,997.2,41.1,-10.4,126.6,0],[-34.94,23.37,1003.5,37.9,-12.6,125.4,1,-29,45,1016],[-33.22,22.69,1009.73,32,-14.2,124.2,1,-29.5,45,1016],[-31.78,21.96,1015.92,26.4,-13.3,123.3,1,-30,45,1016],[-30.61,21.49,1022.07,21.2,-6.7,122.8,1,-30.5,45,1016],[-29.69,21.32,1028.2,18.3,-1.9,122.9,0],[-27.6,21.21,1034.35,58.7,-2.3,121.2,0],[-24.55,21.07,1040.33,60.6,-2.8,119.2,0],[-21.56,20.9,1046.27,59.4,-3.5,118.3,0],[-18.69,20.7,1052.14,53.8,-4.3,116.8,0],[-16.56,20.44,1057.94,33.6,-5.6,115.3,0],[-15.41,20.13,1063.67,17.5,-6.7,114.2,0],[-14.6,19.75,1069.35,15.3,-8,113.3,0],[-12.68,17.32,1187.49,2.8,12.3,108.3,7],[-12.52,17.83,1192.91,3.7,8.6,108,7],[-12.31,18.15,1198.28,4.6,4.5,106.9,7],[-12.04,18.26,1203.59,5.7,0.6,105.8,7],[-11.73,18.18,1208.85,6.8,-3.4,104.8,7],[-11.36,17.89,1214.07,7.8,-7.5,103.9,0]];
 return { TIME, GAP, ROWS }; })();
-/* clean/shell/ghost.mjs */ const $81 = (() => { const { createHero } = $72; const { TIME, GAP, ROWS } = $80;
+/* clean/shell/ghost.mjs */ const $83 = (() => { const { createHero } = $74; const { TIME, GAP, ROWS } = $82;
 // The developer's ghost: a see-through runner who takes the recorded way through the open district at the recorded time. He touches nothing and nothing touches him.
  
 function createGhost(THREE) {
@@ -3005,7 +3093,7 @@ function createGhost(THREE) {
   return G;
 }
 return { createGhost }; })();
-/* clean/shell/runs.mjs */ const $82 = (() => { 
+/* clean/shell/runs.mjs */ const $84 = (() => { 
 // Keeps his best run of every level on this device: every input as it came, so a check can fly it again to the last digit, and the way he took, twenty times a second, so it can be raced as a ghost.
 // The list comes out as one file. tests/record.mjs reads the inputs of it (RUNS=), tests/track.mjs turns one run into a ghost.
 const GAP = 0.05, n = (v, d) => Math.round(v * d) / d, b64 = a => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
@@ -3029,7 +3117,7 @@ function createRuns(build) {
   return R;
 }
 return { createRuns }; })();
-/* clean/shell/lessons.mjs */ const $83 = (() => { const { LESSONS, PARTS } = $42;
+/* clean/shell/lessons.mjs */ const $85 = (() => { const { LESSONS, PARTS } = $42;
 // Watches one lesson: was the move made? It only looks, it never moves him. The words and the streets are in areas/lessons.mjs.
 
 const FIRST = PARTS.map((_, i) => LESSONS.findIndex(l => l.part === i)), lessonAt = n => LESSONS[n];
@@ -3051,13 +3139,13 @@ function createLesson(n) {
   return L;
 }
 return { FIRST, lessonAt, createLesson }; })();
-/* clean/shell/main.mjs */ const $84 = (() => { const { createMovement } = $14; const { createWorld } = $21; const { SECTIONS } = $49; const { LOOKS } = $50; const { createApp } = $51; const { wardrobe, OWN_ROPE } = $53; const { ENDLESS, LEVELS, beyond } = $56; const { level, medals, nextBuilt, OURS } = $55; const { STYLES } = $67; const { createSave } = $68; const { createCamera } = $69; const { createControls } = $70; const { createSound } = $71; const { createHero } = $72; const { createRope } = $73; const { createStage } = $75; const { createFace } = $78; const { createHud } = $79; const { createGhost } = $81; const { tall } = $77; const { createRuns } = $82; const { createLesson, lessonAt, FIRST } = $83;
+/* clean/shell/main.mjs */ const $86 = (() => { const { createMovement } = $14; const { createWorld } = $21; const { SECTIONS } = $49; const { LOOKS } = $50; const { createApp } = $51; const { wardrobe, OWN_ROPE } = $53; const { ENDLESS, LEVELS, beyond } = $56; const { level, medals, nextBuilt, OURS } = $55; const { STYLES } = $67; const { createSave } = $68; const { createCamera } = $69; const { createControls } = $70; const { createSound } = $71; const { createMusic } = $73; const { createHero } = $74; const { createRope } = $75; const { createStage } = $77; const { createFace } = $80; const { createHud } = $81; const { createGhost } = $83; const { tall } = $79; const { createRuns } = $84; const { createLesson, lessonAt, FIRST } = $85;
 // Puts the parts together: the world, the movement, the camera, the picture, the sound, the thumbs. This is the only file that knows them all.
          
-           
+            
 const THREE = window.THREE, page = document.getElementById('game'), canvas = document.getElementById('view'), save = createSave(window.localStorage, medals('city', 0)), ask = new URLSearchParams(location.search), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.outputEncoding = THREE.LinearEncoding; renderer.toneMapping = THREE.NoToneMapping; let sharp = Math.min(2, devicePixelRatio || 1); renderer.setPixelRatio(sharp);
-const sound = createSound(), stage = createStage(THREE, renderer, LOOKS), cam = createCamera(), hero = createHero(THREE), rope = createRope(THREE), hud = createHud(page), ghost = createGhost(THREE), fit = wardrobe(THREE, hero.J), runs = createRuns(document.lastModified); stage.scene.add(hero.root, ghost.root, fit.root);
+const sound = createSound(), music = createMusic(sound), stage = createStage(THREE, renderer, LOOKS), cam = createCamera(), hero = createHero(THREE), rope = createRope(THREE), hud = createHud(page), ghost = createGhost(THREE), fit = wardrobe(THREE, hero.J), runs = createRuns(document.lastModified); stage.scene.add(hero.root, ghost.root, fit.root);
 let what = null, dashes = 0, taps = null, room = null, calm = false, top = 0, chain = 0, key = ''; let game = null, W = null, id = null, mode = 'menu', style = null, wait = 0, t = 0, last = 0, start = 0, beat = 0, warm = 0; const D = { x: 0, y: 0, z: 0 }, hand = new THREE.Vector3(), vel = new THREE.Vector3(), q = {}, styles = {}, V = new THREE.Vector3();
 const READY = ['cardboard']; // the styles that are shown. The other four are still there, and wait until each has pieces of its own
 if (!READY.includes(save.data.style)) save.data.style = 'cardboard';
@@ -3067,8 +3155,8 @@ let tried = 0; /* on the test map every grab takes the next rope, so all of them
 const soon = () => { const n = kept().next || { area: 0 }; if (style.art) { const l = level(OURS[n.area], n.level || 0); style.art.soon(OURS[n.area], l && SECTIONS[l.list[0]].sets); } }; // the pieces of the area he is likely to play next are fetched while he is in the menu
 const DEV = ghost.time; // the developer's time in the open district
 let face = null;
-const C = createControls(page, { running, pause: () => ui.pause(), touch: () => { face.beep.unlock(); if (sound.on) sound.wake(); }, pc: () => { if (face) face.size(); }, down: (x, y) => ui.down(x, y), move: (x, y, m) => { ui.move(x, y, m); face.canvas.style.cursor = ui.cursor; }, up: (x, y) => ui.up(x, y), key: k => ui.key(k), zone: (x, y) => face.zone(x, y) });
-const settings = () => { const q = kept().set; C.invert = q.invert !== false; C.speed = q.mouse ?? 5; sound.volume((q.sound ?? 8) / 10); face.beep.volume((q.sound ?? 8) / 10); calm = !!q.calm; cam.first = false; cam.wide = C.pc; };
+const C = createControls(page, { running, pause: () => ui.pause(), touch: () => { face.beep.unlock(); if (sound.on || music.on) sound.wake(); }, pc: () => { if (face) face.size(); }, down: (x, y) => ui.down(x, y), move: (x, y, m) => { ui.move(x, y, m); face.canvas.style.cursor = ui.cursor; }, up: (x, y) => ui.up(x, y), key: k => ui.key(k), zone: (x, y) => face.zone(x, y) });
+const settings = () => { const q = kept().set; C.invert = q.invert !== false; C.speed = q.mouse ?? 5; sound.volume((q.sound ?? 8) / 10); music.volume((q.music ?? 7) / 10); face.beep.volume((q.sound ?? 8) / 10); calm = !!q.calm; cam.first = false; cam.wide = C.pc; };
 // what was pressed in the interface. Only load, again, leave, pause and resume change a run
 function pressed(t, d) {
   if (t === 'load') { if (d.kind === 'level') { Object.assign(d, nextBuilt(d.area, d.level)); ui.save.next = { area: d.area, level: d.level }; save.keep(ui.save); } load(d); } else if (t === 'again') { again = true; load(what); again = false; } else if (t === 'leave') home(); else if (t === 'pause') { mode = 'paused'; C.release(); sound.sleep(); } else if (t === 'resume') { settings(); mode = ui.state.ready ? 'ready' : 'play'; last = 0; C.clear(); C.hold(); }
@@ -3076,8 +3164,8 @@ function pressed(t, d) {
 }
 face = createFace(THREE, page, { save: save.data, styles: ask.has('styles') ? STYLES : Object.fromEntries(READY.map(k => [k, STYLES[k]])), make: k => STYLES[k].make({ THREE }), medals, open: ask.has('open') ? () => true : undefined, dev: (a, i) => a === 'city' && i === 0 ? DEV : null, go: pressed, pc: () => C.pc, lessons: FIRST }); const ui = face.ui, app = createApp(page, { ui, running, menu: () => mode === 'menu', tell: face.tell });
 // what: { kind: 'level', area, level } or { kind: 'endless' }, from the interface. A check names a row of sections instead, and that starts by itself
-function load(d) { what = d; string(); lesson = null; if (d.kind === 'lesson') { const l = lessonAt(d.n); lesson = createLesson(d.n); key = ''; begin('learn-' + l.id, null, l.skill || 'dash', 0); game.m.give({ power: 100, charged: l.charged }); mode = 'ready'; held = 0; after = 0; return; } const endless = d.kind === 'endless', l = endless ? null : level(OURS[d.area], d.level); key = endless ? '' : OURS[d.area] + (d.level + 1); begin(d.test ? d.test === true ? 'lab' : d.test : endless ? 'endless' : l.id, endless ? null : l.list, endless ? kept().skill || 'dash' : l.skill, 0); mode = 'ready'; held = 0; }
-let lesson = null, after = 0; /* the lesson that runs, and the moment after it was got */
+function load(d) { what = d; string(); lesson = null; if (d.kind === 'lesson') { const l = lessonAt(d.n); lesson = createLesson(d.n); key = ''; begin('learn-' + l.id, null, l.skill || 'dash', 0); game.m.give({ power: 100, charged: l.charged }); mode = 'ready'; held = 0; after = 0; read = d.n === lastN ? 0 : 0.7; lastN = d.n; return; } lastN = -1; const endless = d.kind === 'endless', l = endless ? null : level(OURS[d.area], d.level); key = endless ? '' : OURS[d.area] + (d.level + 1); begin(d.test ? d.test === true ? 'lab' : d.test : endless ? 'endless' : l.id, endless ? null : l.list, endless ? kept().skill || 'dash' : l.skill, 0); mode = 'ready'; held = 0; }
+let lesson = null, after = 0, read = 0, lastN = -1; /* a new card stays up for a moment, however fast somebody is clicking */ /* the lesson that runs, and the moment after it was got */
 // the move was made: on to the next one, or out into the first level
 function learned() { const L = lesson; if (L.next >= 0) { ui.start({ kind: 'lesson', n: L.next }); return; } ui.save.found[L.part.found] = 1; save.keep(ui.save); if (L.l.part === 0) ui.start({ kind: 'level', area: 0, level: 0 }); else ui.leave(); hud.say('YOU KNOW ' + L.part.name.toUpperCase(), true); }
 let crash = 0, held = 0, told = false, again = false; const short = () => held < 9 && !!style.art && style.art.short(W); // nine seconds at most, then he plays with what is there
@@ -3107,7 +3195,7 @@ function heard(say, a, b, c, d) {
   else if (say === 'rush') { m.rushSeen = W.rush; beat = 0; cam.shake = Math.max(cam.shake, 0.5); cam.flash = 1.4; hud.say('FULL SPEED', true); sound.play('rush'); } else if (say === 'charged') { ui.event('charged'); sound.play('charged'); } else if (say === 'link') sound.play('link', a, b); else if (say === 'deny') { ui.event('deny'); } else if (say === 'shaken') { ui.event('fragile'); sound.play('shaken'); } else if (say === 'steady') sound.play('steady'); else if (say === 'flip') { hero.flip = 0.001; } else if (say === 'slowing' || say === 'slipped' || say === 'power' || say === 'sloppy' || say === 'lost') { /* the interface shows the chain and the power itself */ } else if (say === 'lean') sound.play('creak'); else if (say === 'fallen') { cam.shake = Math.max(cam.shake, 0.5); sound.play('smash'); } else if (say === 'jump' || say === 'scramble') { sound.play('jump'); } else sound.play(say, a, b);
 }
 function step(dt) { // one picture's worth of the game
-  t += dt; if (mode === 'ready') { held += dt; if (!C.I.grab) told = false; else if (!short()) { mode = 'play'; ui.go_(); } else if (!told) { told = true; hud.say('NEARLY THERE', true); } } C.roped = !!(game && game.m.P.rope); C.step(dt); if (!game) return; const m = game.m, P = m.P;
+  t += dt; if (mode === 'ready') { held += dt; if (lesson && held < read) C.I.grab = false; if (!C.I.grab) told = false; else if (!short()) { mode = 'play'; ui.go_(); } else if (!told) { told = true; hud.say('NEARLY THERE', true); } } C.roped = !!(game && game.m.P.rope); C.step(dt); if (!game) return; const m = game.m, P = m.P;
   if (mode === 'ready') { cam.step(dt, m, D); hero.step(dt, t, m, C.I); } // he hangs there and waits
   if (mode === 'play') { if (m.mode === 'play' || m.mode === 'ready') runs.input(dt, stepIn || C.I); const y = (stepIn || C.I).y; game.frame(dt, stepIn || C.I); if (lesson && m.mode === 'play') { lesson.step(dt, m, { y }); if (lesson.done) { if (!after) sound.play('steady'); after += dt; if (after > 1.1) { learned(); return; } } } if (m.mode !== 'dying') runs.at(m, m.mode === 'clearing'); C.taken(); W.step(m.mode === 'play' ? m.dt || 0 : dt, P.p.z, P.v.z); const k = clamp(m.acc * 120, 0, 1), far = Math.abs(P.p.z - m.prev.z) > 5; for (const e of 'xyz') D[e] = far ? P.p[e] : m.prev[e] + (P.p[e] - m.prev[e]) * k; top = Math.max(top, P.v.len()); chain = Math.max(chain, m.SK.ready ? 10 : m.SK.n);
     if (m.mode === 'dying') { wait -= dt; if (wait <= 0) { over(false); return; } }
@@ -3134,10 +3222,13 @@ const show = { on: true, hero: { x: 0, y: 0, s: 60 } };
 let redo = 0; function size() { redo = 2; const w = innerWidth, h = tall(); for (const e of [document.documentElement, document.body, page, canvas, face.canvas]) { e.style.height = h + 'px'; e.style.bottom = 'auto'; } renderer.setSize(w, h, false); stage.cam.aspect = w / h; stage.cam.updateProjectionMatrix(); face.size(); } addEventListener('resize', size); size();
 // when a phone can't keep up, draw fewer dots, never fewer pictures
 let slow = 0, behind = 0; const keepUp = d => { if (mode === 'menu') { behind = behind * 0.97 + (d > 0.0225 ? 1 : 0) * 0.03; if (t - warm > 3 && behind > 0.5 && face.sharp * (devicePixelRatio || 1) > 1) { face.sharp = Math.max(1 / (devicePixelRatio || 1), face.sharp * 0.75); face.size(); warm = t; behind = 0; } return; } slow = slow * 0.97 + (d > 0.0225 ? 1 : 0) * 0.03; if (mode === 'play' && t - warm > 3 && slow > 0.5 && sharp > 0.8) { sharp = Math.max(0.8, sharp * 0.85); renderer.setPixelRatio(sharp); size(); warm = t; slow = 0; } };
-const loop = now => { if (!hands) requestAnimationFrame(loop); const d = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; keepUp(d); app.step(); const t0 = readout && performance.now(); step(d);
+const loop = now => { if (!hands) requestAnimationFrame(loop); const d = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; keepUp(d); app.step(); music.step(...tuneNow()); const t0 = readout && performance.now(); step(d);
   const still = mode === 'paused' && ui.state.pauseT >= 1 || mode === 'over' && ui.state.over && ui.state.overT >= 1; if (!still || redo > 0) { redo--; draw(d); } // paused, or the run is over: the world stays on the glass as it was
   if (behindIt !== (mode === 'menu')) canvas.style.visibility = (behindIt = mode === 'menu') ? 'hidden' : ''; const t1 = readout && performance.now(); ui.frame(d); if (readout) readout(now, t1 - t0, performance.now() - t1); };
 let behindIt = false;
+// how much of the band plays, from what he is doing: it waits in the menu, comes in when he goes, and opens up with his speed. Behind the pause, in slow motion and after a fall it is heard through a wall
+let push = 0; const tuneNow = () => { if (mode === 'menu') return ['menu', false]; if (mode === 'ready') return ['menu', false]; if (mode === 'paused') return ['low', true]; if (mode !== 'play' || !game) return ['rest', mode === 'over' && !(ui.state.over && ui.state.over.done)]; const m = game.m; if (m.mode === 'dying') return ['rest', true];
+  const v = m.P.v.len(), up = m.RUS.t > 0 ? 3 : v > 96 || m.SK.ready ? 3 : v > 66 || m.SK.n > 4 ? 2 : 1; push = up > push ? up : push + (up - push) * 0.006; return [push > 2.4 ? 'high' : push > 1.4 ? 'mid' : 'low', m.LB.t > 0 || m.P.slowT > 0 || m.P.sling]; };
 // ?frames=1 in the address: how long the pictures take, twice a second. The longest gap is what one feels as a stutter
 const readout = ask.has('frames') ? (() => { const e = document.createElement('div'); e.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:13px/1.5 monospace;padding:3px 9px;pointer-events:none;white-space:pre'; document.body.append(e); let n = 0, from = 0, most = 0, was = 0, a = 0, b = 0, p0 = 0; return (now, world, page) => { if (was) most = Math.max(most, now - was); was = now; n++; a += world; b += page; if (now - from < 500) return; if (from) e.textContent = (mode === 'menu' ? ui.state.screen : mode).padEnd(9) + Math.round(n * 1000 / (now - from)) + ' a second   longest ' + most.toFixed(0) + ' ms   world ' + (a / n).toFixed(1) + '   page ' + (b / n).toFixed(1) + ' ms   painted ' + (ui.painted - p0) + '   ' + face.canvas.width + ' x ' + face.canvas.height; p0 = ui.painted; from = now; n = most = a = b = 0; }; })() : null;
 let hands = ask.has('hold'); stage.small = !C.pc; dress(kept().style || 'cardboard'); settings(); if (ask.get('play')) play(ask.get('play')); else home(); if (!hands) requestAnimationFrame(loop);

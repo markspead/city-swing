@@ -15,11 +15,12 @@ export function cavein(m, start) {
     const s = CI.on ? CI.sec : W.at ? W.at(P.p.z) : null, c = s && s.cavein; if (!c) return; const p = P.p, z = p.z - s.z0;
     if (!CI.on) {
       if (s.caved || z < c.from) return; const n = Math.floor(h((start.roll || 0) * 3.3 + s.id * 7.7) * c.spots.length), hole = c.from + c.spots[n] * 44; if (z < hole - Math.max(CAVE.early, P.v.z * CAVE.ahead)) return;
-      s.caved = true; Object.assign(CI, { on: true, out: false, t: 0, sec: s, hole, wall: hole + c.hole * 44, lead: 1e9, n: CI.n + 1 }); CI.tiles = s.solids.filter(q => q.tile); CI.shut = s.solids.filter(q => q.shut && q.shut[0] === n);
+      s.caved = true; Object.assign(CI, { on: true, out: false, t: 0, sec: s, hole, wall: hole + c.hole * 44, lead: 1e9, n: CI.n + 1 }); CI.tiles = s.solids.filter(q => q.tile); CI.shut = s.solids.filter(q => q.shut && q.shut[0] === n); CI.way = s.anchors.filter(a => a.when === n);
       for (const q of CI.tiles) { q.up = q.y; q.u = undefined; const r = q.tile[0] - c.spots[n]; if (r >= 0 && r < c.hole) q.u = -r * 0.1 - 0.2 * h(q.tile[0] * 4 + q.tile[1]); } m.say('caveIn');
     }
-    CI.t += dt; for (const q of CI.tiles) if (q.u !== undefined) tile(q, dt);
-    for (const q of CI.shut) { const d = CI.t - 1.1 - q.shut[1] % 2 * 0.25 - q.shut[1] * 0.06; if (d > 0 && !q.lies) { q.moved = true; q.y = s.y0 + 54 + 140 - CAVE.G / 2 * d * d; if (q.y < s.y0 + 54) { q.y = s.y0 + 54; q.lies = true; m.say('caveLand', q); } } }
+    CI.t += dt; if (CI.way && CI.t > 1.5) { for (const a of CI.way) a.gone = false; CI.way = null; } // the strings that held the ceiling hang down into the hole: the way up
+    for (const q of CI.tiles) if (q.u !== undefined) tile(q, dt);
+    for (const q of CI.shut) { const d = CI.t - 1.1 - q.shut[1] % 2 * 0.25 - q.shut[1] * 0.06; if (d > 0 && !q.lies) { q.moved = true; const low = s.y0 + q.hy - 4; q.y = low + 140 - CAVE.G / 2 * d * d; if (q.y < low) { q.y = low; q.lies = true; m.say('caveLand', q); } } }
     if (!CI.out) { if (z > CI.wall + 26 && p.y > s.y0 + c.top + 1) { CI.out = true; CI.front = CI.wall + 6; CI.v = CAVE.v; CI.gone = 0; for (const q of CI.tiles) if (q.u === undefined && q.tile[0] * 44 + c.from < CI.wall + 10 && q.tile[0] * 44 + c.from > CI.wall - 10) q.u = 0.4; m.say('caveOut'); } else if (z > c.to) CI.on = false; return; }
     CI.gone += dt; if (CI.n === 1 && CI.gone > 0.6 && (z - c.from) % 44 > 30 && !CI.looked && !m.GR.on && !m.SL.on && z < c.to - 60 && p.y > s.y0 + c.top + 3.2) { CI.looked = true; CI.front = Math.max(CI.front, z - 16); for (const q of CI.tiles) { const gap = z - 16 - c.from - q.tile[0] * 44 - 44; if (gap > -30 && (q.u === undefined || q.u < 1.9)) q.u = CAVE.shake + (gap < -8 ? 0.35 : 1 + gap * 0.014) + 0.45 * h(q.tile[0] * 4 + q.tile[1]); } /* nobody sees behind him yet: what is close has just let go, what is further is on its way down */ m.lookBack(s.z0 + CI.front, -5); }
     const want = clamp(CAVE.v + (z - CI.front - CAVE.lead) * CAVE.k, CAVE.least, CAVE.most); CI.v += (want - CI.v) * (1 - Math.exp(-2.5 * dt)); CI.front = Math.min(c.to + 10, CI.front + CI.v * dt); CI.lead = z - CI.front;

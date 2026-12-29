@@ -1,5 +1,5 @@
 // Network first, so updates arrive right away; the cache keeps the game playable offline. Its art comes in as each area is played. The front page, v1 and v2 only lead on to v3.
-const CACHE = 'city-swing-v97', FILES = ['./', 'index.html', 'v1/', 'v2/', 'v3/', 'v3/interface/look.js', 'v3/interface/ui.js', 'v3/interface/sfx.js', 'three.min.js', 'manifest.webmanifest', 'whipline-180.png', 'whipline-192.png', 'whipline-512.png', 'whipline-maskable-512.png'];
+const CACHE = 'city-swing-v98', FILES = ['./', 'index.html', 'v1/', 'v2/', 'v3/', 'v3/interface/look.js', 'v3/interface/ui.js', 'v3/interface/sfx.js', 'three.min.js', 'manifest.webmanifest', 'whipline-180.png', 'whipline-192.png', 'whipline-512.png', 'whipline-maskable-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('city-swing-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -229,6 +229,7 @@ void main(){ vec3 L=texture2D(uAL,vA).rgb; L=pow(L,vec3(2.2));
   sun=max(0.,dot(N,uSunD))*smoothstep(.15,.6,L.b);
   #endif
   float sh=shadow(vSh,vY)*(1.+uSea*(net(vW.xz+vY*.4)-.35)*max(0.,N.y*.7+.3)), up=N.y*.5+.5; vec3 amb=mix(uBounce,uSkyC,smoothstep(.30,.95,up))*uTint*L.b*mix(.62,1.,smoothstep(-6.,46.,vY)); vec3 c=alb*(uSunC*sun*sh+amb);
+  c=max(c,alb*.85*smoothstep(.03,.22,alb.r)*(1.-smoothstep(.15,.25,max(alb.g,alb.b)/max(alb.r,.001)))); { float hi=max(alb.r,max(alb.g,alb.b)), lo=min(alb.r,min(alb.g,alb.b)); c=max(c,alb*.62*uSea*smoothstep(.35,.75,(hi-lo)/max(hi,.001))*smoothstep(.25,.6,hi)); }
   if(uThru.x>0.&&m!=1&&m!=6) c+=alb*uThru*max(0.,dot(-N,uSunD)*.8+.2)*L.b*(m==12?1.6:1.);
   if(m==15||m==16||m==10){ vec3 H=normalize(E+uSunD), R=reflect(-E,N); float f=pow(1.-max(0.,dot(N,E)),4.); c+=alb*uSunC*1.3*pow(max(0.,dot(N,H)),22.)*sun*sh+alb*mix(uBounce,uSkyC*1.3,smoothstep(-.3,.6,R.y))*(m==15?.12:.34)*(.35+f)*L.b; }
   #ifdef LANDB

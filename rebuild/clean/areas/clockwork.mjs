@@ -13,7 +13,7 @@ const shape = (x, z) => { const a = Math.abs(x); return z < OUT + 3 ? a > 176 ? 
 const H = Array.from({ length: LONG + 1 }, (_, z) => floor(z));
 const SIDE = i => i % 2 ? 'sp_side_a' : 'sp_side_b', walls = [];
 for (let z = 84, i = 0; z < DOOR - 34; z += 32, i++) for (const s of [1, -1]) walls.push([SIDE(i + (s > 0 ? 0 : 1)), s * (W + 13), 0.01, z, s > 0 ? 1 : 3, 1]);
-for (let z = NAVE + 14, i = 0; z < OUT - 8; z += 32, i++) for (const s of [1, -1]) for (let y = 0; y < 3; y++) walls.push([SIDE(i + y + (s > 0 ? 0 : 1)), s * (IN + 13 + y * 17), 0.01 + y * 59, z, s > 0 ? 1 : 3, 1, ...(y ? [2] : [])]);
+for (let z = NAVE + 22, i = 0; z < OUT - 20; z += 48, i++) for (const s of [1, -1]) for (let y = 0; y < 2; y++) walls.push([SIDE(i + y + (s > 0 ? 0 : 1)), s * (IN + 19 + y * 25), 0.01 + y * 88, z, s > 0 ? 1 : 3, 1.5, ...(y ? [2] : [])]);
 // the front: two towers of three storeys, the door between them, a pipe across it and the face over that
 const front = []; for (const s of [1, -1]) front.push(['sp_tower_foot', s * 55, 0.01, DOOR, 0, 1.5], ['sp_tower_mid_a', s * 55, 90, DOOR, 0, 1.5, 2], ['sp_tower_top', s * 55, 180, DOOR, 0, 1.5, 2]);
 front.push(['sp_bigpipe', 0, 82, DOOR - 24, 0, 1, 2], ['sp_clockface', 0, 134, DOOR - 30, 0, 1.4, 2]);

@@ -33,6 +33,7 @@ export const MEDALS = {
   'horn': [26, 29.5, 38],
   'narrows': [17.5, 20.5, 26.5],
   'sinkhole': [20.5, 24, 31],
+  'castoff': [20.5, 24, 31],
   'idol': [26, 29.5, 37],
   'freezer': [19.5, 22, 30],
   'ridge-climb': [16.3, 17, 19.5],

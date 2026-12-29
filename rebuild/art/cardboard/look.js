@@ -275,10 +275,10 @@ vec3 landG(float id,vec3 v,vec3 g,vec3 b,out float sg){ vec3 al; vec2 p=v.xz; fl
     al=sheets(p,lin(vec3(.80,.89,.93)),lin(vec3(.88,.94,.95)),lin(vec3(.95,.97,.96)),lin(vec3(.60,.76,.85)),.55,5.);
     if(id>2.5){ float c0=sin(v.z*.017)*16.+sin(v.z*.041+1.)*5.; al=water(al,abs(v.x-c0),30.,p,lin(vec3(.98,.98,.94)),lin(vec3(.45,.72,.80)),lin(vec3(.27,.57,.70)),lin(vec3(.16,.42,.58))); }
     else { vec2 e=p+vec2(9.*sin(p.y*.05),7.*sin(p.x*.06)); float q=min(abs(fract(e.x*.017+.3*sin(e.y*.021))-.5),abs(fract(e.y*.013+.22*sin(e.x*.03+2.))-.5)); al=mix(al,lin(vec3(.45,.68,.82)),1.-ssf(.004,.007+fwidth(e.x)*.03,q)); } }
-  else if(id<5.5){ // 4 the yard is a cutting mat, 5 the same with lanes for the containers
+  else if(id<5.5&&!(id>5.1&&gUp<40.)){ // 4 the yard is a cutting mat, 5 the same with lanes for the containers
     al=lin(vec3(.27,.52,.47)); al*=.92+.16*b.g; float fw2=max(fwidth(p.x),fwidth(p.y)); vec2 q=abs(fract(p/11.+.5)-.5)*11., Q=abs(fract(p/88.+.5)-.5)*88.; float l1=1.-ssf(.10,.18+fw2,min(q.x,q.y)), l2=1.-ssf(.34,.46+fw2,min(Q.x,Q.y)); vec3 li=lin(vec3(.80,.90,.80)); al=mix(al,li,max(l1*.38*(1.-ssf(.3,1.6,fw2)),l2*.75));
     float dg=abs(fract((p.x+p.y)/176.)-.5)*176.; al=mix(al,li,(1.-ssf(.2,.34+fw2,dg))*.45); vec2 k=p*.045; float ct=abs(fract(k.x*.7+k.y*.31+.4*sin(k.y*1.3+floor(k.x)))-.5); al*=1.-.22*(1.-ssf(.0,.006+fw2*.02,ct))*step(.55,b.r);
-    if(id>4.5){ for(int i=0;i<3;i++){ float a=abs(v.x-(i==0?wy.x:i==1?wy.y:wy.z)); if(a<8.6) al=mix(al,lin(vec3(.36,.60,.54)),.8); if(abs(a-8.2)<.45) al=lin(vec3(.94,.78,.36)); } } }
+    if(id>4.5&&id<5.1){ for(int i=0;i<3;i++){ float a=abs(v.x-(i==0?wy.x:i==1?wy.y:wy.z)); if(a<8.6) al=mix(al,lin(vec3(.36,.60,.54)),.8); if(abs(a-8.2)<.45) al=lin(vec3(.94,.78,.36)); } } }
   else if(id<6.5){ // 6 the harbor: torn blue sheets, each a little darker, that slide past each other
     float t=uTime, y=p.y+5.*sin(p.x*.031+t*.25)+2.6*sin(p.x*.083-t*.3), q=y/19., f=fract(q+.12*sin(p.x*.05+floor(q)*2.)), n=mod(floor(q),4.); al=n<.5?lin(vec3(.40,.66,.69)):n<1.5?lin(vec3(.33,.59,.64)):n<2.5?lin(vec3(.45,.71,.72)):lin(vec3(.28,.53,.60)); al=mix(al,al*.62,(1.-ssf(.0,.10,f))*.8); float cr=1.-ssf(.03,.045+fwidth(q),abs(f-.97)); al=mix(al,lin(vec3(.86,.93,.88)),cr*step(.45,fract(sin(floor(p.x/13.+n)*7.3+floor(q)*3.1)*43.))); al*=.95; }
   else if(id<8.5){ // 7 dunes: sandpaper with wind lines pressed into it, 8 the same with the old street showing through
@@ -375,7 +375,7 @@ function create(THREE, G) {
   // air and shade of each land: far haze, haze toward the sun, tint of the shadow side
   const AIR = { street: [FA0, FB0, [1, 1, 1], .0060], canyon: [FA1, FB1, [1, 1, 1], .0060], mountain: [lin('#bdd2e6').multiplyScalar(1.05), lin('#fdf0da').multiplyScalar(1.15), [.93, 1.0, 1.16], .0040], jungle: [lin('#bcd8b8').multiplyScalar(1.0), lin('#fbf0c0').multiplyScalar(1.12), [.98, 1.04, .90], .0040] }, AT = new THREE.Vector3();
   // the newer lands carry their own light too: sun colour and strength, where it stands, sky light, bounce, how much shines through paper, the four sky colours
-  const LG = { ice: 2, icestream: 3, iceshaft: 2, dock: 4, yard: 5, harbor: 6, dunes: 7, sunken: 8, temple: 9, reef: 10, wrecks: 10, trench: 11, docks: 12, gears: 13, clock: 14, opencanyon: 15, gorge: 16, arches: 15, ridge: 17, slope: 18, valley: 19, treetops: 20, falls: 21, inside: 22, alps: 23 };
+  const LG = { ice: 2, icestream: 3, iceshaft: 2, dock: 4, yard: 5, harbor: 6, dunes: 7, sunken: 8, temple: 9, reef: 10, wrecks: 10, trench: 11, docks: 12, gears: 13, clock: 14, opencanyon: 15, gorge: 16, arches: 15, ridge: 17, slope: 18, valley: 19, treetops: 20, falls: 21, inside: 22, alps: 23, quay: 5.25 };
   const L0 = { sun: U.uSunC.value.clone(), dir: sunD.clone(), sky: U.uSkyC.value.clone(), bo: U.uBounce.value.clone(), thru: new THREE.Vector3(), sk: U.uSk.value.map(v => v.clone()), disc: U.uSunK.value.clone() };
   const air = (o) => ({ ...L0, ...o }), v3 = (h, k = 1) => lin(h).multiplyScalar(k);
   const ICE = { low: .52, fog: [v3('#86c8e2', 1.0), v3('#e4f6f3', 1.45)], tint: [.80, 1.0, 1.22], d: .0052, sun: v3('#fff1d2', 1.7), dir: new THREE.Vector3(.18, .62, .76).normalize(), sky: v3('#a9cfe4', .80), bo: v3('#7fb2d2', .62), thru: v3('#bfeaf6', 1.15), sk: ['#fdf3da', '#e4f1ee', '#a9d5e2', '#5f9dbd'].map(h => lin(h)), disc: lin('#fff4d8') };
@@ -404,7 +404,7 @@ function create(THREE, G) {
   const DESK = air({ fog: [v3('#8a93b4', .80), v3('#efb79c', 1.05)], tint: [.92, .98, 1.16], d: .0040, sun: v3('#ffdba6', 3.5), dir: new THREE.Vector3(-.52, .72, -.46).normalize(), sky: v3('#b9c4e2', 1.22), bo: v3('#efbb8c', 1.18), sk: ['#f6bf92', '#e8a890', '#8f8fb8', '#465a8e'].map(h => lin(h)), disc: lin('#ffd27a') });
   LG.drain = 16; const UNDER = { low: .5, fog: [v3('#7d5f4c', .9), v3('#f0bd84', 1.1)], tint: [1.0, .98, 1.02], d: .0050, sun: v3('#ffd9a0', 2.2), dir: new THREE.Vector3(-.28, .80, .52).normalize(), sky: v3('#c9b49c', .80), bo: v3('#d39a66', .80), thru: v3('#ffc987', .3), sk: ['#ffdfa8', '#eebf88', '#b48a70', '#6f5a5c'].map(h => lin(h)) };
   Object.assign(LIT, { tube: air(UNDER), drain: air({ ...UNDER, fog: [v3('#5f7472', .9), v3('#d8d3a8', 1.1)], tint: [.96, 1.02, 1.04], sky: v3('#a9bdb4', .80), bo: v3('#b79a74', .75) }) });
-  LIT.alps = LIT.ridge;
+  LIT.alps = LIT.ridge; LIT.quay = LIT.harbor;
   for (const k in LIT) AIR[k] = [LIT[k].fog[0], LIT[k].fog[1], LIT[k].tint, LIT[k].d];
   let litN = null;
   const secAt = z => { for (const c of secs) if (z >= c.z0 && z < c.z1) return c; return null; };

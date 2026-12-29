@@ -1,7 +1,7 @@
 // Builds one section from its data, a little at a time: land, pieces standing on it, points to grab. Heights in the result are real metres from the section's own start.
-import { guide, between, rng, clamp } from './guide.mjs'; import { KITS } from './kits.mjs';
+import { guide, between, rng, clamp } from './guide.mjs'; import { KITS } from './kits.mjs'; import { moments } from './moments.mjs';
 export const HALF = 88, LAND = { step: 8, side: 16, wide: 256 }; // the height map: a sample every 8 m along, every 16 m across, out to 256 m to each side
-const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose'];
+const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose', 'tall'];
 export function* build(spec, seed = 1) {
   const g = guide(spec), long = g.n - 1, r = rng((spec.seed || 1) * 31 + seed), land = spec.land || {}, STEP = land.shape ? 4 : LAND.step, SIDE = land.shape ? 8 : LAND.side, nz = Math.ceil(long / STEP) + 1, nx = LAND.wide * 2 / SIDE + 1, map = new Float32Array(nz * nx);
   const base = z => between(g.y, z), wave = (x, z) => Math.sin(x * 0.031 + z * 0.017 + 1.3) * 0.5 + Math.sin(x * 0.013 - z * 0.029) * 0.35 + Math.sin(x * 0.07 + z * 0.053 + 2.1) * 0.15;
@@ -17,6 +17,7 @@ export function* build(spec, seed = 1) {
     pick(x, y, z) { c.picks.push({ x, y: spec.road ? y : base(z) + y, z, ph: r() * 6 }); } };
   if (spec.start !== null) { const q = spec.start || [0, 42, 34]; c.point({ x: q[0], y: q[1], z: q[2], start: true, ...(spec.startWire ? { on: 'wire', wire: [[-40, q[1] + 12], [q[0], q[1]], [40, q[1] + 12]], up: q[1] } : { on: 'pole' }) }); }
   for (const k of spec.pieces || []) { yield* KITS[k.kit](c, k); yield; }
+  if (spec.hard > 0) yield* moments(c, S, A, spec, long); // endless, the further the more
   if (!spec.road) {
   // on the outside of a bend the pieces of a wall or a roof would stand apart: they get as much longer as the way round is
   for (const s of S) if (!s.mover && (s.side || s.kind === 'cave' || s.kind === 'caveroof')) { const z = clamp(s.z, 3, long - 3), c = (between(g.h, z + 3) - between(g.h, z - 3)) / 6, k = 1 + Math.abs(c) * (s.side ? -Math.sign(c) * Math.sign(s.x) * (Math.abs(s.x) + s.hx) : s.hx); if (k > 1.001) { s.hz *= k; if (s.kind === 'caveroof') s.y += (Math.round(s.z / 16) % 2) * 0.12; } }

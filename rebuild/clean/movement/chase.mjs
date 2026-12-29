@@ -6,7 +6,7 @@ export function chase(m, start) {
   m.lookBack = (z, up = 13) => { if (start.look === false) return; LB.up = up; LB.t = CHASE.look; LB.z = z; m.say('lookBack'); };
   m.lookedBack = rdt => { LB.t -= rdt; if (LB.t <= 0) { LB.t = 0; return 1; } const a = clamp((CHASE.look - LB.t) / 0.18, 0, 1), b = clamp(LB.t / 0.3, 0, 1); return 1 - (1 - CHASE.slow) * Math.min(a, b); };
   m.chaseStep = dt => {
-    const s = AV.on ? AV.sec : W.at ? W.at(P.p.z) : null, c = s && s.chase; if (!c) return; const p = P.p;
+    const s = AV.on ? AV.sec : W.at ? W.at(P.p.z) : null, c = s && s.chase, T = s && s.topples && s.topples[0]; if (T && T.solo && T.on && !T.seen && T.tilt[0] > T.solo) { T.seen = true; m.lookBack(s.z0 + T.at[0].z, 15); } if (!c) return; const p = P.p;
     if (!AV.on) { if (done.has(s.id) || p.z < s.z0 + c.from || p.z > s.z0 + c.to - 200) return; done.add(s.id); AV.on = true; AV.sec = s; AV.z = s.z0 + c.front; AV.v = CHASE.v; AV.t = 0; m.say('avalanche'); if (done.size === 1) m.lookBack(AV.z); }
     AV.t += dt; const gap = p.z - AV.z, want = clamp(CHASE.v + (gap - CHASE.lead) * CHASE.k, CHASE.least, CHASE.most); AV.v += (want - AV.v) * (1 - Math.exp(-2.5 * dt)); AV.z += AV.v * dt; AV.lead = p.z - AV.z;
     if (AV.lead < CHASE.deadly && AV.z < s.z0 + c.to && p.y < s.y0 + c.line(p.z - s.z0) + CHASE.high) { m.die('BURIED'); return; }

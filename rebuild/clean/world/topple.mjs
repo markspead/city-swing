@@ -2,6 +2,7 @@
 // a row: [{ x, z, tall, thick, half, ... }], one behind the other the way he flies. tall 132 and thick 19.5: a slab of the art at size 1.5. tall 240: a whole mud tower
 const END = Math.PI / 2, reach = (a, b) => Math.asin(Math.min(0.99, Math.max(0.05, (b.z - a.z - (a.thick + b.thick) / 2) / a.tall)));
 const slow = q => Math.sqrt(q.tall / 88) * (q.slow || 1), lean = d => 0.05 * (Math.cosh(2.6 * d) - 1), when = a => Math.acosh(a / 0.05 + 1) / 2.6;
+export const lasts = q => when(END) * slow(q); // how long one takes to come all the way down
 export const starts = L => { const T = [0]; for (let i = 0; i < L.length - 1; i++) T.push(T[i] + when(reach(L[i], L[i + 1])) * slow(L[i])); return T; };
 export function tilts(L, T, t, out = []) { let b = null; const te = when(END); for (let i = L.length - 1; i >= 0; i--) { const q = L[i], d = (t - T[i]) / slow(q); let a = d <= 0 ? 0 : d >= te ? END - 0.04 * Math.abs(Math.sin((d - te) * 11)) * Math.exp(-(d - te) * 5) : lean(d); if (b !== null) { const n = L[i + 1], g = n.z - q.z; a = Math.min(a, b + Math.asin(Math.min(1, Math.max(0, (g * Math.cos(b) - (q.thick + n.thick) / 2) / q.tall)))); } b = a; out[i] = a; } return out; }
 // where a point of one is right now: along = metres the way they fall, from the middle of its foot; up = height

@@ -58,5 +58,5 @@ export const KITS = {
   *hang(c, k) { for (const p of k.at) c.point(p); yield; },
   *spools(c, k) { for (const [x, y, z] of k.at) c.pick(x, y, z); yield; },
   // rising wind: rings one after the other along a current. It sways from side to side and climbs by itself (climb), or with the land
-  *wind(c, k) { c.wind = { z: k.at, from: k.at - 22, to: k.to, x: k.x || 0, shift: k.shift || 0, sway: k.sway ?? 26, wave: k.wave || 205, up: k.up || 38, more: k.more || 0, climb: k.climb || 0, level: k.level }; for (let z = k.at, i = 0; z <= k.to && i < (k.rings || 99); z += k.gap || 163, i++) { const o = c.windAt(z); c.rings.push({ x: o.x, y: o.y, z, hit: false }); } yield; }
+  *wind(c, k) { c.wind = { z: k.at, from: k.at - 22, to: k.to, x: k.x || 0, shift: k.shift || 0, sway: k.sway ?? 26, wave: k.wave || 205, up: k.up || 38, more: k.more || 0, climb: k.climb || 0, level: k.level, kept: k.kept, path: k.path }; if (k.path) { for (const z of k.ringsAt) c.rings.push({ ...c.windAt(z), z, hit: false }); return; } for (let z = k.at, i = 0; z <= k.to && i < (k.rings || 99); z += k.gap || 163, i++) { const o = c.windAt(z); c.rings.push({ x: o.x, y: o.y, z, hit: false }); } yield; }
 };

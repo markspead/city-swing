@@ -868,7 +868,7 @@ const KITS = {
   *hang(c, k) { for (const p of k.at) c.point(p); yield; },
   *spools(c, k) { for (const [x, y, z] of k.at) c.pick(x, y, z); yield; },
   // rising wind: rings one after the other along a current. It sways from side to side and climbs by itself (climb), or with the land
-  *wind(c, k) { c.wind = { z: k.at, from: k.at - 22, to: k.to, x: k.x || 0, shift: k.shift || 0, sway: k.sway ?? 26, wave: k.wave || 205, up: k.up || 38, more: k.more || 0, climb: k.climb || 0, level: k.level }; for (let z = k.at, i = 0; z <= k.to && i < (k.rings || 99); z += k.gap || 163, i++) { const o = c.windAt(z); c.rings.push({ x: o.x, y: o.y, z, hit: false }); } yield; }
+  *wind(c, k) { c.wind = { z: k.at, from: k.at - 22, to: k.to, x: k.x || 0, shift: k.shift || 0, sway: k.sway ?? 26, wave: k.wave || 205, up: k.up || 38, more: k.more || 0, climb: k.climb || 0, level: k.level, kept: k.kept, path: k.path }; if (k.path) { for (const z of k.ringsAt) c.rings.push({ ...c.windAt(z), z, hit: false }); return; } for (let z = k.at, i = 0; z <= k.to && i < (k.rings || 99); z += k.gap || 163, i++) { const o = c.windAt(z); c.rings.push({ x: o.x, y: o.y, z, hit: false }); } yield; }
 };
 return { KITS }; })();
 /* clean/world/moments.mjs */ const $19 = (() => { const { clamp } = $15;
@@ -919,6 +919,8 @@ return { moments }; })();
   
 const HALF = 88, LAND = { step: 8, side: 16, wide: 256 }; // the height map: a sample every 8 m along, every 16 m across, out to 256 m to each side
 const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose', 'tall'];
+// a current laid by hand: [z, x, y], and a smooth line through them
+const laid = (L, z) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] < z) i++; const a = L[Math.max(0, i - 1)], b = L[i], c = L[i + 1], d = L[Math.min(L.length - 1, i + 2)], l = c[0] - b[0], t = Math.min(1, Math.max(0, (z - b[0]) / l)), at = k => { const m = (c[k] - a[k]) / Math.max(1, c[0] - a[0]) * l, n = (d[k] - b[k]) / Math.max(1, d[0] - b[0]) * l; return (2 * t ** 3 - 3 * t * t + 1) * b[k] + (t ** 3 - 2 * t * t + t) * m + (3 * t * t - 2 * t ** 3) * c[k] + (t ** 3 - t * t) * n; }; return { x: at(1), y: at(2) }; };
 function* build(spec, seed = 1) {
   const g = guide(spec), long = g.n - 1, r = rng((spec.seed || 1) * 31 + seed), land = spec.land || {}, STEP = land.shape ? 4 : LAND.step, SIDE = land.shape ? 8 : LAND.side, nz = Math.ceil(long / STEP) + 1, nx = LAND.wide * 2 / SIDE + 1, map = new Float32Array(nz * nx);
   const base = z => between(g.y, z), wave = (x, z) => Math.sin(x * 0.031 + z * 0.017 + 1.3) * 0.5 + Math.sin(x * 0.013 - z * 0.029) * 0.35 + Math.sin(x * 0.07 + z * 0.053 + 2.1) * 0.15;
@@ -928,7 +930,7 @@ function* build(spec, seed = 1) {
   const sunk = land.sunk || 0, ground = (x, z) => { const u = clamp(z / STEP, 0, nz - 1.0001), v = clamp((x + LAND.wide) / SIDE, 0, nx - 1.0001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = i * nx + j; return (map[q] * (1 - b) + map[q + 1] * b) * (1 - a) + (map[q + nx] * (1 - b) + map[q + nx + 1] * b) * a; }, under = sunk ? (x, z) => ground(x, z) - sunk : ground; // under rock that has a box of its own the land ends lower: his feet are on the box
   if (spec.dress) { spec = { ...spec, show: (spec.show || []).concat(spec.dress(ground, rng(5))) }; yield; } // plants and cliff faces, laid on that land
   const S = [], A = [], D = [], c = { r, n: 0, wheels: [], base, deco(p) { const b = c.ground(p.x, clamp(p.z, 0, long)); D.push({ x: p.x, z: p.z, y: b + p.y0 + p.h / 2, hx: p.w / 2, hy: p.h / 2, hz: p.d / 2, kind: p.kind, tone: p.tone, deco: 1 }); if (p.top) { const [kind, w, h] = p.top, e = p.w * w; D.push({ x: p.x, z: p.z, y: b + p.y0 + p.h + h / 2, hx: e / 2, hy: h / 2, hz: e / 2, kind, tone: p.tone, deco: 1 }); } }, ground, rings: [], wind: null, picks: [],
-    windAt: z => { const w = c.wind, q = Math.max(0, z - w.z), e = Math.min(1, q / 120); return { x: w.x + w.shift * e * e * (3 - 2 * e) + w.sway * Math.sin(q * Math.PI / w.wave) * Math.min(1, q / 90), y: (w.level ?? base(z)) + w.up + w.more * e + Math.max(-20, z - w.z) * w.climb + 7 * Math.sin(q * Math.PI / 165) }; },
+    windAt: z => { const w = c.wind; if (w.path) return laid(w.path, z); const q = Math.max(0, z - w.z), e = Math.min(1, q / 120); return { x: w.x + w.shift * e * e * (3 - 2 * e) + w.sway * Math.sin(q * Math.PI / w.wave) * Math.min(1, q / 90), y: (w.level ?? base(z)) + w.up + w.more * e + Math.max(-20, z - w.z) * w.climb + 7 * Math.sin(q * Math.PI / 165) }; },
     box(p) { if (p.hx) { const s = { x: p.x, y: p.y, z: p.z, hx: p.hx, hy: p.hy, hz: p.hz, side: p.side || 0, kind: p.kind || 'block', tone: p.tone || 0, t: 0, anc: [], sec: null }; for (const f of FLAGS) if (p[f]) s[f] = p[f]; S.push(s); return s; } const b = p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); const s = { x: p.x, z: p.z, y: b + (p.y0 || 0) + p.h / 2, hx: p.w / 2, hy: p.h / 2, hz: p.d / 2, side: p.side || 0, kind: p.kind || 'block', tone: p.tone || 0, t: 0, anc: [], sec: null }; for (const f of FLAGS) if (p[f]) s[f] = p[f]; S.push(s); return s; },
     point(p) { const b = spec.road ? 0 : p.level !== undefined ? p.level : base(clamp(p.z, 0, long)); A.push({ x: p.x, y: b + p.y, z: p.z, on: p.on || 'pole', foot: p.foot !== undefined ? b + p.foot : null, up: p.up !== undefined ? b + p.up : b + p.y + 2, start: !!p.start, mast: p.mast || undefined, wire: p.wire || null, owner: null, of: p.owner || null, ...(p.when !== undefined ? { when: p.when, gone: true } : null) }); },
     pick(x, y, z) { c.picks.push({ x, y: spec.road ? y : base(z) + y, z, ph: r() * 6 }); } };
@@ -944,7 +946,7 @@ function* build(spec, seed = 1) {
   yield; for (const s of S) if (s.roof && !s.mover && !s.set && S.some(t => t !== s && !t.mover && Math.abs(t.y - t.hy - s.y - s.hy) < 1.5 && Math.abs(t.x - s.x) < t.hx && Math.abs(t.z - s.z) < t.hz && t.hx > s.hx * 0.6)) delete s.roof;
   }
   // nothing stands in the wind's way, and no post stands inside a building
-  if (c.wind) for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (s.side || s.kind === 'caveroof' || s.z + s.hz < c.wind.from || s.z - s.hz > c.wind.to) continue; let bad = false; for (let z = s.z - s.hz; z <= s.z + s.hz && !bad; z += 6) { const o = c.windAt(z); bad = Math.abs(o.x - s.x) < s.hx + 17 && o.y < s.y + s.hy + 15 && o.y > s.y - s.hy - 15; } if (bad) S.splice(i, 1); }
+  if (c.wind && !c.wind.kept) for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (s.side || s.kind === 'caveroof' || s.z + s.hz < c.wind.from || s.z - s.hz > c.wind.to) continue; let bad = false; for (let z = s.z - s.hz; z <= s.z + s.hz && !bad; z += 6) { const o = c.windAt(z); bad = Math.abs(o.x - s.x) < s.hx + 17 && o.y < s.y + s.hy + 15 && o.y > s.y - s.hy - 15; } if (bad) S.splice(i, 1); }
   yield; if (!spec.exact) { for (let i = A.length - 1; i >= 0; i--) { const a = A[i]; for (const s of S) if (s.kind !== 'tooth' && Math.abs(a.x - s.x) < s.hx + 1 && Math.abs(a.z - s.z) < s.hz + 1 && Math.abs(a.y - s.y) < s.hy + (a.on === 'under' ? 0 : 3)) { if (a.start) { S.splice(S.indexOf(s), 1); break; } A.splice(i, 1); break; } } }
   for (const a of A) if (a.of) { const s = S.find(q => Math.abs(q.x - a.of[0]) < 0.01 && Math.abs(q.z - a.of[1]) < 0.01); if (s) { a.owner = s; s.anc.push(a); } }
   if (spec.bare) { A.length = c.picks.length = c.rings.length = 0; c.wind = null; for (const q of S) q.anc = []; } // past a goal: only to look at
@@ -1509,7 +1511,7 @@ const F = { flip: 1 };
 const ROWS = {
   city: ['district', 'plunge', ['plunge', 'line'], ['plunge', 'fast', F], ['plunge', 'bounce'], 'drain', 'tunnel', ['drain', 'serpent'], ['tunnel', 'needles', F], ['tunnel', 'lifts', { kind: 'train' }], 'rooftops', 'cliff', ['rooftops', 'crumble', F], ['rooftops', 'high'], ['rooftops', 'split', F]],
   canyon: ['canyon', ['canyon', 'slalom', F], ['canyon', 'wide'], ['canyon', 'fast', F], ['canyon', 'split'], 'gorge', ['gorge', 'floors', F], ['gorge', 'line'], ['gorge', 'drop', F], ['gorge', 'wind'], 'arches', ['arches', 'gates', F], ['arches', 'taller'], ['arches', 'low', F], ['arches', 'islands']],
-  mountains: ['alps', ['ridge', 'climb', F], ['ridge', 'thread'], ['ridge', 'sides', F], ['ridge', 'hills'], 'slope', ['slope', 'fast', F], ['slope', 'slalom'], ['slope', 'bounce', F], ['slope', 'drop', { by: 230, skill: 'glide' }], 'cable', ['cable', 'cranes', F], ['cable', 'wide'], ['cable', 'wind', F], ['cable', 'trail']],
+  mountains: ['horn', ['ridge', 'climb', F], ['ridge', 'thread'], ['ridge', 'sides', F], ['ridge', 'hills'], 'slope', ['slope', 'fast', F], ['slope', 'slalom'], ['slope', 'bounce', F], ['slope', 'drop', { by: 230, skill: 'glide' }], 'cable', ['cable', 'cranes', F], ['cable', 'wide'], ['cable', 'wind', F], ['cable', 'trail']],
   jungle: ['treetops', ['treetops', 'bounce', F], ['treetops', 'needles'], ['treetops', 'high', { flip: 1, kind: 'wood' }], ['treetops', 'trail'], 'river', ['river', 'serpent', F], ['river', 'islands'], ['river', 'wide', F], ['river', 'drop'], 'temple', ['temple', 'line', F], ['temple', 'sliders'], ['temple', 'crumble', F], ['temple', 'split']],
   ice: ['halls', ['halls', 'slalom', F], ['halls', 'lifts'], ['halls', 'fast', F], ['halls', 'needles'], 'stream', ['stream', 'drop', { flip: 1, by: 130 }], ['stream', 'line'], ['stream', 'serpent', F], ['stream', 'islands'], 'shaft', ['shaft', 'wind', F], ['shaft', 'climb'], ['shaft', 'cranes', F], ['shaft', 'lifts']],
   shipyard: ['docks', ['docks', 'cranes', { flip: 1, gap: 84 }], ['docks', 'gates'], ['docks', 'fast', F], ['docks', 'sides'], 'stacks', ['stacks', 'line', F], ['stacks', 'taller'], ['stacks', 'sliders', F], ['stacks', 'islands'], 'harbor', ['harbor', 'islands', F], ['harbor', 'wide'], ['harbor', 'lifts', F], ['harbor', 'trail']],
@@ -1598,85 +1600,95 @@ const MOUNTAINS = {
     pieces: [{ kit: 'wires', from: 26, to: 970, gap: 44, h: [42, 54], wide: 84 }, { kit: 'movers', from: 150, to: 900, gap: 150, move: 'slide', kind: 'load', w: 14, h: 9, d: 11, y: [30, 36], x: [-34, 34], by: 24, rate: 0.6 }, { kit: 'blocks', from: 128, to: 900, gap: 100, n: [1, 2], w: [14, 26], d: [16, 28], h: [16, 36], room: 60, kind: 'rock' }, pines(0, 980), { kit: 'spools', at: [[0, 24, 260], [20, 24, 560], [-20, 26, 780]] }] }
 };
 return { MOUNTAINS }; })();
-/* clean/areas/alps.mjs */ const $36 = (() => { 
-// Mountains 1, laid by hand around how he flies. Everything that stands here has a job on the way; the list of moments comes first and the pieces follow it.
-// One peak, the Horn, stands 330 m over him from the first second. He goes up its side, along a crest with nothing left or right of it, and dives off the end.
-//   0 to 130     the shelf: under the icicles of an arch, the Horn behind it
-//   130 to 330   the gap: nothing under him but cloud. A tower stands in the middle: left of it, right of it, or along the long wall. All ways meet in a slit 22 m wide, with a red beam across it. Low and through the slit, or high over it
-//   330 to 490   the chimney: a cleft between the Horn and its shoulder. A rib from the right, then a slab from the left: over it or under it. Or up on the shoulder and along its top
-//   490 to 690   the climb: three rings of rising wind, squeezed between the Horn's rib and a tower. Whoever misses them goes from arm to arm, over three steps in the rock
-//   690 to 890   the crest: 38 m wide, 300 m of air on both sides. A ring stands on it: through it, or round it over nothing. At its end a red wave of snow
-//   890 to 1160  the dive: 230 m down, left of one tower, right of the next
-//   1160 to 1290 the split: a second mountain, split from top to bottom, 35 m wide, boulders jammed in it one above the other. Whoever dives to the bottom is the fastest: past two slabs and a red beam. Higher up it's boulder over boulder, with icicles to smash
-//   1290 to 1390 the lower shelf: out into the light, between two needles that lean over the way, and the gate
-// x is to the left, z ahead, heights are from the shelf he starts on.
-const FLOOR = -110;
-// rock with a flat top: [x from, x to, z from, z to, top, size of its faces]. These are the edges of the snow; the rock you can touch stands 6.8 m (times the size) further out
+/* clean/areas/horn.mjs */ const $36 = (() => { 
+// Mountains 1, laid by hand as one ride: in low between the rocks, up the side of the Horn on the wind, along its crest, down the other side on skis with the avalanche behind him, and off the ridge.
+// What City 1 does all the time, and what every stretch here is measured by (tests/moments.mjs): something to take hold of in most moments he is in the air, a floor that rushes by close under him, never half a second with nothing around him.
+//   0 to 160      the shelf: off the first rope and under an arch, icicles in its left half
+//   160 to 316    the drop: the floor falls away 40 m, which makes him fast. A tower stands in the middle, a lane 42 m wide on each side of it: the left one has a needle that leans in, the right one a rock that hangs low
+//   316 to 470    the cleft: two halves 54 m wide, the second 28 m further right, so there's one bend to throw himself round. In the first a rock hangs from the left wall, over it or under it. In the second one too, and under that one lies a red log with the speed-up right behind it: break through, or hop over the rock
+//   470 to 900    the climb: the wind takes hold of him where the cleft lets him out, low, where the quick ones come. Five rings up the side of the Horn, a rock stair of 28 m steps close under him the whole way. Whoever falls out has the wall on the right, a tower on the left, and the next ring in front of him
+//   900 to 1010   the crest: 130 m of air on both sides, and the ring in the rock: the wind levels out, carries him right through it and out over the snow
+//   1016 to 1500  the wind lets go of him over the snow: a needle, the slope drops away, a log beside a needle, and then the avalanche breaks loose behind him, a needle more and a gap to jump
+//   1564 to 1896  the chase: a tower in the middle, left is open, right is short and shut with ice; a log right across; a slit
+//   1896 to 2166  off the big jump, 270 m through the air to the gate on the next peak
+// x is to the left, z ahead, heights are from the shelf he starts on. On the snow they're from the snow.
+const SNOW = 1016, TOP = 204; // where the ski run begins, and how high
+const knots = [[0, -0.02], [120, -0.06], [215, -0.42], [240, -0.44], [410, -0.44], [446, -0.02], [488, -0.02], [489, -0.29], [547, -0.29], [548, -0.18], [564, -0.35], [610, -0.44], [774, -0.44], [816, -0.02], [2000, 0]];
+const LONG = 2380, EDGE = SNOW + 880, HALF = 46, CRACK = [SNOW + 488, SNOW + 548];
+const JUMPS = [['mt_kicker', SNOW + 471, 0], ['mt_bigjump', EDGE - 40, 0]], WAVES = [[SNOW + 230, SNOW + 400], [SNOW + 580, SNOW + 780]];
+const H = []; for (let z = 0; z <= LONG; z++) { if (z <= SNOW) { H.push(z < 1010 ? 0 : TOP); continue; } let k = 0; const u = z - SNOW; while (knots[k + 1][0] < u) k++; const [a, s] = knots[k], [b, e] = knots[k + 1]; H.push(H[z - 1] + s + (e - s) * (u - a) / (b - a) + (WAVES.some(([a, b]) => z > a && z < b) ? 0.09 * Math.sin(z / 19) : 0)); }
+const MID = Array.from({ length: Math.ceil(LONG / 40) + 1 }, (_, i) => i * 40 < SNOW + 60 ? 0 : Math.round(25 * Math.sin((i - 27) * 0.42) * Math.min(1, Math.max(0, (EDGE - 60 - i * 40) / 160))));
+const mid = z => { const u = Math.min(Math.max(z / 40, 0), MID.length - 1.001), i = Math.floor(u), f = u - i; return MID[i] + (MID[i + 1] - MID[i]) * f * f * (3 - 2 * f); }, h = z => H[Math.min(LONG, Math.max(0, Math.round(z)))];
+const RIDGE = h(EDGE), FLOOR = RIDGE - 150, NEXT = RIDGE - 60;
+// rock with a flat top: [x from, x to, z from, z to, top, size of its faces, can be climbed]. These are the edges of the snow; the rock he can touch stands 6.8 m (times the size) further out
+const OUT = 6.8, STEP = 28, stair = k => [-52, 60, 500 + k * 46, 558 + k * 46, -30 + k * STEP, 1, 1];
 const ROCK = [
-  [-256, 256, -40, 120, 0, 1],       // the shelf
-  [-96, -64, 156, 296, 66, 1],       // the long wall
-  [-40, 48, 284, 300, -20, 1],       // the foot of the slit
-  [24, 96, 340, 480, 72, 1],         // the shoulder
-  [-128, -24, 344, 680, 250, 2],     // the Horn
-  [-112, -56, 400, 600, 330, 2],     // and its head
-  [-32, -8, 396, 404, 88, 1],        // the chimney: a rib from the right wall
-  [-32, 256, 588, 660, 56, 2],       // the climb: three steps right across, each higher than the last
-  [-32, 256, 660, 720, 104, 2],
-  [-256, 256, 720, 752, 150, 2],
-  [-32, -8, 552, 560, 176, 1],        // a rib he has to swing round
-  [0, 8, 760, 924, 190, 2],        // the crest
-  [-120, -31, 1190, 1282, 250, 2],   // the second mountain, split from top to bottom
-  [31, 96, 1190, 1282, 250, 2],
-  [-256, -120, 1206, 1282, 120, 2],  // its shoulders
-  [96, 176, 1200, 1282, 160, 2],
-  [176, 256, 1214, 1282, 60, 2],
-  [-256, 256, 1304, 1500, -45, 2],   // the lower shelf
+  [-256, 256, -40, 150, 0, 1, 1],      // the shelf
+  [-256, 256, 150, 562, -40, 1, 1],    // the floor of the drop and the cleft
+  [73, 256, 189, 322, 78, 2, 0], [-256, -73, 189, 322, 90, 2, 0], // the walls of the drop
+  [55, 256, 329, 392, 96, 2, 0], [-256, -27, 329, 385, 104, 2, 0], // the cleft, first half
+  [27, 256, 399, 455, 96, 2, 0], [-256, -55, 385, 463, 104, 2, 0], // second half
+  [-200, -52, 484, 872, 330, 2, 0],    // the Horn
+  [-160, -70, 540, 780, 420, 2, 0],    // and its head
+  [58, 256, 484, 660, 118, 2, 0], [58, 256, 660, 868, 236, 2, 0], // the shoulder on the left
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map(stair),
+  [-52, 60, 868, 912, 192, 1, 1], [-22, 22, 912, 1009.5, 204, 1, 1],     // the crest
+  [-256, 256, EDGE + 250, LONG + 60, NEXT, 2, 0], // the next peak
 ];
-const OUT = 6.8, FACES = ['mt_face_a', 'mt_face_b', 'mt_face_a', 'mt_face_c', 'mt_face_b'], LIPS = ['mt_lip_a', 'mt_lip_b', 'mt_lip_a'];
-const shape = (x, z) => { let y = FLOOR; for (const [a, b, c, d, t] of ROCK) if (x >= a && x <= b && z >= c && z <= d && t > y) y = t; return y; };
-// low steps are climbed when he runs into them, high walls are walls
-const solid = ([a, b, c, d, t, s]) => { const o = OUT * s; return { x: (a + b) / 2, z: (c + d) / 2, y: (t + FLOOR - 20) / 2, hx: (b - a) / 2 + o, hz: (d - c) / 2 + o, hy: (t - FLOOR + 20) / 2, open: 1, roof: 1, cliff: CLIMB.has(t) ? 1 : 0, kind: 'rock', own: 1 }; };
-const CLIMB = new Set([0, 56, 104, 150, 190, -20, -45]);
+const FACES = ['mt_face_a', 'mt_face_b', 'mt_face_a', 'mt_face_c', 'mt_face_b'], LIPS = ['mt_lip_a', 'mt_lip_b', 'mt_lip_a'];
+const rock = (x, z) => { let y = z > 900 && z < 1012 ? 64 : FLOOR; for (const [a, b, c, d, t] of ROCK) if (x >= a && x <= b && z >= c && z <= d && t > y) y = t; return y; };
+const shape = (x, z) => { if (z < SNOW - 6 || z > EDGE) return rock(x, z); const d = Math.abs(x - mid(z)); if (z > CRACK[0] && z < CRACK[1]) return h(z) - 95; const e = Math.max(0, d - HALF), up = Math.min(1, Math.max(0, (z - SNOW - 20) / 280)); return h(Math.max(z, SNOW)) - (1 - up) * Math.min(40, e * 0.5) + up * Math.min(64, e * e * 0.021 + e * 0.35) + (d > 96 ? 9 * Math.sin(x * 0.05 + z * 0.021) : 0); };
+const solid = ([a, b, c, d, t, s, up]) => { const o = OUT * s, y0 = Math.max(FLOOR, t - 420) - 20; return { x: (a + b) / 2, z: (c + d) / 2, y: (t + y0) / 2, hx: (b - a) / 2 + o, hz: (d - c) / 2 + o, hy: (t - y0) / 2, open: 1, roof: 1, cliff: up ? 1 : 0, kind: 'rock', own: 1 }; };
 // the pieces of paper rock along every edge, only where one can see them
 function dress(ground, r) {
-  const mid = q => (q[0] + q[1]) / 2 + (q[1] - q[0]) / 2 * Math.sign(q[0] + q[1]), P = [], put = (n, x, y, z, k, t) => P.push([n, x, y - ground(x, z), z, k, t]), inside = (x, y, z, me) => ROCK.some(q => q !== me && x > q[0] - 3 && x < q[1] + 3 && z > q[2] - 3 && z < q[3] + 3 && q[4] > y);
-  for (const q of ROCK) { const [a, b, c, d, t, s] = q, far = b - a > 300 ? 130 : 1e9; for (const [ax, az, bx, bz, ox, oz] of [[a, c, b, c, 0, -1], [b, c, b, d, 1, 0], [a, d, a, c, -1, 0]]) { // (the back of a rock is never seen: he only ever flies away from it)
-    if (far < 1e9 && ox || ox * mid(q) > 100) continue; const l = Math.hypot(bx - ax, bz - az) + 9 * s, L = Math.min(l, 2 * far) , turn = Math.atan2(-ox, -oz), mx = (ax + bx) / 2, mz = (az + bz) / 2, ux = Math.abs(oz), uz = Math.abs(ox);
+  const side = q => (q[0] + q[1]) / 2 + (q[1] - q[0]) / 2 * Math.sign(q[0] + q[1]), P = [], put = (n, x, y, z, k, t) => P.push([n, x, y - ground(x, z), z, k, t]), inside = (x, y, z, me) => ROCK.some(q => q !== me && x > q[0] - 3 && x < q[1] + 3 && z > q[2] - 3 && z < q[3] + 3 && q[4] > y);
+  for (const q of ROCK) { const [a, b, c, d, t, s] = q, deep = Math.max(FLOOR - 29 * s, t - (t > 200 ? 420 : 175)); for (const [ax, az, bx, bz, ox, oz] of [[a, c, b, c, 0, -1], [b, c, b, d, 1, 0], [a, d, a, c, -1, 0]]) { // (the back of a rock is never seen: he only ever flies away from it)
+    if (ox && Math.abs(ax) > 200 || ox * side(q) > 100) continue; const l = Math.hypot(bx - ax, bz - az) + 9 * s, wide = ox === 0 && l > 180, L = wide ? 200 : l, turn = Math.atan2(-ox, -oz), mx = wide ? Math.sign(ax + bx) * (Math.min(Math.abs(ax), Math.abs(bx)) + 96) * (ax + bx ? 1 : 0) : (ax + bx) / 2, mz = (az + bz) / 2, ux = Math.abs(oz), uz = Math.abs(ox);
     // near the edge the pieces are small and close, further down, where he only looks past, twice the size with their fronts in the same plane
-    const row = (k, y, h, off, names) => { const n = Math.max(1, Math.ceil((L - 1) / (23.5 * k))); for (let i = 0; i < n; i++) { const u = L * ((i + 0.5) / n - 0.5), X = mx + ux * u + ox * off, Z = mz + uz * u + oz * off; if (!inside(X, y + h - 1, Z, q)) put(names[Math.floor(r() * names.length)], X, y, Z, k, turn); } };
-    row(s, t + 0.25 - 4.95 * s, 5 * s, 3.6 * s, LIPS); let y = t - 34.9 * s; for (let j = 0; j < (s > 1 ? 99 : 2) && y > FLOOR - 29 * s; j++, y -= 30 * s) row(s, y, 30 * s, 4.4 * s, FACES); if (s === 1) for (y -= 30; y > FLOOR - 58; y -= 60) row(2, y, 60, 1.8, FACES); } }
-  const green = [['mt_grass', 5, 4], ['mt_scrub', 3, 5], ['mt_rocks', 2, 6], ['mt_flower', 4, 3], ['mt_grass', 6, 4], ['mt_dwarf', 2, 7]];
-  for (const [a, b, c, d, t, s] of ROCK) { if (s > 1) continue; const A = Math.max(a, -90) - 3, B = Math.min(b, 90) + 3, n = Math.min(26, Math.ceil((B - A) * (d - c) / 420)); for (let k = 0; k < n; k++) { const x = A + r() * (B - A), z = c - 3 + r() * (d - c + 6), [name, m, w] = green[Math.floor(r() * green.length)]; for (let i = 0; i < m; i++) { const X = x + (r() - 0.5) * 2 * w, Z = z + (r() - 0.5) * 2 * w; if (X > A && X < B && Z > c - 3 && Z < d + 3 && Math.abs(shape(X, Z) - t) < 1) P.push([name, X, -0.1, Z, 0.8 + r() * 0.5, r() * 6.28]); } } }
-  return P.concat(SHOW.map(([n, x, y, z, k, t]) => [n, x, y - ground(x, z), z, k, t || 0]));
+    const row = (k, y, hh, off, names) => { const n = Math.max(1, Math.ceil((L - 1) / (23.5 * k))); for (let i = 0; i < n; i++) { const u = L * ((i + 0.5) / n - 0.5), X = mx + ux * u + ox * off, Z = mz + uz * u + oz * off; if (!inside(X, y + hh - 1, Z, q)) put(names[Math.floor(r() * names.length)], X, y, Z, k, turn); } };
+    row(s, t + 0.25 - 4.95 * s, 5 * s, 3.6 * s, LIPS); let y = t - 34.9 * s; for (let j = 0; j < (s > 1 ? 99 : 2) && y > deep; j++, y -= 30 * s) row(s, y, 30 * s, 4.4 * s, FACES); if (s === 1) for (y -= 30; y > deep; y -= 60) row(2, y, 60, 1.8, FACES); } }
+  const green = [['mt_grass', 5, 4], ['mt_scrub', 3, 5], ['mt_rocks', 2, 6], ['mt_flower', 4, 3], ['mt_grass', 6, 4], ['mt_dwarf', 2, 7], ['mt_rocks', 3, 5]];
+  for (const [a, b, c, d, t, s] of ROCK) { if (s > 1 || t > 200) continue; const A = Math.max(a, -90) - 3, B = Math.min(b, 90) + 3, n = Math.min(34, Math.ceil((B - A) * (d - c) / 420)); if (B - A < 10) continue; for (let k = 0; k < n; k++) { const x = A + r() * (B - A), z = c - 3 + r() * (d - c + 6), [name, m, w] = green[Math.floor(r() * green.length)]; for (let i = 0; i < m; i++) { const X = x + (r() - 0.5) * 2 * w, Z = z + (r() - 0.5) * 2 * w; if (X > A && X < B && Z > c - 3 && Z < d + 3 && Math.abs(rock(X, Z) - t) < 1) P.push([name, X, -0.1, Z, 0.8 + r() * 0.5, r() * 6.28]); } } }
+  // the ski run: the wall he flies off, poles along the way, trees and tops beside it
+  const lay = (n, x, z, k = 1, t = 0, y = 0) => P.push([n, x, y, z, k, t]);
+  for (const [z, x0, y, far] of [[SNOW - 2, 0, TOP, 1], [CRACK[1] + 4, mid(CRACK[1]), h(CRACK[1] + 4), 0]]) { for (let i = -2; i <= 2; i++) put(LIPS[(i + 6) % 3], x0 + i * 23.5, y - 4.7, z - 3.6, 1, 0); if (!far) for (let i = -4; i <= 4; i++) for (let j = 0; j < 3; j++) put(FACES[(i + j + 9) % 3], x0 + i * 23.5, y - 34.7 - 30 * j, z - 4.4, 1, 0); else for (let i = -4; i <= 4; i++) for (let j = 0; j < 4; j++) put(FACES[(i + j + 9) % 3], x0 + i * 47, y - 64 - 60 * j - Math.min(40, Math.max(0, Math.abs(i) * 47 - 70) * 0.5), z - 6, 2, 0); }
+  const crack = z => z > CRACK[0] - 30 && z < CRACK[1] + 20;
+  for (let z = SNOW + 30; z < EDGE - 90; z += 46) if (!crack(z)) for (const s of [-1, 1]) lay(s > 0 ? 'mt_poles' : 'mt_poles_b', mid(z) + s * (HALF + 3), z, 1.3, s > 0 ? 0 : Math.PI);
+  for (let z = SNOW + 40, i = 0; z < EDGE - 20; z += 31, i++) { if (crack(z)) continue; const s = i % 2 ? 1 : -1, x = mid(z) + s * (HALF + 22 + r() * 26); lay(i % 3 ? 'mt_deadtree' : 'mt_summit', x, z, i % 3 ? 1 + r() * 0.7 : 0.8 + r() * 0.5, r() * 6.28, -0.5); for (let k = 0; k < 3; k++) lay(['mt_rocks', 'mt_dwarf', 'mt_rocks'][k], mid(z) - s * (HALF + 8 + r() * 30), z + r() * 22, 0.9 + r() * 0.6, r() * 6.28, -0.1); }
+  for (let i = 0; i < 34; i++) { const s = i % 2 ? -1 : 1, z = 40 + (i >> 1) * 130, y = z < 480 ? -110 : z < SNOW ? -60 : Math.max(FLOOR, h(z) - 40); put('mt_peaks', s * (244 + 12 * Math.sin(i * 2.3)), y, z, 1.9 + 0.6 * Math.sin(i * 1.7), s * 1.57); }
+  for (const [x, y, z, k, t] of [[-112, 418, 610, 3, 0.3], [-108, 418, 700, 2.4, 1.4], [-90, 328, 830, 1.8, 2.2], [-100, 328, 520, 1.6, 0.9], [96, 76, 250, 1.5, 0.8], [-110, 88, 270, 1.7, 2.1], [-86, 102, 360, 1.4, 0.2], [92, 94, 420, 1.6, 1.1], [80, NEXT - 2, EDGE + 420, 2.4, 0.5], [-90, NEXT - 2, EDGE + 440, 3, 1.9]]) put('mt_summit', x, y, z, k, t);
+  return P;
 }
-const SHOW = [...Array.from({ length: 24 }, (_, i) => ['mt_peaks', (i % 2 ? -1 : 1) * (246 + 14 * Math.sin(i * 2.3)), FLOOR - 4, 40 + (i >> 1) * 128, 1.9 + 0.5 * Math.sin(i * 1.7), (i % 2 ? -1 : 1) * 1.57]), ['mt_summit', -84, 330, 470, 3, 0.3], ['mt_summit', -84, 330, 540, 2.2, 1.4], ['mt_summit', -78, 248, 1240, 2, 0.8], ['mt_summit', 64, 248, 1240, 1.5, 2.1], ['mt_summit', -190, 118, 1246, 2.2, 0.2], ['mt_summit', 136, 158, 1244, 1.6, 1.1]];
-const wire = (x, y, z, l, r) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[l[0], l[1]], [x, y + 1], [r[0], r[1]]] }), arm = (x, y, z, o) => ({ on: 'arm', x, y, z, owner: o });
-// a tower from the clouds up: 60 m a story, every second one turned round so its ledges and arms change sides
-const tower = (x, z, n, first = 0) => Array.from({ length: n + 2 }, (_, i) => [i === 0 ? 'mt_tower_foot' : i === n + 1 ? 'mt_tower_top' : i % 2 ? 'mt_tower_mid_a' : 'mt_tower_mid_b', x, FLOOR + i * 60, z, (first + (i >> 1)) % 2 * 2, 1]);
-const ALPS = {
-  area: 'mountains', art: 'alps', name: 'The Horn', long: 1500, wide: 128, sets: ['ground', 'peak'], ways: [0, 1, 2].map(() => Array.from({ length: 39 }, (_, i) => Math.round(9 * Math.sin(i * 1.3)))), heights: [[0, 0], [1500, 0]], exit: -45, land: { shape, sunk: 2.5, floor: FLOOR }, dress, start: [0, 42, 34], goal: [0, 1392], climb: [[330, 20], [480, 62], [560, 92], [640, 122], [700, 165], [745, 165], [880, 200]], skill: 'dash', medals: [18.5, 22, 32],
+const arm = (x, y, z, o) => ({ on: 'arm', x, y, z, owner: o }), wire = (x, y, z, l, r) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[l[0], l[1]], [x, y + 1], [r[0], r[1]]] });
+// a tower: 60 m a story, every second one turned round so its ledges and arms change sides
+const tower = (x, z, n, y0, first = 0) => Array.from({ length: n + 2 }, (_, i) => [i === 0 ? 'mt_tower_foot' : i === n + 1 ? 'mt_tower_top' : i % 2 ? 'mt_tower_mid_a' : 'mt_tower_mid_b', x, y0 + i * 60, z, (first + (i >> 1)) % 2 * 2, 1]);
+const at = (n, dx, y, z, t = 0, s = 1) => [n, Math.round(mid(z) + dx), y, z, t, s], slit = (dx, z, gap) => [at('mt_fin', dx + gap / 2, -6, z), at('mt_fin', dx - gap / 2, -6, z, 2)];
+const HORN = {
+  area: 'mountains', art: 'alps', name: 'The Horn', long: LONG, wide: 128, sets: ['ground', 'peak', 'avalanche'], ways: [0, 1, 2].map(() => MID), height: H, exit: NEXT, land: { shape, sunk: 2.5, floor: FLOOR }, dress, start: [0, 42, 34], goal: [0, EDGE + 270], skill: 'dash',
+  climb: [[482, -14], [850, 190], [900, 200], [1000, 206]],
+  ski: { mid: MID, soft: 60, runs: [{ from: SNOW + 0.5, to: CRACK[0], half: HALF }, { from: CRACK[1], to: EDGE, half: HALF }], ramps: JUMPS.map(([n, z, dx]) => [n === 'mt_kicker' ? [0, 0.1, 0.35, 0.95, 1.7, 2.6, 3.75, 5.1, 6.7, 8.5, 9.9] : [1.7, 1.7, 1.7, 1.7, 1.9, 2.8, 4, 5.4, 7, 8.8, 10.8, 13, 15.5, 18.2, 21.2, 24.4, 26], Math.round(mid(z) + dx), z, n === 'mt_kicker' ? 24 : 30, n === 'mt_kicker' ? 34 : 80, n === 'mt_kicker' ? 0.62 : 0.9]) },
+  chase: { from: SNOW + 300, front: SNOW + 226, to: EDGE + 40, mid: MID, half: 66, line: h, edge: EDGE },
+  show: JUMPS.map(([n, z, dx]) => [n, Math.round(mid(z) + dx), -0.3, z, 1, 0]), rush: [-14, -22, 452],
   pieces: [
     { kit: 'put', at: ROCK.map(solid) },
     { kit: 'set', at: [
-      ['mt_vault', 2, 0, 104, 0, 1], ['mt_curtain', 2, 23, 104, 0, 1],
-      ...tower(-2, 206, 2),
-      ['mt_fin', 15, -20, 292, 0, 1], ['mt_fin', -7, -20, 292, 2, 1], ['mt_beam', 4, 22, 290, 0, 0.6],
-      ['mt_overhang', 17, 58, 452, 0, 0.75], ['mt_mast', 62, 72, 346, 0, 1.3],
-      ...tower(70, 536, 4), ['mt_mast', 40, 56, 610, 0, 1.9], ['mt_mast', -6, 104, 672, 0, 1.6], ['mt_mast', 34, 150, 726, 0, 1.4],
-      ['mt_mast', -10, 190, 766, 0, 1.3], ['mt_eye', 4, 190, 832, 0, 1], ['mt_cornice', 4, 190, 924, 0, 1.2],
-      ...tower(66, 846, 4, 1), ...tower(-58, 886, 4),
-      ...tower(14, 1030, 3, 1), ...tower(-12, 1128, 2),
-      ['mt_overhang', 18, 4, 1206, 0, 0.46], ['mt_beam', 0, -18, 1224, 0, 0.84], ['mt_overhang', -18, -34, 1262, 2, 0.46], 
-      ['mt_overhang', 20, 44, 1246, 0, 1], ['mt_curtain', 0, 62, 1244, 0, 1.4], ['mt_overhang', -20, 106, 1212, 2, 1], ['mt_overhang', 20, 152, 1250, 0, 1], ['mt_beam', 0, 176, 1230, 0, 0.84], ['mt_overhang', -20, 198, 1214, 2, 1], // boulders jammed in the split, one above the other with 30 m between them
-      ['mt_needle_a', -34, -45, 1346, 0, 1], ['mt_needle_a', 34, -45, 1362, 2, 1] ] },
-    { kit: 'pins', at: [
-      wire(3, 66, 346, [22, 72], [-12, 80]), wire(4, 98, 424, [24, 104], [-12, 106]), arm(6, 122, 494, [-76, 512]), arm(12, 150, 564, [-20, 556]), arm(6, 160, 612, [-76, 512]),
-      { on: 'pole', x: 4, y: 12, z: 1326, foot: -45, up: 14 } ] },
-    { kit: 'wind', at: 506, to: 726, x: 14, shift: 12, up: 68, climb: 0.55, sway: 3, level: 0, gap: 108 },
-    { kit: 'spools', at: [[-20, 26, 150], [4, 10, 292], [9, 60, 400], [4, 230, 832], [0, 26, 1200]] },
+      ['mt_vault', 2, 0.01, 104, 0, 1], ['mt_curtain', 14, 16, 104, 0, 1],
+      ...tower(0, 246, 1, -40), ['mt_needle_a', 58, -40, 286, 2, 0.8], ['mt_overhang', -59, -8, 262, 2, 0.75],
+      ['mt_overhang', 41, -10, 352, 0, 0.8], ['mt_overhang', 13, -8, 432, 0, 0.9], ['mt_beam', -14, -36, 430, 0, 1.2],
+      ['mt_overhang', 45, 34, 560, 0, 0.6], ['mt_overhang', -39, 82, 632, 2, 0.6], ['mt_overhang', 45, 122, 700, 0, 0.6], 
+      ['mt_eye', 0, 188, 940, 0, 1],
+      at('mt_needle_a', -14, 0, SNOW + 92), at('mt_beam', 24, -1, SNOW + 262), at('mt_needle_b', -26, 0, SNOW + 268, 2),
+      at('mt_needle_a', 14, 0, SNOW + 432, 2),
+      at('mt_tower_foot', 0, -12, SNOW + 620), at('mt_tower_mid_a', 0, 48, SNOW + 620), at('mt_tower_top', 0, 108, SNOW + 620, 2), at('mt_curtain', -39, -3, SNOW + 608),
+      at('mt_beam', 21.8, -1, SNOW + 696), at('mt_beam', -21.8, -1, SNOW + 696), ...slit(6, SNOW + 770, 26),
+      ...tower(-36, EDGE + 104, 2, FLOOR - RIDGE), ...tower(38, EDGE + 180, 1, FLOOR - RIDGE) ] },
+    { kit: 'pins', at: [ wire(0, 6, 176, [59, 20], [-59, 26]), wire(16, 2, 326, [41, 14], [-13, 20]), wire(4, 6, 392, [13, 18], [-13, 20]), wire(-14, 8, 470, [13, 20], [-41, 24]), wire(4, 52, 536, [44, 60], [-38, 66]), wire(-4, 82, 592, [44, 90], [-38, 96]), wire(4, 114, 650, [44, 116], [-38, 128]), wire(-4, 146, 708, [44, 156], [-38, 160]), wire(4, 178, 764, [44, 190], [-38, 194]), wire(0, 212, 822, [44, 224], [-38, 226]), wire(6, 240, 878, [44, 234], [-38, 254]),
+      ...[[-30, CRACK[0] + 8], [30, CRACK[0] + 36]].map(([dx, z]) => ({ on: 'pole', x: Math.round(mid(z) + dx), y: 34, z, foot: -60, up: 36 })) ] },
+    { kit: 'wind', kept: 1, at: 488, to: 1000, path: [[488, -14, -8], [578, -3, 47], [669, 7, 107], [760, -5, 166], [850, -2, 215], [900, 0, 228], [945, 0, 229], [1000, 0, 226]], ringsAt: [488, 578, 669, 760, 850, 940] },
+    { kit: 'spools', at: [[-38, -16, 300], [18, -20, 352], [2, 60, 612], [0, 226, 986], [mid(SNOW + 200) + 14, 5, SNOW + 200], [mid(SNOW + 620) - 38, 5, SNOW + 620], [0, 40, EDGE + 80]] },
   ],
 };
-return { ROCK, ALPS }; })();
+return { LONG, EDGE, HALF, CRACK, ROCK, HORN }; })();
 /* clean/areas/lab.mjs */ const $37 = (() => { 
 // The test map: one straight street that comes again and again, with something on it for each new power. Every obstacle can also be passed without one.
 const rows = []; for (let z = 70, i = 0; z < 990; z += 40, i++) for (const x of [-58, -20, 20, 58]) rows.push({ x: x + (i % 2 ? 7 : -7), z, y: 46 + (i * 7 + x) % 8, on: 'pole' });
@@ -1834,7 +1846,7 @@ const STEAM = {
     pieces: [{ kit: 'wind', at: 120, to: 800, x: 0, up: 40, sway: 26 }, { kit: 'points', from: 24, to: 950, gap: 41, h: [40, 50] }, { kit: 'blocks', from: 130, to: 880, gap: 96, n: [1, 2], w: [14, 22], d: [16, 26], h: [16, 36], room: 60, kind: 'brass' }, { kit: 'beyond', from: 0, to: 960, gap: 40, h: [50, 130], w: [16, 30], near: 120, kind: 'brass' }, { kit: 'spools', at: [[0, 28, 60], [24, 30, 870]] }] }
 };
 return { STEAM }; })();
-/* clean/areas/index.mjs */ const $46 = (() => { const district = $22.default; const fixes = $23.default; const cliff = $24.default; const seeds = $25.default; const { PROOF } = $26; const { LAID } = $30; const { ROWS } = $31; const { make } = $32; const { CITY } = $33; const { DESERT } = $34; const { MOUNTAINS } = $35; const { ALPS } = $36; const { LAB } = $37; const { DESCENT } = $38; const { CAVEIN } = $39; const { JUNGLE } = $40; const { ICE } = $41; const { SHIPYARD } = $42; const { DUNES } = $43; const { ATLANTIS } = $44; const { STEAM } = $45;
+/* clean/areas/index.mjs */ const $46 = (() => { const district = $22.default; const fixes = $23.default; const cliff = $24.default; const seeds = $25.default; const { PROOF } = $26; const { LAID } = $30; const { ROWS } = $31; const { make } = $32; const { CITY } = $33; const { DESERT } = $34; const { MOUNTAINS } = $35; const { HORN } = $36; const { LAB } = $37; const { DESCENT } = $38; const { CAVEIN } = $39; const { JUNGLE } = $40; const { ICE } = $41; const { SHIPYARD } = $42; const { DUNES } = $43; const { ATLANTIS } = $44; const { STEAM } = $45;
 // Every place there is. Data only: a place says what stands where, never how it works.
     
   
@@ -1847,7 +1859,7 @@ district.pieces.push({ kit: 'beyond', from: -10, to: 1290, h: [22, 84], w: [22, 
 // the eight areas beside the city: their own places come from the art, the levels made out of ideas keep the wider ones
 const WIDER = { ...DESERT, ...MOUNTAINS, ...JUNGLE, ...ICE, ...SHIPYARD, ...DUNES, ...ATLANTIS, ...STEAM };
 const SECTIONS = { district: { area: 'city', name: 'Open district', ...district }, cliff: { area: 'city', name: 'Wind cliff', ...cliff }, ...CITY, ...DESERT, ...MOUNTAINS, ...JUNGLE, ...ICE, ...SHIPYARD, ...DUNES, ...ATLANTIS, ...STEAM, ...PROOF };
-Object.assign(SECTIONS, LAID); SECTIONS.alps = ALPS; SECTIONS.lab = LAB; SECTIONS.descent = DESCENT; SECTIONS.cavein = CAVEIN;
+Object.assign(SECTIONS, LAID); SECTIONS.horn = HORN; SECTIONS.lab = LAB; SECTIONS.descent = DESCENT; SECTIONS.cavein = CAVEIN;
 // the levels stand beside the places, but endless mode never goes through them
 for (const L of Object.values(ROWS)) for (const l of L) if (typeof l !== 'string') SECTIONS[l[0] + '-' + l[1]] = make(WIDER[l[0]] || SECTIONS[l[0]], l[1], l[2], LAID[l[0]]);
 for (const id in SECTIONS) { SECTIONS[id].id = id; if (seeds[id]) SECTIONS[id].seed = seeds[id]; }
@@ -1956,7 +1968,7 @@ const MEDALS = {
   'arches-taller': [14.8, 15.5, 18],
   'arches-low': [15.9, 17, 20.5],
   'arches-islands': [15.2, 17, 21.5],
-  'alps': [18.5, 22, 32],
+  'horn': [26, 29.5, 38],
   'ridge-climb': [16.3, 17, 19.5],
   'ridge-thread': [16.1, 16.6, 19],
   'ridge-sides': [16.7, 17.5, 20.5],
@@ -2087,7 +2099,7 @@ function CHAIN(i, seed) {
     for (let j = 0; j < n && L.length; j++) { const id = L.splice(Math.floor(near(w.k * 10 + j, seed + 3) * L.length), 1)[0]; w.list.push(id); w.at.push(w.at[w.at.length - 1] + (SECTIONS[id].long || 1000)); } }
   return w.list[i];
 }
-const BYHAND = ['alps']; // laid by hand as one ride from start to gate
+const BYHAND = ['horn']; // laid by hand as one ride from start to gate
 // how hard it is after so many metres: nothing on the first 500, all of it at 5 km, and a little more after that
 const hardAt = z => { const u = Math.max(0, z - 500); return u < 4500 ? (u / 4500) ** 0.8 : 1 + 0.35 * (1 - Math.exp(-(u - 4500) / 6000)); };
 function ENDLESS(i, seed) { const id = CHAIN(i, seed), k = hardAt(ways.get(seed).at[i] + (i ? 250 : 0)), s = SECTIONS[id]; return k > 0.02 ? { ...s, id, hard: k } : s; }
@@ -2453,9 +2465,11 @@ return { STYLES }; })();
 /* clean/rewards/save.mjs */ const $65 = (() => { 
 // What he has reached, kept in one place on this device, in the form the interface reads. Versioned. The old build's save is read and never written; a worse time never replaces a better one.
 const KEY = 'city-swing-2', OLD = 'city-swing-lab', V = 2, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, SKILLS = ['dash', 'jump', 'glide', 'sling', 'phase', 'leap', 'slam', 'bounce', 'slow'], LEVEL = /^[a-z]{2,10}([1-9]|1[0-5])$/;
+// levels that were built anew under the same number: a time from the old one says nothing about the new one. That it was finished still counts. Raise the number to clear it again
+const REBUILT = { mountains1: 1 };
 // only known fields and sane numbers get in, wherever they come from
 function clean(s) { s = obj(s); const o = { v: V, stars: {}, best: {}, endlessBest: {}, awards: {}, found: {}, colors: {}, set: {} }; for (const k of Object.keys(obj(s.best))) if (LEVEL.test(k) && num(s.best[k], 3, 36000)) o.best[k] = Math.round(s.best[k] * 100) / 100; for (const k of Object.keys(obj(s.stars))) if (LEVEL.test(k) && Array.isArray(s.stars[k])) o.stars[k] = [0, 1, 2].map(i => s.stars[k][i] ? 1 : 0); for (const k of SKILLS) if (num(obj(s.endlessBest)[k], 1, 1e7)) o.endlessBest[k] = Math.round(s.endlessBest[k]); for (const l of ['awards', 'found']) for (const k of Object.keys(obj(s[l]))) if (/^[a-z]{2,16}$/.test(k) && s[l][k]) o[l][k] = 1;
-  for (const f of Object.keys(obj(s.colors))) if (/^[a-z]{2,16}$/.test(f)) { o.colors[f] = {}; for (const p of Object.keys(obj(s.colors[f]))) if (/^[a-z]{2,10}$/.test(p) && /^#[0-9a-f]{6}$/i.test(s.colors[f][p])) o.colors[f][p] = s.colors[f][p]; } for (const k of ['skill', 'outfit', 'rope', 'pose', 'style']) if (typeof s[k] === 'string' && /^[a-z]{2,16}$/.test(s[k])) o[k] = s[k]; if (!SKILLS.includes(o.skill)) delete o.skill; for (const k of ['music', 'sound', 'mouse']) if (num(obj(s.set)[k], 0, 10)) o.set[k] = Math.round(s.set[k]); for (const k of ['invert', 'lefty', 'pads', 'calm', 'hard', 'ghost']) if (typeof obj(s.set)[k] === 'boolean') o.set[k] = s.set[k]; const n = obj(s.next); if (num(n.area, 0, 8) && num(n.level, 0, 14)) o.next = { area: n.area | 0, level: n.level | 0 }; return o; }
+  for (const f of Object.keys(obj(s.colors))) if (/^[a-z]{2,16}$/.test(f)) { o.colors[f] = {}; for (const p of Object.keys(obj(s.colors[f]))) if (/^[a-z]{2,10}$/.test(p) && /^#[0-9a-f]{6}$/i.test(s.colors[f][p])) o.colors[f][p] = s.colors[f][p]; } for (const k of ['skill', 'outfit', 'rope', 'pose', 'style']) if (typeof s[k] === 'string' && /^[a-z]{2,16}$/.test(s[k])) o[k] = s[k]; if (!SKILLS.includes(o.skill)) delete o.skill; for (const k of ['music', 'sound', 'mouse']) if (num(obj(s.set)[k], 0, 10)) o.set[k] = Math.round(s.set[k]); for (const k of ['invert', 'lefty', 'pads', 'calm', 'hard', 'ghost']) if (typeof obj(s.set)[k] === 'boolean') o.set[k] = s.set[k]; const n = obj(s.next); if (num(n.area, 0, 8) && num(n.level, 0, 14)) o.next = { area: n.area | 0, level: n.level | 0 }; o.built = { ...REBUILT }; for (const k in REBUILT) if (obj(s.built)[k] !== REBUILT[k]) { delete o.best[k]; if (o.stars[k]) o.stars[k] = [o.stars[k][0], 0, 0]; } return o; }
 // the better of two results, for everything; choices come from the second where it has them
 function join(a, b) { for (const k in b.best) if (!(a.best[k] <= b.best[k])) a.best[k] = b.best[k]; for (const k in b.stars) a.stars[k] = [0, 1, 2].map(i => (a.stars[k] || [])[i] || b.stars[k][i] ? 1 : 0); for (const k in b.endlessBest) a.endlessBest[k] = Math.max(a.endlessBest[k] || 0, b.endlessBest[k]); Object.assign(a.awards, b.awards); Object.assign(a.found, b.found); for (const k in b.colors) a.colors[k] = { ...a.colors[k], ...b.colors[k] }; Object.assign(a.set, b.set); for (const k of ['skill', 'outfit', 'rope', 'pose', 'style', 'next']) if (own(b, k) && b[k] !== undefined) a[k] = b[k]; return a; }
 // the build before this one: the open district is its first map and the first level here. Its story levels are other places, so their times don't carry over

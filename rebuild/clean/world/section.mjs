@@ -39,8 +39,9 @@ export function* build(spec, seed = 1) {
 }
 // where one can ski. runs: { from, to, half, mid } with mid: how far left the middle lies, every 40 m. ramps: [heights along the ramp, x, z, wide, long]
 export const along = (mid, z) => { const u = clamp(z / 40, 0, mid.length - 1.001), i = Math.floor(u), f = u - i; return mid[i] + (mid[i + 1] - mid[i]) * f * f * (3 - 2 * f); };
+const EDGE = 8; // the last metres of a run are read from a little further in and carried on straight: the land's own net already leans over the edge there, and to skis that is a wall that stops him dead
 function skiRuns(k, ground) {
   const on = (x, z, o) => { for (const [h, X, Z, w, l, give] of k.ramps || []) { const u = (z - Z) / l + 0.5; if (u < 0 || u > 1 || Math.abs(x - X) > w / 2) continue; const n = h.length - 1, q = Math.min(n - 0.001, u * n), i = Math.floor(q), y = ground(X, Z) + h[i] + (h[i + 1] - h[i]) * (q - i); if (o.above !== undefined && o.above < y - 4) continue; o.y = y; o.sx = 0; o.sz = (h[i + 1] - h[i]) * n / l; o.inside = 99; o.soft = 0; o.give = give; o.to = 0; return true; }
-    for (const r of k.runs) { if (z < r.from || z > r.to) continue; const m = along(k.mid, z), d = x - m; o.inside = r.half - Math.abs(d); o.soft = k.soft; o.give = 0; o.to = d > 0 ? -1 : 1; o.y = ground(x, z); o.sx = (ground(x + 2, z) - ground(x - 2, z)) / 4; o.sz = (ground(x, z + 2) - ground(x, z - 2)) / 4; return true; } return false; };
+    for (const r of k.runs) { if (z < r.from || z > r.to) continue; const m = along(k.mid, z), d = x - m; o.inside = r.half - Math.abs(d); o.soft = k.soft; o.give = 0; o.to = d > 0 ? -1 : 1; const w = clamp(z, Math.min(r.from + EDGE, z + EDGE), Math.max(r.to - EDGE, z - EDGE)); o.sx = (ground(x + 2, w) - ground(x - 2, w)) / 4; o.sz = (ground(x, w + 2) - ground(x, w - 2)) / 4; o.y = ground(x, w) + o.sz * (z - w); return true; } return false; };
   return on;
 }

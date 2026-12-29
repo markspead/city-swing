@@ -25,10 +25,19 @@
     habitat: { name: 'Space habitat', big: 'Cargo', small: 'Label', grain: '', grainA: 0, corner: 12, edge: 'none', cut: '#ffffff', ink: '#10294a', red: '#e8590f', yel: '#ffb35c', teal: '#2a5688', kraft: '#c7d3de', press: 'in', mono: ['#3e6da1', '#f4f7fa', '#10294a', '#e8590f'] }
   };
 
-  // a rope is two colors: the strand and the turn that wraps round it
+  // a rope: two colors (the strand and the turn that wraps round it), what hangs on it, and what opens it: every star of an area, or beating the developer. The plain one is everybody's
   const ROPES = [
-    { id: 'string', name: 'Plain string', need: 0, c: ['#e6d6b4', '#c9b48a'] }, { id: 'brown', name: 'Brown string', need: 10, c: ['#b98a52', '#8a6234'] },
-    { id: 'yarn', name: 'Blue yarn', need: 25, c: ['#3f7fc0', '#8fbce4'] }, { id: 'licorice', name: 'Licorice', need: 50, c: ['#2a1f24', '#7c2c4a'] }];
+    { id: 'string', name: 'Plain string', c: ['#e6d6b4', '#c9b48a'] },
+    { id: 'city', name: 'String of lights', area: 0, c: ['#3a2c24', '#5a463a'], r: 0.024, bit: 'bulb', b: '#ffd873' },
+    { id: 'desert', name: 'Lasso', area: 1, c: ['#b06c3c', '#6b3a20'], r: 0.055, bit: 'plait', b: '#d08a52' },
+    { id: 'mountains', name: 'Climbing rope', area: 2, c: ['#2f8f96', '#f6ecd2'], r: 0.055, bit: 'hook', b: '#d9772c' },
+    { id: 'jungle', name: 'Vine', area: 3, c: ['#6f4a30', '#4f8a4a'], r: 0.05, bit: 'leaf', b: '#5fa552' },
+    { id: 'ice', name: 'Icicles', area: 4, c: ['#3f93c4', '#e2f3f6'], r: 0.036, bit: 'spike', b: '#dff2f8' },
+    { id: 'shipyard', name: 'Chain', area: 5, c: ['#59646e', '#454f58'], r: 0.028, bit: 'link', b: '#8b98a3' },
+    { id: 'dunes', name: 'Wooden beads', area: 6, c: ['#efe2c2', '#c9a878'], r: 0.028, bit: 'bead', b: '#c0793a' },
+    { id: 'atlantis', name: 'Pearls', area: 7, c: ['#2f9aa6', '#f7f0ea'], r: 0.024, bit: 'bead', b: '#fbf5ee' },
+    { id: 'steam', name: 'Spring', area: 8, c: ['#6d4a16', '#8a5f1e'], r: 0.03, bit: 'coil', b: '#d6a03c' },
+    { id: 'thin', name: 'Orange twine', beat: true, c: ['#ef7f22', '#1d2f55'], r: 0.034, thin: .7 }];
   // the main menu. The game's name stands here and nowhere else: text for fallbacks, picture for the card letters (source/blender/parts.py makes it again for another name)
   const HOME = { name: { text: 'Whipline', picture: 'name', shape: 470 / 1500, top: .3013, base: .7427, tail: [.4592, .8353] }, // tail: where the rope leaves the lettering
     paper: '#f4efe4', strip: '#efe2c4', tint: .42, button: 'chunky' }; // button: 'chunky' matches the name, 'plain' is the quiet type

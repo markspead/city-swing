@@ -1,8 +1,10 @@
+import { below } from './regular.mjs';
 // A person, roughly, and not a search: he looks at the pins ahead, steers toward the next one, holds Grab as soon as the game marks one, and lets go when he swings up. up: how far over him he looks, go: how fast he rises when he lets go.
 // A search finds the one way there is. Whether a place can be played, this says better: most of these players have to get through.
 export function person(o = {}) { const S = { hold: 0, want: null }; return m => { const { P, W } = m, p = P.p, v = P.v; let best = null, c = 1e9; for (const a of W.anchors) { if (a.gone || a.z < p.z + 12 || a.z > p.z + 130 || a.y < p.y + 6) continue; const d = Math.hypot(a.x - p.x, a.y - p.y, a.z - p.z), q = Math.abs(a.x - p.x) * 1.2 + Math.abs(a.y - p.y - (o.up || 28)) + Math.abs(a.z - p.z - 45) * 0.6; if (q < c) { c = q; best = a; } } S.want = best;
   // what stands in his way in the next second he goes round, to the nearer side
   let away = 0, close = 1e9; for (let i = W.lo; i < W.hi; i++) { const q = W.solids[i]; if (q.gone || q.side || q.z + q.hz < p.z || q.z - q.hz > p.z + Math.max(30, v.z * 1.1)) continue; const t = Math.max(0, q.z - q.hz - p.z) / Math.max(20, v.z), X = p.x + v.x * t * 0.7, Y = p.y + v.y * t - (P.rope ? 0 : 8 * t * t); if (Math.abs(X - q.x) < q.hx + 5 && Y > q.y - q.hy - 4 && Y < q.y + q.hy + 4 && q.z - q.hz < close) { const l = Math.abs(X - (q.x - q.hx - 6)), r = Math.abs(X - (q.x + q.hx + 6)); if (Math.min(l, r) > 60) continue; close = q.z - q.hz; away = l < r ? 1 : -1; } }
+  const under = below(m); if (under && p.y > under - 14) return { x: Math.max(-1, Math.min(1, p.x / 40)), y: 1, grab: false, side: 0 };
   const x = away ? away : best ? Math.max(-1, Math.min(1, (p.x - best.x) / 14 + v.x * 0.03)) : Math.max(-1, Math.min(1, p.x / 40)); let grab = false; if (P.rope) grab = !(v.y > (o.go || 18) && p.z > P.rope.pz + 3) && S.hold++ < 170; else { S.hold = 0; grab = v.y < 14 && !!P.target; }
   return { x, y: 0, grab, side: 0 }; }; }
 export const PEOPLE = [18, 28, 40].flatMap(up => [18, 28].map(go => ({ up, go })));

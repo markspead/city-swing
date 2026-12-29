@@ -6,13 +6,26 @@ export function cavein(m, start) {
   const { P, W } = m, CI = m.CI = { on: false, out: false, t: 0, sec: null, front: 0, v: 0, lead: 1e9, hole: 0, wall: 0, n: 0 };
   // a tile lets go: it shakes, it falls, it lies. What hangs from it goes with it
   function tile(q, dt) {
-    q.u += dt; const id = q.tile[0] * 4 + q.tile[1], floor = CI.sec.y0; q.moved = true; if (q.lies) return;
+    q.u += dt; const id = q.tile[0] * 4 + q.tile[1], floor = CI.sec.y0 + (CI.sec.cavein.floor || 0); q.moved = true; if (q.lies) return;
     if (q.u < CAVE.shake) { const a = clamp(q.u / CAVE.shake, 0, 1); if (q.u < 0) return; q.y = q.up - 1.2 * a; q.tx = Math.sin(q.u * 71 + id) * 0.5 * a; q.rx = Math.sin(q.u * 63 + id) * 0.02 * a; q.rz = Math.sin(q.u * 57) * 0.02 * a; return; }
     if (!q.fell) { q.fell = true; q.high = CI.out; q.roof = 0; for (const s of CI.sec.solids) if (s.under && s.under[0] === q.tile[0] && s.under[1] === q.tile[1] && !s.gone) { for (const a of s.anc) a.gone = true; s.y = -900; s.gone = true; } }
     const d = q.u - CAVE.shake, low = floor + 7 + 5 * h(id + 3); q.y = q.up - 1.2 - CAVE.G / 2 * d * d; q.rx = q.high ? -(0.45 + 0.5 * h(id + 7)) * Math.min(d, 1.5) : (h(id + 7) - 0.5) * 0.5 * d; /* seen from the front, the broken side comes up */ q.rz = (h(id + 9) - 0.5) * 0.5 * d; if (q.y < low) { q.y = low; q.lies = true; m.say('caveLand', q); }
   }
+  // The race: the whole ceiling comes down behind him, from where he comes to where the daylight is. It gives way a little ahead of him, at both sides even sooner: he flies between slabs that come down left and right, and is gone by the time the middle is down.
+  // drops: [row, column, how many seconds before he is there]: single tiles further ahead that let go early, so that they are at his height when he comes. Whoever gets slow has it on his head
+  function race(s, c, z, dt) {
+    const p = P.p, R = c.race; if (!CI.on) { if (s.caved || z < R.from) return; s.caved = true; Object.assign(CI, { on: true, out: true, t: 0, sec: s, front: z + 20, v: P.v.z, lead: 60, n: CI.n + 1, gone: 0 }); CI.tiles = s.solids.filter(q => q.tile); CI.drops = R.drops.map(d => [...d]); for (const q of CI.tiles) q.up = q.y; m.say('caveRace'); }
+    CI.t += dt; CI.gone += dt; if (CI.n === 1 && CI.t > 0.5 && !CI.looked && !m.GR.on && !m.SL.on) { CI.looked = true; for (const q of CI.tiles) { const gap = z - 20 - c.from - q.tile[0] * 44 - 44; if (gap > -20 && q.u === undefined) q.u = CAVE.shake + 0.2 + Math.max(0, gap) * 0.012 + 0.4 * h(q.tile[0] * 4 + q.tile[1]); } m.lookBack(s.z0 + z - 60, 6); }
+    // the line where it gives way runs ahead of him by so many seconds of his own speed, and it never waits for a slow one
+    const go = clamp(P.v.z, R.least, 130), sides = R.sides * go, want = clamp(go + (z + R.ahead * go - CI.front) * 1.5, R.least, 260); CI.v += (want - CI.v) * (1 - Math.exp(-3 * dt)); CI.front = Math.min(c.to + 10, CI.front + CI.v * dt); CI.lead = 200 - (CI.front - z);
+    for (const q of CI.tiles) if (q.u === undefined && CI.front + (q.tile[1] % 3 ? 0 : sides) > c.from + q.tile[0] * 44 + 44 * h(q.tile[0] * 4 + q.tile[1] + 5)) q.u = 0;
+    for (const d of CI.drops) if (d && !d.done && z > c.from + d[0] * 44 + 22 - Math.max(50, P.v.z) * d[2]) { d.done = true; const q = CI.tiles.find(q => q.tile[0] === d[0] && q.tile[1] === d[1]); if (q && q.u === undefined) q.u = 0; }
+    for (const q of CI.tiles) if (q.u !== undefined) { const was = q.y; tile(q, dt); if (q.fell && !q.lies && was - q.hy > p.y && q.y - q.hy <= p.y + 1 && Math.abs(q.x - p.x) < q.hx && Math.abs(q.z - p.z) < q.hz && !(P.phase > 0)) { m.die('THE CEILING CAME DOWN'); return; } }
+    if (z > c.to + 100) { CI.on = false; CI.lead = 1e9; m.say('caveGone'); }
+  }
   m.caveStep = dt => {
     const s = CI.on ? CI.sec : W.at ? W.at(P.p.z) : null, c = s && s.cavein; if (!c) return; const p = P.p, z = p.z - s.z0;
+    if (c.race) { race(s, c, z, dt); return; }
     if (!CI.on) {
       if (s.caved || z < c.from) return; const n = Math.floor(h((start.roll || 0) * 3.3 + s.id * 7.7) * c.spots.length), hole = c.from + c.spots[n] * 44; if (z < hole - Math.max(CAVE.early, P.v.z * CAVE.ahead)) return;
       s.caved = true; Object.assign(CI, { on: true, out: false, t: 0, sec: s, hole, wall: hole + c.hole * 44, lead: 1e9, n: CI.n + 1 }); CI.tiles = s.solids.filter(q => q.tile); CI.shut = s.solids.filter(q => q.shut && q.shut[0] === n); CI.way = s.anchors.filter(a => a.when === n);

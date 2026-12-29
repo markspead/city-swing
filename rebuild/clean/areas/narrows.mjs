@@ -4,7 +4,7 @@
 //   340 to 560    the basin: 115 m wide and round to the right. A tower in the middle, 190 m high, with a stone mushroom before the left lane and one behind the right lane
 //   560 to 830    the second narrows: 46 m wide, round to the left, in the shadow. A crack 24 m wide with red mine beams across its lower half, the speed-up behind them. Then two shelves, one from each side
 //   830 to 930    the walls end. The river runs out over a flat table with two mushrooms on it, and then there is nothing more ahead
-//   930 to 1392   the waterfall: 180 m down between two curtains of water, with nothing up there to hold on to (the thin falls are only there to dodge), past two shelves and a rope bridge to a giant window in the rock: through it, low as well, or over the top. Behind it the gorge opens, and it goes from rope to rope, high enough for whoever came out high, past a tower 330 m high on the left and a smaller one on the right, down to the gate
+//   930 to 1392   the waterfall: 180 m down between two curtains of water, with nothing up there to hold on to (the thin falls are only there to dodge), past two shelves and a rope bridge to a giant window in the rock: through it, low as well, or over the top. Behind it the gorge opens, and it goes from rope to rope, high enough for whoever came out high, past a tower 250 m high on the left and a smaller one on the right, down to the gate
 // x is to the left, z ahead along the winding way, heights are from the river
 const F = 932, RIM = 72, DOWN = -180, FEET = -240, LONG = 1780;
 const curve = (L, z) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] < z) i++; const [a, p] = L[i], [b, q] = L[i + 1], t = Math.min(1, Math.max(0, (z - a) / (b - a))); return p + (q - p) * t * t * (3 - 2 * t); };

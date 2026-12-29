@@ -32,7 +32,7 @@ export const MEDALS = {
   'arches-islands': [15.2, 17, 21.5],
   'horn': [26, 29.5, 38],
   'narrows': [17.5, 20.5, 26.5],
-  'sinkhole': [20.5, 24, 31],
+  'sinkhole': [26, 30, 38],
   'castoff': [20.5, 24, 31],
   'daylight': [24, 28, 36],
   'clockwork': [23.5, 28, 36],

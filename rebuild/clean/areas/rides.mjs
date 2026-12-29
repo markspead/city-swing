@@ -17,7 +17,7 @@ export const RIDES = {
   'narrows-ride': part(NARROWS, 0, 1448, pins(pole(-10, 46, 4), pole(12, 48, 40), pole(-6, 48, 64), pole(10, 50, 1424))),
   'freezer-ride': part(FREEZER_LOW, 0, 1520, pins(pole(12, 46, 2), pole(-10, 48, 34), pole(10, 48, 76), pole(-12, 48, 1494))),
   'idol-ride': part(IDOL, 0, IDOL.goal[1] + 44, pins(pole(12, 46, 2), pole(-8, 48, 36), pole(10, 48, 60), pole(-10, 48, IDOL.goal[1] + 14))),
-  'sinkhole-ride': part({ ...SINKHOLE, pieces: SINKHOLE.pieces.map(k => k.kit === 'topple' ? { ...k, hold: 1 } : k) }, 0, SINKHOLE.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-6, 46, 250), pole(4, 44, 372), pole(-10, 48, SINKHOLE.goal[1] + 14))),
+  'sinkhole-ride': part({ ...SINKHOLE, pieces: SINKHOLE.pieces.map(k => k.kit === 'topple' ? { ...k, hold: 1 } : k.kit === 'set' ? { ...k, at: k.at.filter(b => b[0] !== 'bd_arch' && b[3] !== 600) } : k) }, 0, SINKHOLE.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-6, 46, 250), pole(4, 44, 372), pole(-8, 96, 1580), pole(-10, 48, SINKHOLE.goal[1] + 14))),
   'castoff-ride': part(CASTOFF, 0, CASTOFF.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, CASTOFF.goal[1] + 14))),
   'daylight-ride': part(DAYLIGHT, 0, DAYLIGHT.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, DAYLIGHT.goal[1] + 14))),
   'clockwork-ride': part(CLOCKRIDE, 0, CLOCKWORK.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, CLOCKWORK.goal[1] + 14))),

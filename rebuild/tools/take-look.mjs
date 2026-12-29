@@ -151,6 +151,8 @@ swap('const T0 = fp > 220 ? 5.2 : fp > 110 ? 2.6 : 1.3;', 'const T0 = (fp > 220 
 { const g = fs.readFileSync(path.join(kitDir, 'cardboard/tall/avalanche/slide.glsl.js'), 'utf8').replace(/\s+$/, '\n'); swap("  function addKit(id, pack)", g + "  function addKit(id, pack)"); swap(', addKit, freely, dropArea,', ', addKit, freely, addSlide, slide, dropArea,'); }
 // the giant waterfall goes in behind the avalanche: its foam rolls the same way
 { const g = fs.readFileSync(path.join(kitDir, 'cardboard/tall/waterfall/fall.glsl.js'), 'utf8').replace(/\s+$/, '\n'); swap("  function addKit(id, pack)", g + "  function addKit(id, pack)"); swap('addSlide, slide, dropArea,', 'addSlide, slide, addFall, dropArea,'); }
+// in deep shade what can be smashed stays red, and under water the coral keeps its colour: both only for the baked pieces
+swap('vec3 c=alb*(uSunC*sun*sh+amb);\n', 'vec3 c=alb*(uSunC*sun*sh+amb);\n  c=max(c,alb*.85*smoothstep(.03,.22,alb.r)*(1.-smoothstep(.15,.25,max(alb.g,alb.b)/max(alb.r,.001)))); { float hi=max(alb.r,max(alb.g,alb.b)), lo=min(alb.r,min(alb.g,alb.b)); c=max(c,alb*.62*uSea*smoothstep(.35,.75,(hi-lo)/max(hi,.001))*smoothstep(.25,.6,hi)); }\n');
 const kitjs = fs.readFileSync(path.join(kitDir, 'cardboard/source/kit.js'), 'utf8').replace(/export async function loadKit[\s\S]*?\n\}\n/, '').replace('export ', '');
 const code =  "// The finished " + look + " look. Made from the art's own files by rebuild/tools/take-look.mjs: change it there.\n(window.WhiplineArt ||= {})['" + look + "'] = (() => {\n'use strict';\n" + kitjs + s + '\nreturn create;\n})();\n'; new Function(code); fs.writeFileSync(path.join(out, 'look.js'), code);
 // the pieces: what every place needs in one file, the areas' own pieces in one file each

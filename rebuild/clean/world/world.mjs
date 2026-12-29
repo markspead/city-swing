@@ -3,7 +3,7 @@
 // everything he touches, grabs or sees is exactly where it is drawn. Nothing is bent.
 // One city is the exception. The open district is frozen to the last digit, because recorded runs are raced through it, so a section marked `road` keeps the frozen game's own way of
 // counting: heights from the road, straight axes. What is drawn is the same true place either way. The change from one way to the other happens where two sections join.
-import { build } from './section.mjs'; import { between, clamp } from './guide.mjs';
+import { build } from './section.mjs'; import { between, clamp } from './guide.mjs'; import { starts, tilts, slice } from './topple.mjs';
 export function createWorld(o) { // o: next(i) gives the data of section i (or null), seed, listen
   const secs = [], S = [], A = [], picks = [], fast = [], lean = [], rings = [], listen = o.listen || (() => {}), AHEAD = 5 * 140, KEEP = 60, F = { z: 0, X: 0, Z: 0, h: 0, c: 1, s: 0 };
   let count = 0, making = null, over = false, t = 0;
@@ -40,7 +40,7 @@ export function createWorld(o) { // o: next(i) gives the data of section i (or n
     along(x, y, z, q) { const l = sideways(line(z, L1), x); q.x = l.X; q.y = y; q.z = l.Z; q.h = l.h; return q; }, // a place counted along the guide line, wherever it is
     changed() {},
     step(dt, z, speed) { // what the world does by itself, and the building ahead: at most 2 ms of it a frame
-      t += dt; for (let i = W.lo; i < W.hi; i++) { const s = S[i]; if (s.mover) move(s, dt, z, speed); } for (const f of lean) if (f.state === 2 && f.bridge && !f.laid) lay(f); for (const s of S) { if (s.z - s.hz > z + 60) break; if (s.sink && s.t) s.moved = true; }
+      t += dt; for (const s of secs) if (s.topples) for (const R of s.topples) if (R.on || z > s.z0 + R.push) push(R, s, dt, z - s.z0); for (let i = W.lo; i < W.hi; i++) { const s = S[i]; if (s.mover) move(s, dt, z, speed); } for (const f of lean) if (f.state === 2 && f.bridge && !f.laid) lay(f); for (const s of S) { if (s.z - s.hz > z + 60) break; if (s.sink && s.t) s.moved = true; }
       const e = secs[secs.length - 1]; if (!over && !making && e.z0 + e.long < z + AHEAD + 200) { const d = o.next(count); if (d) making = build(d, (o.seed || 1) + count); else over = true; }
       if (making) { const a = now(); let r; do r = making.next(); while (!r.done && now() - a < 1.4); if (r.done) { making = null; join(r.value); } } else if (secs.length > 1 && secs[0].z0 + secs[0].long < z - KEEP) drop();
     }
@@ -53,7 +53,11 @@ export function createWorld(o) { // o: next(i) gives the data of section i (or n
   }
   function move(s, dt, z, speed) { const k = s.mover; if (k.kind === 'train') { if (!s.on) { s.x = k.dir * 400; if (z > s.z - Math.max(50, speed) * 4.2) { s.on = true; s.t0 = 0; if (!k.i) listen('train', s); } } else { s.t0 += dt; s.x = k.dir * (150 + k.i * 24.5 - s.t0 * 44); } }
     else if (k.kind === 'swing') { s.t0 = (s.t0 || 0) + dt; const a = Math.sin(s.t0 * 1.25 + (k.ph || 0)) * 0.42; s.x = k.x + Math.sin(a) * k.l; s.y = k.top - Math.cos(a) * k.l + s.sec.y0; } else if (k.kind === 'press') { const u = (((t / k.period + k.shift) % 1) + 1) % 1, f = u < 0.12 ? (u / 0.12) ** 2 : u < 0.3 ? 1 : u < 0.72 ? 1 - (u - 0.3) / 0.42 : 0; s.x = k.x[0] + (k.x[1] - k.x[0]) * f; s.y = k.y[0] + (k.y[1] - k.y[0]) * f + s.sec.y0; } /* a stone that slams: slow to open, quick to shut, all on one clock */ else if (k.kind === 'slide') { s.t0 = (s.t0 || 0) + dt; s.x = k.x + Math.sin(s.t0 * k.rate + (k.ph || 0)) * k.by; } else if (k.kind === 'lift') { s.t0 = (s.t0 || 0) + dt; const y = k.y + s.sec.y0 + Math.sin(s.t0 * k.rate + (k.ph || 0)) * k.by; s.y = y; }
+    else if (k.kind === 'topple') { const R = s.sec.topples[k.row], y = R.on && slice(R.at[k.i], R.tilt[k.i], k.za, k.zb); if (!R.on) return; if (y) { s.hy = (y[1] - y[0]) / 2; s.y = R.at[k.i].y + s.sec.y0 + (y[0] + y[1]) / 2; } else s.y = -9000; }
     const l = sideways(line(s.z, L0), s.x); s.X = l.X; s.Z = l.Z; s.moved = true; }
+  // a row that goes over: how long it has been falling, how far each one leans, and which one just hit the next. It keeps an eye on him: the one that starts to lean is always ahead metres in front, at first the first number, at the end the second, and for that it runs a little faster or slower
+  function push(R, s, dt, z) { if (!R.on) { R.on = true; R.t = 0; R.T = starts(R.at); R.tilt = []; R.n = 0; listen('topple', { row: R, sec: s, i: 0 }); } const L = R.at, n = L.length - 1, [a, b] = R.ahead, k = clamp((z - R.push) / (L[n].z - R.push), 0, 1), u = z + a + (b - a) * k; let i = 0; while (i < n - 1 && L[i + 1].z < u) i++; const want = u > L[n].z ? 1e9 : R.T[i] + (R.T[i + 1] - R.T[i]) * clamp((u - L[i].z) / (L[i + 1].z - L[i].z), 0, 1);
+    R.t += dt * clamp(1 + (want - R.t) * 1.5, 0.35, 1.7); tilts(L, R.T, R.t, R.tilt); while (R.n < n && R.t > R.T[R.n + 1]) { R.n++; listen('topple', { row: R, sec: s, i: R.n }); } }
   function lay(f) { f.laid = true; const s = { x: f.x - f.side * (f.w + f.h) / 2, y: f.y0 + 2.5, z: f.z, hx: f.h / 2, hy: 2.5, hz: f.d / 2, side: 0, roof: 1, t: 0, anc: [], kind: 'bridge', tone: 0, sec: f.sec, late: true, moved: true }; const l = sideways(line(s.z, L0), s.x); s.X = l.X; s.Z = l.Z; s.turn = l.h; let i = W.lo; while (i < S.length && S[i].z - S[i].hz < s.z - s.hz) i++; S.splice(i, 0, s); if (i < W.hi) W.hi++; s.sec.solids.push(s); listen('laid', s); }
   // from true heights to heights above the road and back, for everything there is and for him
   const REAL = { roadY: W.roadY, slope: W.slope, roadH: W.roadH, lift: W.lift, base: W.base, ground: W.ground, rise: W.rise, fall: W.fall };

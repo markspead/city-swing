@@ -4,7 +4,7 @@ export const FIRST = PARTS.map((_, i) => LESSONS.findIndex(l => l.part === i)), 
 export function createLesson(n) {
   const l = LESSONS[n], d = l.done, mine = LESSONS.filter(q => q.part === l.part), need = d.n || (d.left ? 2 : 1), was = { wall: false, roof: false, snow: false, z: 0 }; let have = 0, used = -9, left = 0, right = 0, dive = 0, glide = 0, t = 0, low = 0;
   const L = { l, n, of: mine.length, i: mine.indexOf(l) + 1, part: PARTS[l.part], done: false, next: LESSONS[n + 1] && LESSONS[n + 1].part === l.part ? n + 1 : -1, get have() { return Math.min(have, need); }, need,
-    words: (pc, invert) => pc ? !invert && l.pcTurned || l.pc : l.phone,
+    words: (pc, invert, keys) => !pc ? l.phone : keys ? l.keys || l.pc.map(w => w.replace(/left click/i, 'Space').replace(/right click/i, 'K')) : !invert && l.pcTurned || l.pc, // with keys alone, Space is the click and K the other one
     heard(say, a, m) {
       if (L.done) return; const s = say === 'skill' ? 'skill' : say === 'jump' ? was.wall ? 'wallKick' : was.roof ? 'roofJump' : was.snow ? 'skiJump' : 'jump' : say;
       if (say === 'hit') { used = -9; return; } if (say === 'sideDash') { if (a < 0) left = 1; else right = 1; if (d.left) have = left + right; } if (say === 'slammed' && d.deep && a >= d.deep) have++;

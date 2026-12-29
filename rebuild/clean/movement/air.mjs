@@ -1,5 +1,5 @@
 // Between grabs: gravity and the arc, steering, slow fall, the side dash, and the four powers.
-import { clamp, lerp, smooth, Vec } from './math.mjs'; import { ASSIST, GRAVITY, JUMP, STEER, SIDE, AIR, SKILL, SLING } from './settings.mjs';
+import { clamp, lerp, smooth, Vec } from './math.mjs'; import { ASSIST, GRAVITY, FALL, JUMP, STEER, SIDE, AIR, SKILL, SLING, SKI } from './settings.mjs';
 const G = GRAVITY.base, sideV = t => { const off = smooth((t - SIDE.hold) / SIDE.down); return SIDE.v * smooth(t / SIDE.up) * (1 - off) + SIDE.keep * off; }, dir = new Vec();
 export function air(m) {
   const { P, W, AR, ST, SD, WR, GR, BO, RUS } = m, brakeLeft = () => clamp(1 - (AR.t - AIR.hold) / AIR.fade, 0, 1);
@@ -8,11 +8,13 @@ export function air(m) {
   m.airMove = dt => { const p = P.p, h = W.roadH(p.z); p.add(P.v, dt); p.y -= W.roadH(p.z) - h; m.toRoad(); };
   m.slowFall = dt => { if (!AR.on) return 8; AR.t += dt; const k = 1 - brakeLeft(); return AIR.cap + 60 * k * k; };
   // letting go: the same speed up and forward, and from there one clean curve that bends over the top without a kick
+  // the sharper dive and the heavier middle are for flying. Right after a hit, and in a jump on skis, he falls as he always did
+  const flying = () => !(P.inv > 0.3) && !(W.ski && m.SN.off < SKI.air);
   m.arcStep = dt => {
     if (WR.side || GR.on || P.glide || P.sling) return; const v = P.v, jy = m.inp.jy; if (P.rope) { v.y -= (GRAVITY.up - G) * dt; return; } if (v.y > 0) v.y *= Math.exp(m.airDrag(v.len()) * dt);
-    const f = clamp((6 - v.y) / 16, 0, 1), g = lerp(GRAVITY.up, GRAVITY.down, f * f * (3 - 2 * f));
-    if (jy > 0.35) v.y -= (GRAVITY.up - G) * dt; else if (jy < -0.35) v.y -= (g * (1 - AIR.ease * brakeLeft()) - G * 0.5) * dt;
-    else { const k = Math.max(0, 1 - Math.abs(v.y) / GRAVITY.hangAt); v.y -= (g * (1 - GRAVITY.hang * k * k * (3 - 2 * k)) - G) * dt; }
+    const own = flying(), f = clamp((6 - v.y) / 16, 0, 1), g = lerp(GRAVITY.up, GRAVITY.down, f * f * (3 - 2 * f));
+    if (jy > 0.35) v.y -= (GRAVITY.up - G + (own ? FALL.dive : 0) * clamp((jy - 0.2) * 2, 0, 1) * (1 - smooth((-v.y / FALL.until - 0.5) * 2))) * dt; else if (jy < -0.35) v.y -= (g * (1 - AIR.ease * brakeLeft()) - G * 0.5) * dt;
+    else { const k = Math.max(0, 1 - Math.abs(v.y) / GRAVITY.hangAt), g = lerp(GRAVITY.up, own ? FALL.fall : GRAVITY.down, f * f * (3 - 2 * f)); v.y -= (g * (1 - GRAVITY.hang * k * k * (3 - 2 * k)) - G) * dt; }
   };
   // the stick asks for a sideways speed and he heads for it, quicker when he turns round or lets go than when he pushes
   m.airSteer = dt => {

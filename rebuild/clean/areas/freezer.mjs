@@ -25,7 +25,7 @@ const cave = (LAST, race) => ({
     { kit: 'put', at: [wall(66, DEEP - 10, DEEP + 74, C + 75, 31, 76), wall(-66, DEEP - 10, DEEP + 74, C + 75, 31, 76), wall(0, DEEP + 62, TALL + 12, C + 12, 100, 12), wall(0, DEEP + 62, DEEP + LAST + 14, D - 8, 100, 7)] },
     { kit: 'ceiling', from: D, rows: ROWS, h: LAST, spots: [], hole: 0 },
     { kit: 'set', kind: 'ice', at: [...lid(A + 4, B, ROOF), ...lid(B + 4, C, TALL - DEEP), ...lid(C + 4, D - 8, 60),
-      ['ic_out', 0, 0.01, A, 0, 1], ['ic_jaw_up', 16, 0.01, 186, 0, 0.9], ['ic_jaw_down', -20, ROOF + 2, 196, 0, 1], ['ic_flake', 0, 0.01, 262, 0, 0.92], ['ic_slabs', 22, 0.01, 350, 0, 1], ['ic_cubes', -30, 14, 350, 0, 1.35], ['ic_jaw_down', -52, ROOF + 2, 392, 2, 1],
+      ['ic_out', 0, 0.01, A, 0, 1], ['ic_jaw_up', 16, 0.01, 186, 0, 0.9], ['ic_jaw_down', -20, ROOF + 2, 196, 0, 1], ['ic_flake', 0, 0.01, 262, 0, 0.92], ['ic_slabs', 28, 0.01, 350, 0, 0.9], ['ic_cubes', -30, 14, 350, 0, 1.35], ['ic_jaw_down', -52, ROOF + 2, 392, 2, 1],
       ...[-66, -22, 22, 66].flatMap(x => [[x, 28], [x, 74], [x, 120]]).map(([x, y]) => ['ic_falls', x, y, C - 6, 0, 1, 1]),
       ...tower(2, 574, 1).map((q, i) => i ? [...q, 1] : q), ['ic_falls', -62, 60, 520, 0, 1], ['ic_falls', -62, 86, 520, 0, 1], ['ic_column', 52, 0.01, 480, 0, 1.4], ['ic_jaw_up', -44, 0.01, 610, 0, 1.4], ['ic_jaw_up', 50, 0.01, 650, 2, 1.1],
       ['ic_jaw_up', 22, 0.01, 738, 0, 0.8], ['ic_jaw_down', -18, 62, 800, 0, 0.95], ['ic_lolly', -14, 0.01, 744, 0, 0.8],

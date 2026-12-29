@@ -28,6 +28,10 @@ return { clamp, lerp, smooth, Vec }; })();
 const STEP = 1 / 120, MAX_STEPS = 8;
 // how heavy he is, m/s2. up: on the rope and while he rises. down: once he falls. hang: how much goes away right at the top, within HANG m/s of it
 const GRAVITY = { base: 30, up: 36, down: 48, hang: 0.12, hangAt: 12, light: 0.10 };
+// How he falls off the rope, his word of Dec 29: the dive sharper, the glide as it is, the middle halfway between them.
+// dive: what stick forward pulls on top of the old dive, all of it from 70 percent of the stick and while he falls slower than half of `until`, nothing from `until` on: he tips over at once. fall: the pull with no input once he falls. The glide keeps GRAVITY.down.
+// One step back to the frozen game: dive 0, fall 48. After one second from level flight he falls 83 dive, 52 middle, 22 glide (m/s). Before: 59, 43, 22.
+const FALL = { v: 2, dive: 50, until: 80, fall: 58 }; // v goes into every run that is kept, so it is known which fall it was flown with
 const JUMP = Math.sqrt(GRAVITY.up / 27); // jumps and bounces grew with the pull, so they still reach what they were placed for
 const BODY = { r: 0.5, stand: 0.95 };
 const ASSIST = 0.5; // how much the game helps you steer, 0 to 1
@@ -63,7 +67,7 @@ const HARD = { need: 3, grace: 1 };
 const SMASH = { off: 1, through: 1.3 };
 const RUSH = { time: 5, in: 0.2, out: 1.6, cap: 140, span: 45, soft: 128, full: 4, kick: 12, reach: 6 };
 const WIND = { base: 86, mid: 20, run: 2, push: 11, min: 74, cap: 112, time: 3, tube: 16, ring: 12, pull: 3.6 };
-return { STEP, MAX_STEPS, GRAVITY, JUMP, BODY, ASSIST, GRAB, LINE, CLEAN, WIDE, SPD, DIVE, ROLL, POW, SLING, SKILL, PHASE, SLAM, BOUNCE, SLOW, LEAP, STEER, SIDE, AIR, RJ, SLIDE, EDGE, WALLS, SKI, CAVE, CHASE, PICK, HARD, SMASH, RUSH, WIND }; })();
+return { STEP, MAX_STEPS, GRAVITY, FALL, JUMP, BODY, ASSIST, GRAB, LINE, CLEAN, WIDE, SPD, DIVE, ROLL, POW, SLING, SKILL, PHASE, SLAM, BOUNCE, SLOW, LEAP, STEER, SIDE, AIR, RJ, SLIDE, EDGE, WALLS, SKI, CAVE, CHASE, PICK, HARD, SMASH, RUSH, WIND }; })();
 /* clean/movement/road-view.mjs */ const $2 = (() => { const { clamp } = $0;
 // The world as the frozen game had it: heights are counted from a road that rises and falls, and a building stands level while the road falls away along it.
 // This is the world behind the check. It answers what the movement asks: what is near, what can be grabbed, how the ground lies, where the wind blows.
@@ -280,7 +284,7 @@ function swing(m) {
   };
 }
 return { swing }; })();
-/* clean/movement/air.mjs */ const $6 = (() => { const { clamp, lerp, smooth, Vec } = $0; const { ASSIST, GRAVITY, JUMP, STEER, SIDE, AIR, SKILL, SLING } = $1;
+/* clean/movement/air.mjs */ const $6 = (() => { const { clamp, lerp, smooth, Vec } = $0; const { ASSIST, GRAVITY, FALL, JUMP, STEER, SIDE, AIR, SKILL, SLING, SKI } = $1;
 // Between grabs: gravity and the arc, steering, slow fall, the side dash, and the four powers.
  
 const G = GRAVITY.base, sideV = t => { const off = smooth((t - SIDE.hold) / SIDE.down); return SIDE.v * smooth(t / SIDE.up) * (1 - off) + SIDE.keep * off; }, dir = new Vec();
@@ -291,11 +295,13 @@ function air(m) {
   m.airMove = dt => { const p = P.p, h = W.roadH(p.z); p.add(P.v, dt); p.y -= W.roadH(p.z) - h; m.toRoad(); };
   m.slowFall = dt => { if (!AR.on) return 8; AR.t += dt; const k = 1 - brakeLeft(); return AIR.cap + 60 * k * k; };
   // letting go: the same speed up and forward, and from there one clean curve that bends over the top without a kick
+  // the sharper dive and the heavier middle are for flying. Right after a hit, and in a jump on skis, he falls as he always did
+  const flying = () => !(P.inv > 0.3) && !(W.ski && m.SN.off < SKI.air);
   m.arcStep = dt => {
     if (WR.side || GR.on || P.glide || P.sling) return; const v = P.v, jy = m.inp.jy; if (P.rope) { v.y -= (GRAVITY.up - G) * dt; return; } if (v.y > 0) v.y *= Math.exp(m.airDrag(v.len()) * dt);
-    const f = clamp((6 - v.y) / 16, 0, 1), g = lerp(GRAVITY.up, GRAVITY.down, f * f * (3 - 2 * f));
-    if (jy > 0.35) v.y -= (GRAVITY.up - G) * dt; else if (jy < -0.35) v.y -= (g * (1 - AIR.ease * brakeLeft()) - G * 0.5) * dt;
-    else { const k = Math.max(0, 1 - Math.abs(v.y) / GRAVITY.hangAt); v.y -= (g * (1 - GRAVITY.hang * k * k * (3 - 2 * k)) - G) * dt; }
+    const own = flying(), f = clamp((6 - v.y) / 16, 0, 1), g = lerp(GRAVITY.up, GRAVITY.down, f * f * (3 - 2 * f));
+    if (jy > 0.35) v.y -= (GRAVITY.up - G + (own ? FALL.dive : 0) * clamp((jy - 0.2) * 2, 0, 1) * (1 - smooth((-v.y / FALL.until - 0.5) * 2))) * dt; else if (jy < -0.35) v.y -= (g * (1 - AIR.ease * brakeLeft()) - G * 0.5) * dt;
+    else { const k = Math.max(0, 1 - Math.abs(v.y) / GRAVITY.hangAt), g = lerp(GRAVITY.up, own ? FALL.fall : GRAVITY.down, f * f * (3 - 2 * f)); v.y -= (g * (1 - GRAVITY.hang * k * k * (3 - 2 * k)) - G) * dt; }
   };
   // the stick asks for a sideways speed and he heads for it, quicker when he turns round or lets go than when he pushes
   m.airSteer = dt => {
@@ -1942,7 +1948,7 @@ const cave = (LAST, race) => ({
     { kit: 'put', at: [wall(66, DEEP - 10, DEEP + 74, C + 75, 31, 76), wall(-66, DEEP - 10, DEEP + 74, C + 75, 31, 76), wall(0, DEEP + 62, TALL + 12, C + 12, 100, 12), wall(0, DEEP + 62, DEEP + LAST + 14, D - 8, 100, 7)] },
     { kit: 'ceiling', from: D, rows: ROWS, h: LAST, spots: [], hole: 0 },
     { kit: 'set', kind: 'ice', at: [...lid(A + 4, B, ROOF), ...lid(B + 4, C, TALL - DEEP), ...lid(C + 4, D - 8, 60),
-      ['ic_out', 0, 0.01, A, 0, 1], ['ic_jaw_up', 16, 0.01, 186, 0, 0.9], ['ic_jaw_down', -20, ROOF + 2, 196, 0, 1], ['ic_flake', 0, 0.01, 262, 0, 0.92], ['ic_slabs', 22, 0.01, 350, 0, 1], ['ic_cubes', -30, 14, 350, 0, 1.35], ['ic_jaw_down', -52, ROOF + 2, 392, 2, 1],
+      ['ic_out', 0, 0.01, A, 0, 1], ['ic_jaw_up', 16, 0.01, 186, 0, 0.9], ['ic_jaw_down', -20, ROOF + 2, 196, 0, 1], ['ic_flake', 0, 0.01, 262, 0, 0.92], ['ic_slabs', 28, 0.01, 350, 0, 0.9], ['ic_cubes', -30, 14, 350, 0, 1.35], ['ic_jaw_down', -52, ROOF + 2, 392, 2, 1],
       ...[-66, -22, 22, 66].flatMap(x => [[x, 28], [x, 74], [x, 120]]).map(([x, y]) => ['ic_falls', x, y, C - 6, 0, 1, 1]),
       ...tower(2, 574, 1).map((q, i) => i ? [...q, 1] : q), ['ic_falls', -62, 60, 520, 0, 1], ['ic_falls', -62, 86, 520, 0, 1], ['ic_column', 52, 0.01, 480, 0, 1.4], ['ic_jaw_up', -44, 0.01, 610, 0, 1.4], ['ic_jaw_up', 50, 0.01, 650, 2, 1.1],
       ['ic_jaw_up', 22, 0.01, 738, 0, 0.8], ['ic_jaw_down', -18, 62, 800, 0, 0.95], ['ic_lolly', -14, 0.01, 744, 0, 0.8],
@@ -3621,14 +3627,14 @@ const GAP = 0.05, n = (v, d) => Math.round(v * d) / d, b64 = a => { const b = ne
 function createRuns(build) {
   let db = null, cur = null; const R = {}, open = new Promise(ok => { try { const q = indexedDB.open('whipline-runs', 1); q.onupgradeneeded = () => q.result.createObjectStore('best', { keyPath: 'key' }); q.onsuccess = () => { db = q.result; ok(db); }; q.onerror = () => ok(null); } catch (e) { ok(null); } });
   const ask = (mode, f) => open.then(() => new Promise(ok => { if (!db) { ok(null); return; } try { const q = f(db.transaction('best', mode).objectStore('best')); q.onsuccess = () => ok(q.result ?? true); q.onerror = () => ok(null); } catch (e) { ok(null); } }));
-  // a run starts: what: { key, id, skill, hard, wait, seed }
+  // a run starts: what: { key, id, skill, hard, wait, seed, fall: which fall he flies with, 1 the one before Dec 29 }
   R.start = what => { cur = what.key ? { ...what, dt: [], x: [], y: [], b: [], rows: [], next: 0 } : null; };
   // one picture: called right before the movement takes the inputs
   R.input = (dt, i) => { if (!cur) return; cur.dt.push(dt); cur.x.push(i.x); cur.y.push(i.y); cur.b.push((i.grab ? 1 : 0) | (i.skill ? 2 : 0) | (i.press ? 4 : 0) | (i.let ? 8 : 0) | (i.side === 1 ? 16 : i.side === -1 ? 32 : i.side === 2 ? 48 : 0)); if (cur.dt.length > 60000) cur = null; };
   // and after it
   R.at = (m, last) => { if (!cur) return; const P = m.P, q = P.rope; while (P.time > 0 && (P.time >= cur.next - 1e-9 || last)) { cur.rows.push([n(P.p.x, 100), n(P.p.y, 100), n(P.p.z, 100), n(P.v.x, 10), n(P.v.y, 10), n(P.v.z, 10), q ? m.SL.on ? 2 : 1 : m.WR.side ? m.WR.side > 0 ? 3 : 4 : m.GR.on ? m.ROL.t > 0 ? 6 : 5 : P.dashT > 0 ? 7 : 0, ...(q ? [n(q.px, 10), n(q.py, 10), n(q.pz, 10)] : [])]); cur.next += GAP; if (last) break; } };
   // he arrived. Only a better one replaces what is there
-  R.done = async time => { const c = cur; cur = null; if (!c) return false; const old = await ask('readonly', s => s.get(c.key)); if (old && old.time <= time) return false;
+  R.done = async time => { const c = cur; cur = null; if (!c) return false; if (c.fall > 1) c.key += ' fall ' + c.fall; /* a best with the old fall stays beside it */ const old = await ask('readonly', s => s.get(c.key)); if (old && old.time <= time) return false;
     const { dt, x, y, b, rows, next, ...head } = c; return !!await ask('readwrite', s => s.put({ ...head, time, build, on: new Date().toISOString().slice(0, 16), n: dt.length, dt: b64(new Float64Array(dt)), jx: b64(new Float64Array(x)), jy: b64(new Float64Array(y)), fl: b64(new Uint8Array(b)), gap: GAP, rows })); };
   R.all = () => ask('readonly', s => s.getAll()).then(l => Array.isArray(l) ? l : []);
   // the file, on a phone through its own share sheet, on a computer as a download. Says how many runs went into it
@@ -3660,10 +3666,10 @@ function createLesson(n) {
   return L;
 }
 return { FIRST, lessonAt, createLesson }; })();
-/* clean/shell/main.mjs */ const $95 = (() => { const { createMovement } = $14; const { createWorld } = $23; const { SECTIONS } = $58; const { LOOKS } = $59; const { createApp } = $60; const { wardrobe, OWN_ROPE } = $62; const { ENDLESS, LEVELS, beyond } = $65; const { level, medals, nextBuilt, OURS } = $64; const { STYLES } = $76; const { createSave } = $77; const { createCamera } = $78; const { createControls } = $79; const { createSound } = $80; const { createMusic } = $82; const { createHero } = $83; const { createRope } = $84; const { createStage } = $86; const { createFace } = $89; const { createHud } = $90; const { createGhost } = $92; const { tall } = $88; const { createRuns } = $93; const { createLesson, lessonAt, FIRST } = $94;
+/* clean/shell/main.mjs */ const $95 = (() => { const { createMovement } = $14; const { createWorld } = $23; const { SECTIONS } = $58; const { LOOKS } = $59; const { createApp } = $60; const { wardrobe, OWN_ROPE } = $62; const { ENDLESS, LEVELS, beyond } = $65; const { level, medals, nextBuilt, OURS } = $64; const { STYLES } = $76; const { createSave } = $77; const { FALL } = $1; const { createCamera } = $78; const { createControls } = $79; const { createSound } = $80; const { createMusic } = $82; const { createHero } = $83; const { createRope } = $84; const { createStage } = $86; const { createFace } = $89; const { createHud } = $90; const { createGhost } = $92; const { tall } = $88; const { createRuns } = $93; const { createLesson, lessonAt, FIRST } = $94;
 // Puts the parts together: the world, the movement, the camera, the picture, the sound, the thumbs. This is the only file that knows them all.
          
-            
+             
 const THREE = window.THREE, page = document.getElementById('game'), canvas = document.getElementById('view'), save = createSave(window.localStorage, medals('city', 0)), ask = new URLSearchParams(location.search), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.outputEncoding = THREE.LinearEncoding; renderer.toneMapping = THREE.NoToneMapping; let sharp = Math.min(2, devicePixelRatio || 1); renderer.setPixelRatio(sharp);
 const sound = createSound(), music = createMusic(sound), stage = createStage(THREE, renderer, LOOKS), cam = createCamera(), hero = createHero(THREE), rope = createRope(THREE), hud = createHud(page), ghost = createGhost(THREE), fit = wardrobe(THREE, hero.J), runs = createRuns(document.lastModified); stage.scene.add(hero.root, ghost.root, fit.root);
@@ -3694,7 +3700,7 @@ function play(k) { what = null; key = ''; begin(k, k === 'endless' ? null : LEVE
 function begin(k, list, skill, pause) {
   id = k; const endless = !list, from = +(ask.get('from') || 0), seed = +(ask.get('seed') || 0) || (endless ? 1 + Math.floor(Math.random() * 1e6) : 1); settings(); stage.clear(); // the old world goes first: a new one speaks up while it is being made
   W = createWorld({ seed, endless, next: i => endless ? k === 'endless' ? ENDLESS(i + from, seed) : SECTIONS[k] : list[i] ? SECTIONS[list[i]] : i === list.length ? beyond(list[i - 1]) : null, listen: (t, s) => { stage.heard(t, s); if (t === 'train') { sound.play('horn', true); hud.say('TRAIN', true); } if (t === 'topple' && game) { const q = s.row.at[s.i], d = Math.abs(q.z + s.sec.z0 - game.m.P.p.z); cam.shake = Math.max(cam.shake, clamp(0.9 - d / 420, 0.15, 0.7)); if (s.down) sound.play('collapse'); else sound.play('topple', clamp(1.1 - d / 500, 0.3, 1)); if (s.row.solo) { if (s.down) cam.shake = 1; else hud.say('TIMBER', true); } else if (!s.i) hud.say('THE CITY FALLS', true); } if (t === 'blow' && game) { cam.shake = 1; sound.play('boom'); hud.say('THE CLOCK BLOWS', true); } if ((t === 'shut' || t === 'landed') && game) { const p = game.m.P.p, d = Math.hypot(s.z - p.z, s.x - p.x), g = clamp(1.1 - d / 240, 0, 1) * (s.z < p.z ? 0.6 : 1); if (g > 0.08 && now() - bang > 90) { bang = now(); sound.at((p.x - s.x) / 60, () => sound.play(s.mover.art === 'sp_piston' ? 'hammer' : 'thud', g)); if (t === 'landed') cam.shake = Math.max(cam.shake, 0.45 * g); } } } });
-  game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause, look: !again, roll: Math.floor(Math.random() * 1e4) }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; goal = 0; runs.start({ key, id: k, skill, hard: !!kept().set.hard, wait: pause, seed, ...(again ? { look: false } : {}) }); beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
+  game = createMovement(W, { skill, hard: !!kept().set.hard, chance: Math.random, listen: heard, wait: pause, look: !again, roll: Math.floor(Math.random() * 1e4) }); stage.setWorld(W); const m = game.m, P = m.P; cam.reset(P.p); rope.clear(); rope.throw(); rope.shot = 1; Object.assign(D, { x: P.p.x, y: P.p.y, z: P.p.z }); ghost.on = !!kept().set.ghost && id === 'district'; ghost.root.visible = false; start = P.p.z; goal = 0; runs.start({ key, id: k, skill, hard: !!kept().set.hard, wait: pause, seed, fall: FALL.v, ...(again ? { look: false } : {}) }); beat = top = chain = dashes = 0; hud.clear(); C.clear(); last = 0;
 }
 function home() { mode = 'menu'; soon(); id = null; game = null; stage.clear(); C.release(); sound.sleep(); hud.clear(); ghost.root.visible = false; }
 // the run is over: the numbers go to the interface, which shows them and keeps them

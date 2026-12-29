@@ -10,7 +10,9 @@ swap("BASE = { at: '../art/' }", "BASE = { at: 'art/' }", 1); swap("at = '../../
 const sum = f => createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8), marks = {}; for (const d of fs.readdirSync(path.join(here, 'art'))) for (const f of fs.readdirSync(path.join(here, 'art', d))) if (f.endsWith('.js')) marks[d + '/' + f.slice(0, -3)] = sum(path.join(here, 'art', d, f));
 swap("e.src = BASE.at + name + '.js'", "e.src = BASE.at + name + '.js?' + (" + JSON.stringify(marks) + "[name] || '')", 1);
 for (const f of ['look', 'ui', 'sfx']) swap('src="interface/' + f + '.js"', 'src="interface/' + f + '.js?' + sum(path.join(root, 'interface', f + '.js')) + '"', 1);
+const NO = 1 + +(/city-swing-v(\d+)/.exec(fs.readFileSync(path.join(to, '../sw.js'), 'utf8')) || [0, 0])[1]; // the number ship.sh gives the cache right after this
 const TRIAL = `<a id="others" href="../">Other versions</a><p id="trouble" hidden></p><script>{
+window.WHIPLINE = ${NO}; // stands in Settings, so he can see which build he has
 const trouble = document.getElementById('trouble'), say = t => { if (document.getElementById('glass')) return; trouble.textContent = t; trouble.hidden = false; }; // only while the game hasn't started
 addEventListener('error', e => { if (e.message) say(/webgl/i.test(e.message) ? 'This browser could not start 3D graphics, so the game can’t run in it.' : 'The game did not start: ' + e.message); });
 if (/[?&]blind\\b/.test(location.search)) { // for checking the page in a browser without 3D graphics: everything runs, only the 3D picture stays empty

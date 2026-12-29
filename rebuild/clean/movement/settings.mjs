@@ -3,6 +3,10 @@
 export const STEP = 1 / 120, MAX_STEPS = 8;
 // how heavy he is, m/s2. up: on the rope and while he rises. down: once he falls. hang: how much goes away right at the top, within HANG m/s of it
 export const GRAVITY = { base: 30, up: 36, down: 48, hang: 0.12, hangAt: 12, light: 0.10 };
+// How he falls off the rope, his word of Dec 29: the dive sharper, the glide as it is, the middle halfway between them.
+// dive: what stick forward pulls on top of the old dive, all of it from 70 percent of the stick and while he falls slower than half of `until`, nothing from `until` on: he tips over at once. fall: the pull with no input once he falls. The glide keeps GRAVITY.down.
+// One step back to the frozen game: dive 0, fall 48. After one second from level flight he falls 83 dive, 52 middle, 22 glide (m/s). Before: 59, 43, 22.
+export const FALL = { v: 2, dive: 50, until: 80, fall: 58 }; // v goes into every run that is kept, so it is known which fall it was flown with
 export const JUMP = Math.sqrt(GRAVITY.up / 27); // jumps and bounces grew with the pull, so they still reach what they were placed for
 export const BODY = { r: 0.5, stand: 0.95 };
 export const ASSIST = 0.5; // how much the game helps you steer, 0 to 1

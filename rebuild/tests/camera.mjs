@@ -1,7 +1,7 @@
 // How far the view turns from one picture to the next at top speed. The developer's own recordings (about 200 pictures a second) and made-up flights at 140 m/s with side dashes, at 180 pictures a second.
 //   node rebuild/tests/camera.mjs
 // Limits above 130 m/s: usually about 0.2 degrees a picture, 2.5 at most, 7 on a slam; the point he looks at at least 11 m from the lens; the lens at least 4.5 m from him at any speed.
-import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { createWorld } from '../clean/world/world.mjs'; import { createMovement } from '../clean/movement/index.mjs'; import { createCamera } from '../clean/shell/camera.mjs'; import { SECTIONS } from '../clean/areas/index.mjs';
+import './old-fall.mjs'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { createWorld } from '../clean/world/world.mjs'; import { createMovement } from '../clean/movement/index.mjs'; import { createCamera } from '../clean/shell/camera.mjs'; import { SECTIONS } from '../clean/areas/index.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), un = (T, s) => { const b = Buffer.from(s, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, dice = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; let bad = 0;
 function fly(name, W, G, frames, wide, before) {
   const m = G.m, C = createCamera(dice(7)), D = { x: 0, y: 0, z: 0 }, turns = [], slams = []; C.wide = wide; C.reset(m.P.p); let old = null, near = 99, far = 99, slam = 9, top = 0; G.on.hit = () => { slam = 0; m.hitOnce = true; };

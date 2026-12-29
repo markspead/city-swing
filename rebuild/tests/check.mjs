@@ -4,7 +4,7 @@
 //   node rebuild/tests/check.mjs file <game.html>  any later version of the one-file game
 //   runs recorded anew after a change he asked for (anew.mjs) belong to the clean movement alone: the frozen game skips them
 //   add  only=<part of a name>  ground=flat|hills  tolerance=<metres>
-import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { STATE } from './reference.mjs';
+import './old-fall.mjs'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { STATE } from './reference.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.join(here, '../recorded'), A = process.argv.slice(2), opt = k => (A.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1), mode = A[0] === 'reference' || A[0] === 'file' ? A[0] : 'clean', tol = +opt('tolerance') || 0;
 const un = (T, s) => { const b = Buffer.from(s, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 export function load(name) { const r = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, name)))); return { ...r, dt: un(Float64Array, r.dt), x: un(Float64Array, r.x), y: un(Float64Array, r.y), buttons: un(Uint8Array, r.buttons), state: un(Float64Array, r.state) }; }

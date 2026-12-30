@@ -7,10 +7,10 @@
 //   820 to 960    the colonnade: low between its columns lies the speed-up
 //   960 to 1130   the road is gone again, and the current of the whirlpool flows over the hole
 //   1130 to 1290  tall houses again, one from the left, one from the right
-//   1290 to 1610  the bottom: the biggest temple of all, then two walls grown over with coral, one from the left, one from the right, and the gate behind them
+//   1290 to 1670  the bottom: the biggest temple of all, then two walls grown over with coral, one from the left, one from the right, and the gate behind them
 // x is to the left, z ahead. Heights are from the road.
 import { stories, pole, ease } from './laying.mjs';
-const IN = 64, RIM = 330, END = 1610, LONG = 2300, EYE = 1290, TOP = -110, BOTTOM = -400, R = 200;
+const IN = 64, RIM = 330, END = 1670, LONG = 2300, EYE = 1290, TOP = -110, BOTTOM = -400, R = 200;
 const guide = z => z < IN ? 0 : z < RIM ? TOP * ease((z - IN) / (RIM - IN - 40)) : z < EYE ? TOP + (BOTTOM - TOP) * (z - RIM) / (EYE - RIM) : BOTTOM;
 const H = Array.from({ length: LONG + 1 }, (_, z) => Math.round(guide(z) * 100) / 100);
 const inside = z => ease((z - RIM + 40) / 120) * ease((EYE + 60 - z) / 160); // how much of the whirlpool there is at z
@@ -22,7 +22,7 @@ const shape = (x, z) => { const a = Math.abs(x), w = inside(z), y = z < IN ? 0 :
   if (GAPS.some(([a, b]) => z > a && z < b)) return y - 90 - Math.max(0, x - 44) * 1.4 + r;
   return flat * (1 - w) + (y + l + r) * w; };
 const T = (x, z, n, o) => stories('at', x, z, n, o), wire = (x, y, z, l = 46, r = 56) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[l, y + 14], [x, y + 1], [-r, y + 18]] });
-const JELLIES = [[-30, 742], [0, 736], [30, 742], [-20, 786], [18, 790], [-28, 1098], [4, 1094], [34, 1100], [14, 1176], [46, 1176], [-28, 1590], [0, 1584], [28, 1590]];
+const JELLIES = [[-30, 742], [0, 736], [30, 742], [-20, 786], [18, 790], [-28, 1098], [4, 1094], [34, 1100], [14, 1176], [46, 1176], [-28, 1590], [0, 1584], [28, 1590], [-28, 1650], [0, 1644], [28, 1650]];
 // the rest of the city, on the side of the whirlpool and on its way down
 function dress(ground, r) { const P = [], N = ['at_house', 'at_ruin', 'at_arch', 'at_pillar', 'at_pillar', 'at_temple', 'at_lean', 'at_stack', 'at_mast', 'at_ruin'];
   for (let z = 372, i = 0; z < 1330; z += 19, i++) { const s = i % 5 < 3 ? -1 : 1, k = Math.floor(r() * 3), x = s < 0 ? -(48 + 24 * k + 15) : 44 + 24 * k + 15, n = N[Math.floor(r() * N.length)]; if (s < 0 && GAPS.some(([a, b]) => z > a - 30 && z < b + 30)) continue; P.push([n, x, -0.5, z, (n === 'at_temple' ? 0.6 : 0.8) + r() * 0.6, s * -1.57 + (r() - 0.5) * 0.5, 700]); }
@@ -46,7 +46,7 @@ export const MAELSTROM = {
       ['at_temple', 0, 0, 1350, 0, [2.3, 3.2, 2.3]], ...T(28, 1430, 2, { across: 1, bare: 3, thick: 0.35, tall: 1.8 }), ['at_pillar', 58, 0, 1490, 0, [1.6, 2.4, 1.6]], ...T(-28, 1515, 2, { across: 1, bare: 3, thick: 0.35, tall: 1.8 })] },
     { kit: 'set', at: ROW },
     { kit: 'wind', kept: 1, at: 966, to: 1130, path: [[940, -10, guide(940) + 44], [1000, -16, guide(1000) + 60], [1060, 0, guide(1060) + 76], [1110, 12, guide(1110) + 84], [1160, 6, guide(1160) + 84]], ringsAt: [980, 1030, 1080, 1120], low: [] },
-    { kit: 'pins', at: [ wire(-8, 52, 112, 60, 60), wire(8, 54, 168, 60, 60), wire(-6, 52, 226, 60, 60), wire(10, 56, 290, 60, 60), wire(-14, 60, 372), wire(-22, 50, 420), wire(-6, 56, 462), wire(20, 50, 510), wire(0, 54, 548), wire(-22, 52, 592), wire(2, 56, 634), wire(0, 58, 676), wire(-12, 54, 716), wire(8, 50, 752), wire(-8, 52, 790), wire(18, 56, 828), wire(-18, 60, 862), wire(18, 58, 902), wire(-16, 56, 946), wire(-14, 50, 996), wire(8, 52, 1040), wire(-4, 66, 1084), wire(-20, 74, 1130), wire(-28, 54, 1172), wire(-22, 52, 1210), wire(4, 54, 1246), wire(22, 50, 1284), wire(-4, 58, 1322), wire(4, 50, 1382, 60, 60), wire(-8, 52, 1432, 40, 60), wire(8, 52, 1490, 60, 40), wire(-10, 50, 1548, 50, 50), pole(-10, 46, END - 24)] },
+    { kit: 'pins', at: [ wire(-8, 52, 112, 60, 60), wire(8, 54, 168, 60, 60), wire(-6, 52, 226, 60, 60), wire(10, 56, 290, 60, 60), wire(-14, 60, 372), wire(-22, 50, 420), wire(-6, 56, 462), wire(20, 50, 510), wire(0, 54, 548), wire(-22, 52, 592), wire(2, 56, 634), wire(0, 58, 676), wire(-12, 54, 716), wire(8, 50, 752), wire(-8, 52, 790), wire(18, 56, 828), wire(-18, 60, 862), wire(18, 58, 902), wire(-16, 56, 946), wire(-14, 50, 996), wire(8, 52, 1040), wire(-4, 66, 1084), wire(-20, 74, 1130), wire(-28, 54, 1172), wire(-22, 52, 1210), wire(4, 54, 1246), wire(22, 50, 1284), wire(-4, 58, 1322), wire(4, 50, 1382, 60, 60), wire(-8, 52, 1432, 40, 60), wire(8, 52, 1490, 60, 40), wire(-10, 50, 1556, 50, 50), wire(8, 52, 1606, 50, 50), pole(-10, 46, END - 24)] },
     { kit: 'spools', at: [[0, 30, 262], [-20, 26, 450], [20, 26, 520], [0, 40, 700], [0, 20, 850], [0, 70, 1060], [20, 26, 1190], [0, 30, 1420]] },
   ],
 };

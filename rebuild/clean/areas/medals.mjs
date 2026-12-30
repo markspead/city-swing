@@ -36,6 +36,7 @@ export const MEDALS = {
   'daylight': [24, 28, 36],
   'timber': [17, 19.5, 25],
   'station': [23, 26.5, 34],
+  'canopy': [22.5, 26, 33],
   'razorback': [21.5, 24.5, 31],
   'clockwork': [23.5, 28, 36],
   'idol': [26, 29.5, 37],

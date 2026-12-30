@@ -30,6 +30,8 @@ export const RAZORBACK = {
   area: 'desert', art: 'arches', past: 'arches', name: 'Razorback', long: LONG, wide: 128, sets: ['canyonwalls', 'mesa'], bends: BENDS, height: H, exit: PIT, land: { shape, floor: PIT - 30, far: 900 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'slam',
   rush: [4, 20, 588],
   pieces: [
+    // a blade of rock that reaches over the middle from the left: whoever only holds Grab and never steers doesn't get past it
+    { kit: 'set', at: [['cy_blade', -20, 0, 600, 0, [1.5, 1.4, 1]]] },
     { kit: 'set', at: [
       // the plunge
       ...fin(38, 122, 4, { hold: 0 }), ...fin(-40, 130, 4, { hold: 0, flip: 1 }), ['cy_ropebridge', 0, 96, 118, 0, 0.95], ['cy_ropebridge', 0, 34, 172, 0, 1],

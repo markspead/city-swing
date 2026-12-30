@@ -72,6 +72,8 @@ export const HORN = {
   chase: { from: SNOW + 300, front: SNOW + 226, to: EDGE + 40, mid: MID, half: 66, line: h, edge: EDGE },
   show: JUMPS.map(([n, z, dx]) => [n, Math.round(mid(z) + dx), -0.3, z, 1, 0]), rush: [-14, -22, 452],
   pieces: [
+    // a needle in the right lane of the drop: whoever only holds Grab and never steers flies into it
+    { kit: 'set', at: [['mt_needle_a', -24, -40, 250, 0, 1.1]] },
     { kit: 'put', at: ROCK.map(solid).concat(CLOUDS.map(([x, y, z]) => ({ x, y: y + 4, z, hx: 29, hy: 4, hz: 13, roof: 1, boing: 44, kind: 'bouncy', own: 1 }))) },
     { kit: 'set', at: [
       ['mt_vault', 2, 0.01, 104, 0, 1], ['mt_curtain', 25, 16, 104, 0, 1],

@@ -44,6 +44,8 @@ export const CANOPY = {
   area: 'jungle', art: 'treetops', past: 'river', name: 'Canopy', long: LONG, wide: 128, sets: ['jungt', 'junglewalls', 'waterfall'], bends: BENDS, height: H, exit: CRACK, land: { shape, floor: FLOOR }, dress, start: [0, 42, 34], goal: [0, END], skill: 'bounce',
   rush: [21, 21, 380],
   pieces: [
+    // a trunk that reaches over the middle of the crack from the left: whoever only holds Grab and never steers doesn't get past it
+    { kit: 'set', at: [['ju_tree_foot', 26, 0.01, 1320, 1, [0.35, 1, 1], 3]] },
     { kit: 'put', at: [ // the rock round the hole and of the crack
       ...[1, -1].flatMap(s => [rockBox(s * (WIDE + 40), (IN + OUT) / 2, 38, (OUT - IN) / 2, HOLE - 20, 8, 1), ...Array.from({ length: 24 }, (_, i) => rockBox(s * (gap(OUT + 14 + i * 22) + 1 + 20), OUT + 14 + i * 22, 20, 15, CRACK - 20, 8, 1)), rockBox(s * (GAP + 56), OUT + 14, 40, 16, HOLE, 8)]),
       { ...rockBox(0, OUT + 14, GAP + 16, 20, HOLE - 20, CRACK, 1), roof: 1, cliff: 1 },

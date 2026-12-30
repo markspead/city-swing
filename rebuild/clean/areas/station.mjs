@@ -38,6 +38,8 @@ export const STATION = {
   area: 'mountains', art: 'slope', past: 'slope', name: 'Top Station', long: LONG, wide: 128, sets: ['ground', 'peak'], bends: [[120, 420, 40], [1540, 1760, -40]], height: H, exit: LOW, land: { shape, floor: FLOOR, far: 900 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'leap',
   rush: [0, 14, 1030],
   pieces: [
+    // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'set', at: [...[0, 1, 2].flatMap(i => [['mt_fin', -14, 120 + i * 100, 1230, 0, [1.6, 1.4, 1.2], 3], ['mt_fin', 14, 60 + i * 100, 1330, 2, [1.6, 1.4, 1.2], 3]])] },
     { kit: 'put', at: STEPS.map(step).concat(CLOUDS.map(([x, y, z, v]) => ({ x, y: y + 6, z, hx: 25, hy: 4, hz: 15, roof: 1, boing: v, kind: 'bouncy', own: 1 }))) },
     { kit: 'set', at: CARS.concat([
       // the village
@@ -47,7 +49,7 @@ export const STATION = {
       // the second
       ['mt_beam', 0, 14, 798, 0, 1.1], ['mt_beam', -26, 40, 816, 0, 1.4], ['mt_fin', -4, 0, 892, 2, 1.5], ['mt_needle_a', -48, 0, 868, 0, 1.2], ...tower(42, 830, 2, { crest: 1, long: 1.3 }), ...tower(-46, 778, 1, { thick: 1.3, crest: 1, flip: 1 }),
       // the top
-      ['mt_station', 0, 0, 1024, 0, 2], ...tower(24, 1118, 3, { thick: 0.5, long: 1.5 }), ...tower(-24, 1150, 3, { thick: 0.5, long: 1.5, flip: 1 }), ['mt_needle_a', -22, 0, 1080, 0, 0.9],
+      ['mt_station', 0, 0, 1024, 0, 2], ...tower(24, 1118, 3, { thick: 0.5, long: 1.5 }), ...tower(-24, 1150, 3, { thick: 0.5, long: 1.5, flip: 1 }), ['mt_beam', 0, 60, 1156, 0, 1.1], ['mt_needle_a', -22, 0, 1080, 0, 0.9],
       // the way down
       ...tower(40, 1268, 7, { hold: 0, long: 1.4 }), ...tower(-41, 1296, 7, { hold: 0, long: 1.5, flip: 1 }), ...tower(41, 1378, 6, { hold: 0, long: 1.5, crest: 1 }), ...tower(-40, 1408, 5, { hold: 0, long: 1.5, crest: 1, flip: 1 }), ...tower(43, 1486, 3, { hold: 1, long: 1.3, crest: 1 }), ...tower(-44, 1506, 3, { hold: 1, long: 1.2, flip: 1 }),
       ['mt_overhang', 25, 330, 1262, 0, 0.9], ['mt_overhang', -26, 262, 1300, 2, 0.95], ['mt_overhang', 25, 196, 1346, 0, 0.95], ['mt_beam', 0, 140, 1380, 0, 1.35], ['mt_overhang', -25, 92, 1420, 2, 0.95], ['mt_overhang', 27, 40, 1462, 0, 0.8],

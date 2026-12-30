@@ -44,6 +44,9 @@ export const SINKHOLE = {
   ski: { sand: 1, mid: Array(13).fill(0), soft: 40, runs: [{ from: 66.5, to: 246, half: 46 }], ramps: [[[0, 0.1, 0.35, 0.95, 1.7, 2.6, 3.75, 5.1, 6.7, 8.5, 9.9], 0, 230, 60, 32, 0.8]] },
   rush: [4, 22, 420],
   pieces: [
+    // two houses that reach into the street, one from each side: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'put', at: [...[[-28, 660], [28, 720]].map(([x, z]) => ({ x, y: floor(z) + 58, z: z + 10.5, hx: 25, hy: 57, hz: 2, kind: 'bridge', tone: 1 }))] }, // their backs
+    { kit: 'set', at: [['bd_side_a', -28, 0.01, 660, 0, [1.6, 2.4, 1], 3], ['bd_side_b', 28, 0.01, 720, 0, [1.6, 2.4, 1], 3]] },
     { kit: 'set', at: walls.concat([
       ['bd_obelisk', 26, 0, 128, 0, 0.8], ['bd_obelisk', -22, 0, 172, 2, 0.8], ['bd_jar', 6, 0, 178, 0, 0.7],
       ['bd_ribs', -4, 0, 314, 0, 1], ['bd_ribs', 6, 0, 426, 0, 1],

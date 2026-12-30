@@ -32,6 +32,9 @@ export const TERRACES = {
   area: 'dunes', like: 'sunken', past: 'sinkhole', name: 'The Long Way Down', long: LONG, wide: 128, exact: 1, sets: ['duneswalls', 'dunet'], bends: [[720, 860, 34], [1250, 1420, -40]], height: H, exit: -200, land: { shape, floor: -220 }, dress, start: [0, 87, 34], goal: [0, END], skill: 'glide',
   rush: [0, 22 + down(1146), 1146],
   pieces: [
+    // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'put', at: [...[[26, 500, 1.6], [-26, 600, 2.2]].map(([x, z, k]) => ({ x, y: floor(z) + 24 * k, z: z + 10.5, hx: 31, hy: 23.5 * k, hz: 2, kind: 'bridge', tone: 1 }))] }, // their backs
+    { kit: 'set', at: [['bd_side_a', 26, down(500) + 0.01, 500, 0, [2, 1.6, 1]], ['bd_side_b', -26, down(600) + 0.01, 600, 0, [2, 2.2, 1]]] },
     { kit: 'set', at: walls.concat(laid([
       ['bd_king', 34, 0, 452, 0, 1.8], ['bd_king', -34, 0, 452, 0, 1.8], ob(4, 504, 0.9),
       ['bd_aqua', 0, 0, 592, 0, 1], ['bd_aqua', 23, 0, 664, 0, [1, 1.7, 1]],

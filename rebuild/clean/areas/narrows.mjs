@@ -46,6 +46,8 @@ export const NARROWS = {
   area: 'desert', art: 'gorge', past: 'gorge', name: 'The Narrows', long: LONG, wide: 128, sets: ['canyonwalls', 'mesa', 'avalanche', 'waterfall'], bends: BENDS, height: H, exit: DOWN, land: { shape, floor: DOWN - 30 }, dress, start: [0, 42, 34], goal: [0, F + 460], skill: 'dash',
   rush: [0, 19, 668],
   pieces: [
+    // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'set', at: [...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 60 + 0.01, 960, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1040, 1, [0.35, 1, 1], 3])] },
     { kit: 'set', at: walls.concat(low, [
       ['cy_ropebridge', 0, 80, 132, 0, 1.5], ['cy_overhang', -24, 12, 176, 2, 0.9], ['cy_overhang', 30, 20, 238, 0, 0.9], ['cy_ropebridge', 0, 25, 304, 0, 1],
       ...tower(0, 430, 1, 0).map((q, i) => i ? [...q, 1] : q), /* only its foot has pins, so nobody climbs out over the canyon */ ['cy_hoodoo_b', 34, 0, 384, 0, 1.2], ['cy_hoodoo_a', -42, 0, 474, 0, 0.9],

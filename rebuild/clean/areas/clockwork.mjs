@@ -31,6 +31,8 @@ export const CLOCKWORK = {
   blow: { at: 930, x: 0, y: 90, z: 1060, wall: OUT - 4 },
   rush: [0, 40, 600],
   pieces: [
+    // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'set', kind: 'brass', at: [...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 100 + 0.01, 1180, 1, [0.35, 1.67, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 100 + 0.01, 1270, 1, [0.35, 1.67, 1], 3])] },
     { kit: 'set', kind: 'brass', at: walls.concat(front, town, [ ['sp_bigpipe', 0, 30, 178, 0, 1.35], ['sp_bigpipe', 0, 70, 250, 0, 1.35], ['sp_boiler', 0, 0, 316, 0, 1], ['sp_bandpipe', 34, 0, 362, 0, 1.2], ['sp_bandpipe', -34, 0, 362, 0, 1.2], ['sp_bigpipe', 0, 84, 890, 0, 1.2] ]) },
     { kit: 'gears', at: GEARS },
     { kit: 'put', at: HAMMERS },

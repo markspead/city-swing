@@ -26,6 +26,8 @@ export const BIGLIFT = {
   rush: [32, 40, 742],
   ropes: [...[-18, 8].map(x => ({ a: [-1, 324, 1200], b: [x, 226, 1212], r: 0.4, col: '#23324f' })), ...[-36, 36].map(x => ({ a: [4, 366, 372], b: [x, 164, 372], r: 0.5, col: '#23324f' })), ...[[-40, 8], [40, 8], [-46, 30], [46, 30]].map(([d, y], i) => ({ a: [8, 262, 1330 + (i % 2 ? 6 : -6)], b: [6, y + 102, 1330 + d], r: 0.5, col: '#23324f' }))],
   pieces: [
+    // two houses across the way to the raft, one from each side and both over the middle: whoever only holds Grab and never steers doesn't get past them
+    { kit: 'set', at: [...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 60 + 0.01, 1500, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1570, 1, [0.35, 1, 1], 3])] },
     { kit: 'put', at: [{ x: 0, y: (FLOOR + TOP) / 2 + 1, z: D + 6, hx: 128, hy: (TOP - FLOOR) / 2, hz: 14, roof: 1, cliff: 1, open: 0, kind: 'rock', own: 1 },
       load(-30, 512, 0.4, -170), load(-28, 650, 2, -176), 
       load(16, 1142, 0.2, 74, 84), box(-5, 56, 92, 1212, 15, 7),

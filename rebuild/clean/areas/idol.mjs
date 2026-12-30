@@ -42,6 +42,8 @@ export const IDOL = {
   area: 'jungle', art: 'falls', like: 'river', past: 'river', name: 'The Idol', long: LONG, wide: 128, sets: ['jungt', 'junglewalls', 'waterfall'], height: H, exit: DOWN, land: { shape, sunk: 2.5, floor: DOWN - 30 }, dress, start: [0, 42, 34], goal: [0, OUT + 100], skill: 'dash',
   rush: [24, 21, 420],
   pieces: [
+    // a tree in the middle of the river, left or right of it: whoever only holds Grab and never steers doesn't get past
+    { kit: 'set', at: [['ju_tree_foot', 10, 0.01, 640, 0, [1.2, 1, 0.7], 3], ['ju_tree_top', 10, 60.01, 640, 0, [1.2, 1, 0.7], 3]] },
     { kit: 'put', at: STAIR.map(([z, y]) => ({ x: 0, z: (z - 7 + EDGE) / 2, y: y - 30, hx: 128, hy: 30, hz: (EDGE - z + 7) / 2, open: 1, roof: 1, cliff: 1, kind: 'rock', own: 1 })) }, // the steps
     { kit: 'put', at: [ // the rock over and beside the temple: nobody flies over it or round it
       { x: 0, z: (DOOR + 26 + OUT) / 2, y: (DOWN + 64 + CLIFF) / 2, hx: 128, hy: (CLIFF - DOWN - 64) / 2, hz: (OUT - DOOR - 26) / 2, open: 0, kind: 'rock', own: 1 }, ...[-1, 1].map(s => ({ x: s * 84, z: (DOOR + 26 + OUT) / 2, y: DOWN + 40, hx: 44, hy: 60, hz: (OUT - DOOR - 26) / 2, kind: 'rock', own: 1 })),

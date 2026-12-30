@@ -31,10 +31,10 @@ function dress(ground, r) {
   for (const s of [1, -1]) { let i = 0; for (let z = OUT + 26; z < LONG - 40; i++) { for (let j = 0; j < 2; j++) put(SIDES[(i + j) % 2], s * (gap(z) + 15 + j * 5), CRACK - 2 + j * 102, z, 1.8, s * PI / 2, 620); z += stepping(BENDS, s * GAP, 52)(z); } }
   // the wood goes on to both sides, tree behind tree
   for (let i = 0; i < 36; i++) { const s = i % 2 ? 1 : -1, z = 16 + i * 38 + r() * 18, k = 1.15 + (i % 4) * 0.28, x = s * ((z > IN - 40 ? 130 : 112) + 20 * k + (i % 3) * 52 + r() * 20), n = 1 + (i % 3 === 1 ? 1 : 0); for (let j = 0; j <= n + 1; j++) put(j === 0 ? 'ju_tree_foot' : j === n + 1 ? 'ju_tree_top' : 'ju_tree_mid_a', x, j * 60 * k - 4, z, k, (j % 2) * PI + (i % 5), 640); }
-  for (let i = 0; i < 20; i++) { const s = i % 2 ? 1 : -1, z = IN + 20 + i * 62, x = s * (WIDE + 44 + (i % 3) * 40 + r() * 20); put(i % 3 ? 'ju_kapok' : 'ju_tree_s', x, 8, z, 1.5 + r() * 0.9, r() * 6, 800); }
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? -1 : 1, z = 60 + (i >> 1) * 170; put('ju_hills', s * (330 + 20 * Math.sin(i * 2.1)), 0, z, 2, s * 1.57, 900); }
+  for (let i = 0; i < 20; i++) { const s = i % 2 ? 1 : -1, z = IN + 20 + i * 62, x = s * (WIDE + 44 + (i % 3) * 40 + r() * 20); put(i % 3 ? 'ju_giant' : 'ju_young', x, 8, z, 1.5 + r() * 0.9, r() * 6, 800); }
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? -1 : 1, z = 60 + (i >> 1) * 170; put('ju_mound', s * (330 + 20 * Math.sin(i * 2.1)), 0, z, 2, s * 1.57, 900); }
   // green on the ground
-  const green = [['ju_fern', 5, 6], ['ju_tree_s', 2, 9], ['ju_fern', 4, 5], ['ju_stump', 1, 1], ['ju_bush', 1, 2], ['ju_fern', 6, 7]];
+  const green = [['ju_fern', 5, 6], ['ju_young', 2, 9], ['ju_fern', 4, 5], ['ju_stump', 1, 1], ['ju_round', 1, 2], ['ju_fern', 6, 7]];
   for (let i = 0; i < 80; i++) { const z = 74 + r() * 1700, s = i % 2 ? 1 : -1; if (z > IN - 14 && z < OUT + 14) continue; const x = s * (z > OUT ? 18 + r() * 22 : 26 + r() * 74), [n, m, w] = green[Math.floor(r() * green.length)]; for (let k = 0; k < m; k++) { const X = x + (r() - 0.5) * 2 * w, Z = z + (r() - 0.5) * 2 * w; if (Math.abs(Z - 66) < 8 || Math.abs(Z - IN) < 8 || Math.abs(Z - OUT) < 8 || Z > OUT && Math.abs(X) > GAP - 4) continue; P.push([n, X, -0.1, Z, n === 'ju_fern' ? 1.4 + r() * 1.2 : 0.8 + r() * 0.6, r() * 6.28]); } }
   return P;
 }

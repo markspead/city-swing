@@ -39,6 +39,7 @@ export const MEDALS = {
   'canopy': [22.5, 26, 33],
   'glacier': [23.5, 27, 34],
   'biglift': [25, 29, 36],
+  'terraces': [24, 28, 35],
   'razorback': [21.5, 24.5, 31],
   'clockwork': [23.5, 28, 36],
   'idol': [26, 29.5, 37],

@@ -42,6 +42,7 @@ export const MEDALS = {
   'terraces': [24, 28, 35],
   'maelstrom': [21, 24, 30],
   'viaduct': [31.5, 36, 45],
+  'highstreet': [17, 19.5, 25],
   'razorback': [21.5, 24.5, 31],
   'clockwork': [23.5, 28, 36],
   'idol': [26, 29.5, 37],

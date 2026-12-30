@@ -1,7 +1,7 @@
 // Can a place be finished with nothing but Grab? Three thumbs that never steer: let go early, let go late, tap; and twenty more rhythms, since three let ten of fifteen levels through (Dec 30). A redesigned place must stop all three.
 //   node rebuild/tests/onebutton.mjs [ids]        without ids: the redesigned places (they fail the check when one gets through) and then how all the others stand
 import { SECTIONS } from '../clean/areas/index.mjs'; import { TABLE } from '../clean/areas/levels.mjs'; import { createWorld } from '../clean/world/world.mjs'; import { createMovement } from '../clean/movement/index.mjs';
-export const DONE = ['horn', 'narrows', 'freezer', 'idol', 'sinkhole', 'castoff', 'daylight', 'clockwork', 'timber', 'razorback', 'station', 'canopy', 'glacier', 'biglift', 'terraces', 'maelstrom', 'viaduct']; // the places that were laid by hand and have to pass
+export const DONE = ['horn', 'narrows', 'freezer', 'idol', 'sinkhole', 'castoff', 'daylight', 'clockwork', 'timber', 'razorback', 'station', 'canopy', 'glacier', 'biglift', 'terraces', 'maelstrom', 'viaduct', 'highstreet']; // the places that were laid by hand and have to pass
 // way: early, late, tap, or [how far behind the pin he lets go, how long until he holds again]
 export const RHYTHMS = [5, 9, 12, 14, 18].flatMap(at => [0.05, 0.08, 0.15, 0.25].map(wait => [at, wait]));
 export function grabOnly(id, way, max = 60) { const [at, wait] = Array.isArray(way) ? way : [way === 'late' ? 14 : 9, way === 'tap' ? 0.25 : 0.08];

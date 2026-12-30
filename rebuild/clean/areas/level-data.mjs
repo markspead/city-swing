@@ -1,7 +1,7 @@
 // Fifteen levels for each area, three rows of five. A name alone is that place as it is. [place, idea, what is special] is a level of its own, about one thing. flip turns the bends the other way.
 const F = { flip: 1 };
 export const ROWS = {
-  city: ['district', 'timber', ['plunge', 'line'], ['plunge', 'fast', F], ['plunge', 'bounce'], 'drain', 'tunnel', ['drain', 'serpent'], ['tunnel', 'needles', F], ['tunnel', 'lifts', { kind: 'train' }], 'rooftops', 'cliff', ['rooftops', 'crumble', F], ['rooftops', 'high'], ['rooftops', 'split', F]],
+  city: ['district', 'timber', 'highstreet', ['plunge', 'fast', F], ['plunge', 'bounce'], 'drain', 'tunnel', ['drain', 'serpent'], ['tunnel', 'needles', F], ['tunnel', 'lifts', { kind: 'train' }], 'rooftops', 'cliff', ['rooftops', 'crumble', F], ['rooftops', 'high'], ['rooftops', 'split', F]],
   canyon: ['narrows', 'razorback', ['canyon', 'wide'], ['canyon', 'fast', F], ['canyon', 'split'], 'gorge', ['gorge', 'floors', F], ['gorge', 'line'], ['gorge', 'drop', F], ['gorge', 'wind'], 'arches', ['arches', 'gates', F], ['arches', 'taller'], ['arches', 'low', F], ['arches', 'islands']],
   mountains: ['horn', 'station', ['ridge', 'thread'], ['ridge', 'sides', F], ['ridge', 'hills'], 'slope', ['slope', 'fast', F], ['slope', 'slalom'], ['slope', 'bounce', F], ['slope', 'drop', { by: 230, skill: 'glide' }], 'cable', ['cable', 'cranes', F], ['cable', 'wide'], ['cable', 'wind', F], ['cable', 'trail']],
   jungle: ['idol', 'canopy', ['treetops', 'needles'], ['treetops', 'high', { flip: 1, kind: 'wood' }], ['treetops', 'trail'], 'river', ['river', 'serpent', F], ['river', 'islands'], ['river', 'wide', F], ['river', 'drop'], 'temple', ['temple', 'line', F], ['temple', 'sliders'], ['temple', 'crumble', F], ['temple', 'split']],

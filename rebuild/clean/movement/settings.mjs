@@ -37,6 +37,8 @@ export const SKI = { stand: 0.5, keep: 0.75, top: 122, tuck: 0.0030, glide: 0.00
 // what comes down the mountain behind him: lead: how far behind it likes to be, v: how fast it is then, k: how much faster it gets for every metre it lags, deadly: how far ahead of its front line, high: how far up
 export const CAVE = { early: 235, ahead: 3.6, shake: 0.9, G: 30, lead: 15, v: 74, k: 0.8, least: 40, most: 116 };
 export const CHASE = { lead: 52, v: 86, k: 0.8, least: 46, most: 118, deadly: 6, high: 46, look: 1.8, slow: 0.2 };
+// rails: how wide he is caught, how much of a dive's speed stays, how much of the pull uphill is taken off him, what downhill adds on top, the jump, the kick at the end (sweet: seconds before it), the lean, the hop to the rail beside it (seconds, how far, how much higher or lower, how high he goes), what the rail takes in a second (stick forward, free, back)
+export const RAIL = { stand: 1.05, wide: 4, keep: 0.75, top: 122, carry: 0.85, more: 18, jump: 21, fall: 0.6, kick: 7, sweet: 0.3, late: 0.12, again: 0.25, least: 6, lean: 2.3, ease: 9, hop: 0.42, far: 27, high: 18, arc: 4.5, stop: 10, calm: 2, power: 6, tuck: 0.0005, glide: 0.0007, brake: 0.0060 };
 export const PICK = { reach: 5, size: 2, fly: 0.16, power: 40 };
 export const HARD = { need: 3, grace: 1 };
 export const SMASH = { off: 1, through: 1.3 };

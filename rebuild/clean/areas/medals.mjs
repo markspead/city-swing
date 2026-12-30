@@ -40,6 +40,7 @@ export const MEDALS = {
   'glacier': [23.5, 27, 34],
   'biglift': [25, 29, 36],
   'terraces': [24, 28, 35],
+  'maelstrom': [21, 24, 30],
   'razorback': [21.5, 24.5, 31],
   'clockwork': [23.5, 28, 36],
   'idol': [26, 29.5, 37],

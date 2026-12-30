@@ -427,7 +427,7 @@ function create(THREE, G) {
   const RED = C('#e2675f'), strata = y => PAL[Math.max(0, Math.min(7, Math.floor(y / 11 + hash(Math.floor(y / 2.4), 7) * 1.6)))];
   function rock(s, fp) { const y0 = s.y - s.hy, y1 = s.y + s.hy, d = 2 * s.hz;
     if (!s.side) { const T0 = (fp > 220 ? 5.2 : fp > 110 ? 2.6 : 1.3) * (s.tall ? 2.6 : 1); for (let y = y0, i = 0; y < y1 - .1; y += T0, i++) { const t = Math.min(T0, y1 - y), k = hash(s.z, i) * .5; put(i % 4 === 2 ? 'boxf' : 'box', s.x, y + t / 2, s.z, 2 * s.hx, t, d - k, strata(y + 6)); } return; }
-    const lo = fp > 95, T_ = fp > 210 ? 9.6 : lo ? 4.8 : 2.4, sd = s.side, fx = s.x - sd * s.hx, ry = sd > 0 ? Math.PI : 0; put('box', s.x + sd * 2.1, s.y - .3, s.z, 2 * s.hx - 3.8, 2 * s.hy - .6, d - .5, strata(y1 - 2));
+    const lo = fp > (s.hy > 120 ? 50 : 95), T_ = fp > (s.hy > 120 ? 130 : 210) ? 9.6 : lo ? 4.8 : 2.4, sd = s.side, fx = s.x - sd * s.hx, ry = sd > 0 ? Math.PI : 0; put('box', s.x + sd * 2.1, s.y - .3, s.z, 2 * s.hx - 3.8, 2 * s.hy - .6, d - .5, strata(y1 - 2));
     for (let k = Math.floor(y0 / T_ + .01); k * T_ < y1 - .3; k++) { const a = Math.max(y0, k * T_), b = Math.min(y1, (k + 1) * T_); put(lo ? 'sheetfar' : 'sheet', fx, a, s.z, 1, b - a, d + .3, strata(a + .1), ry); } }
   // ---- the baked city: every building box gets the packaging that fits it best
   // ---- the rope

@@ -1,6 +1,6 @@
 // The hands he sees in first person. The outfits' own are made to be seen from 8 m behind; up close they look like mittens. So these take their place, in the outfit's color, in the outfit's own light: closed round the rope, or open.
 import { file, bytes } from './load.mjs';
-const GRIP = new Set(['swing', 'slide', 'sling', 'rail', 'roll', 'flip', 'run', 'jog']), BONE = { L: 4, R: 6 };
+const GRIP = new Set(['swing', 'slide', 'sling', 'roll', 'flip', 'run', 'jog']), BONE = { L: 4, R: 6 };
 export const createHands = async (THREE, fits) => { // fits: the wardrobe that wears the outfit
   const f = await file('outfits/hands'), root = new THREE.Group(), [edge0, main0] = fits.root.children, uB = Array.from({ length: 20 }, () => new THREE.Matrix4()), down = new THREE.Matrix4(), H = { root };
   // the outfit's shader reads light and pattern off a picture; here the picture is a ramp from dark folds to full light

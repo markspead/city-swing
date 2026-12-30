@@ -33,7 +33,7 @@ export const VIADUCT = {
   rush: [X(420), 40, 430],
   pieces: [
     { kit: 'put', at: decks.map(deck).concat([piston(X(300), 300, 190, DECK + 14, 2.8, 0), piston(X(404), 404, 190, DECK + 14, 2.8, 0.35), piston(X(508), 508, 190, DECK + 14, 2.8, 0.7)]) },
-    { kit: 'set', kind: 'brass', at: frames.concat([
+    { kit: 'set', fit: 1, kind: 'brass', at: frames.concat([
       ...T(92, 260, 3), ...T(-78, 330, 2, { crest: 1 }), ...T(80, 430, 2, { crest: 1 }), ...T(-94, 520, 3), ...T(70, 600, 2, { crest: 1 }),
       ['sp_boiler', X(502), DECK, 502, 0, 1.4], ['sp_boiler', 30, up(84, 690), 690, 1, 1.6], ...T(-60, 700, 2, { crest: 1 }),
       ['sp_mast', X(1070) + 20, up(SKY, 1070), 1070, 0, 1], ['sp_mast', X(1140) - 20, up(SKY, 1140), 1140, 0, 1], ['sp_watch', X(1200), up(SKY, 1200), 1200, 0, 1],

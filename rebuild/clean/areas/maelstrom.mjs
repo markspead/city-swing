@@ -30,21 +30,21 @@ function dress(ground, r) { const P = [], N = ['at_house', 'at_ruin', 'at_arch',
   for (const [x, z] of JELLIES) P.push(['at_jelly', x, -2, z, 1.7, 0]);
   return P; }
 // what stands along the road: houses against the side on his right, columns along the edge on his left, so there is always something to hold on to and to run along
-const ROW = []; for (let z = 390, i = 0; z < 1300; z += 58, i++) { if (GAPS.some(([a, b]) => z > a - 26 && z < b + 26) || z > 820 && z < 960) continue; ROW.push(['at_house', -62, 0.01, z, 1, [1.1, 2 + (i * 7 % 3) * 0.5, 0.9]], ['at_pillar', 50, 0.01, z + 24, 0, [1, 1.8 + (i % 2) * 0.5, 1]]); }
+const ROW = []; for (let z = 390, i = 0; z < 1300; z += 58, i++) { if (GAPS.some(([a, b]) => z > a - 26 && z < b + 26) || z > 820 && z < 960) continue; ROW.push(['at_house', -62, 0.01, z, 1, [1.1, 2 + (i * 7 % 3) * 0.5, 0.9]], ['at_pillar', z < 400 ? 57 : 50, 0.01, z + (z < 400 ? 30 : 24), 0, [1, 1.8 + (i % 2) * 0.5, 1]]); }
 export const MAELSTROM = {
   area: 'atlantis', art: 'reef', past: 'daylight', name: 'The Maelstrom', long: LONG, wide: 128, exact: 1, sets: ['seawalls', 'seat'], heading, height: H, exit: BOTTOM, land: { shape, floor: BOTTOM - 160, far: 700 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'jump',
   rush: [19, 20, 890],
   pieces: [
     { kit: 'put', at: JELLIES.map(([x, z]) => ({ x, y: guide(z) + (GAPS.some(([a, b]) => z > a && z < b) ? -84 : 6), z, hx: 17, hy: 8, hz: 17, roof: 1, boing: GAPS.some(([a, b]) => z > a && z < b) ? 92 : 50, kind: 'bouncy', own: 1 })) },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [
       ...T(44, 130, 3), ...T(-44, 180, 3), ['at_coralarch', 0, 0, 262, 0, 1.3], ['at_temple', 0, 0, 340, 0, 1.4], ['at_temple', 0, 88, 340, 0, 1.4],
-      ['at_house', 32, 0, 420, 0, [2, 3, 1.4]], ['at_pillar', -34, 0, 420, 0, [1.4, 2, 1.4]], ['at_house', -28, 0, 510, 2, [2, 2.8, 1.4]], ['at_pillar', 36, 0, 520, 0, [1.4, 2, 1.4]], ['at_wreck', 16, 0, 590, 0, 1.9], ['at_pillar', -34, 0, 590, 0, [1.4, 2.2, 1.4]], ['at_lean', 24, 0, 660, 2, 1.7], ['at_lean', -24, 0, 690, 0, 1.7],
+      ['at_house', 32, 0, 420, 0, [2, 3, 1.4]], ['at_pillar', -37, 0, 412, 0, [1.4, 2, 1.4]], ['at_house', -28, 0, 510, 2, [2, 2.8, 1.4]], ['at_pillar', 39, 0, 527, 0, [1.4, 2, 1.4]], ['at_wreck', 16, 0, 590, 0, 1.9], ['at_pillar', -34, 0, 590, 0, [1.4, 2.2, 1.4]], ['at_lean', 24, 0, 660, 2, 1.7], ['at_lean', -24, 0, 690, 0, 1.7],
       ['at_whale', 14, -30, 760, 0, 2], ['at_mast', -26, -70, 770, 0, 1.6], ['at_pillar', 26, -90, 742, 0, [1.3, 4, 1.3]], ['at_pillar', -18, -90, 796, 0, [1.3, 4.4, 1.3]],
       ...[840, 880, 920].flatMap(z => [-38, 0, 38].map(x => ['at_pillar', x, 0, z, 0, [0.95, 2.1 + (z / 40 + (x + 38) / 38) % 3 * 0.45, 0.95]])),
       ['at_mast', 30, -80, 1010, 0, 2], ['at_stack', -30, -80, 1060, 0, 1.8],
       ['at_house', 42, 0, 1206, 0, [2, 3.4, 1.4]], ['at_house', -34, 0, 1280, 2, [2, 3.4, 1.4]],
       ['at_temple', 0, 0, 1350, 0, [2.3, 3.2, 2.3]], ...T(28, 1430, 2, { across: 1, bare: 3, thick: 0.35, tall: 1.8 }), ['at_pillar', 58, 0, 1490, 0, [1.6, 2.4, 1.6]], ...T(-28, 1515, 2, { across: 1, bare: 3, thick: 0.35, tall: 1.8 })] },
-    { kit: 'set', at: ROW },
+    { kit: 'set', fit: 1, at: ROW },
     { kit: 'wind', kept: 1, at: 966, to: 1130, path: [[940, -10, guide(940) + 44], [1000, -16, guide(1000) + 60], [1060, 0, guide(1060) + 76], [1110, 12, guide(1110) + 84], [1160, 6, guide(1160) + 84]], ringsAt: [980, 1030, 1080, 1120], low: [] },
     { kit: 'pins', at: [ wire(-8, 52, 112, 60, 60), wire(8, 54, 168, 60, 60), wire(-6, 52, 226, 60, 60), wire(10, 56, 290, 60, 60), wire(-14, 60, 372), wire(-22, 50, 420), wire(-6, 56, 462), wire(20, 50, 510), wire(0, 54, 548), wire(-22, 52, 592), wire(2, 56, 634), wire(0, 58, 676), wire(-12, 54, 716), wire(8, 50, 752), wire(-8, 52, 790), wire(18, 56, 828), wire(-18, 60, 862), wire(18, 58, 902), wire(-16, 56, 946), wire(-14, 50, 996), wire(8, 52, 1040), wire(-4, 66, 1084), wire(-20, 74, 1130), wire(-28, 54, 1172), wire(-22, 52, 1210), wire(4, 54, 1246), wire(22, 50, 1284), wire(-4, 58, 1322), wire(4, 50, 1382, 60, 60), wire(-8, 52, 1432, 40, 60), wire(8, 52, 1490, 60, 40), wire(-10, 50, 1556, 50, 50), wire(8, 52, 1606, 50, 50), pole(-10, 46, END - 24)] },
     { kit: 'spools', at: [[0, 30, 262], [-20, 26, 450], [20, 26, 520], [0, 40, 700], [0, 20, 850], [0, 70, 1060], [20, 26, 1190], [0, 30, 1420]] },

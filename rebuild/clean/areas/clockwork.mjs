@@ -16,7 +16,7 @@ for (let z = 84, i = 0; z < DOOR - 34; z += 32, i++) for (const s of [1, -1]) wa
 for (let z = NAVE + 22, i = 0; z < OUT - 20; z += 48, i++) for (const s of [1, -1]) for (let y = 0; y < 2; y++) walls.push([SIDE(i + y + (s > 0 ? 0 : 1)), s * (IN + 19 + y * 25), 0.01 + y * 88, z, s > 0 ? 1 : 3, 1.5, ...(y ? [2] : [])]);
 // the front: two towers of three storeys, the door between them, a pipe across it and the face over that
 const front = []; for (const s of [1, -1]) front.push(['sp_tower_foot', s * 55, 0.01, DOOR, 0, 1.5], ['sp_tower_mid_a', s * 55, 90, DOOR, 0, 1.5, 2], ['sp_tower_top', s * 55, 180, DOOR, 0, 1.5, 2]);
-front.push(['sp_bigpipe', 0, 82, DOOR - 24, 0, 1, 2], ['sp_clockface', 0, 134, DOOR - 30, 0, 1.4, 2]);
+front.push(['sp_bigpipe', -2, 82, DOOR - 19, 0, 1, 2], ['sp_clockface', 0, 134, DOOR - 30, 0, 1.4, 2]);
 const gear = (x, y, z, k, rate, dir = 1) => ({ x, y, z, k, rate, dir });
 const GEARS = [gear(-22, 46, 138, 1.35, 0.35), gear(28, 40, 212, 1.4, 0.5, -1), gear(-24, 38, 398, 1.1, 0.6), gear(30, 26, 428, 0.9, 0.7, -1), gear(12, 48, 632, 1.3, 0.7), gear(-16, 56, 748, 1.65, 0.9, -1), gear(16, 44, 862, 1.2, 1.2), gear(-10, 54, 962, 1.45, 1.8, -1)];
 // the town under it: towers left and right with a wire between them, each pair lower than the one before. The first six are 350 m high and stand right behind the clock: who takes the wire between their tops has the whole height to dive
@@ -32,8 +32,8 @@ export const CLOCKWORK = {
   rush: [0, 40, 600],
   pieces: [
     // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
-    { kit: 'set', kind: 'brass', at: [...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 100 + 0.01, 1180, 1, [0.35, 1.67, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 100 + 0.01, 1270, 1, [0.35, 1.67, 1], 3])] },
-    { kit: 'set', kind: 'brass', at: walls.concat(front, town, [ ['sp_bigpipe', 0, 30, 178, 0, 1.35], ['sp_bigpipe', 0, 70, 250, 0, 1.35], ['sp_boiler', 0, 0, 316, 0, 1], ['sp_bandpipe', 34, 0, 362, 0, 1.2], ['sp_bandpipe', -34, 0, 362, 0, 1.2], ['sp_bigpipe', 0, 84, 890, 0, 1.2] ]) },
+    { kit: 'set', fit: 1, kind: 'brass', at: [...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 100 + 0.01, 1180, 1, [0.35, 1.67, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sp_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 100 + 0.01, 1270, 1, [0.35, 1.67, 1], 3])] },
+    { kit: 'set', fit: 1, kind: 'brass', at: walls.concat(front, town, [ ['sp_bigpipe', 0, 30, 178, 0, 1.35], ['sp_bigpipe', 0, 70, 250, 0, 1.35], ['sp_boiler', 0, 0, 316, 0, 1], ['sp_bandpipe', 34, 0, 362, 0, 1.2], ['sp_bandpipe', -34, 0, 362, 0, 1.2], ['sp_bigpipe', 0, 84, 890, 0, 1.2] ]) },
     { kit: 'gears', at: GEARS },
     { kit: 'put', at: HAMMERS },
     { kit: 'pins', at: [ pole(-18, 48, 74), wire(12, 52, 108), wire(-10, 54, 180), wire(10, 52, 256), wire(0, 50, 306), wire(-6, 50, 340), wire(8, 54, 384), wire(0, 52, 446), wire(0, 54, 500),

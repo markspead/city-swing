@@ -36,10 +36,10 @@ export const DAYLIGHT = {
   area: 'atlantis', art: 'trench', then: [[820, 'reef']], past: 'daylight', name: 'Daylight', long: LONG, wide: 128, sets: ['seawalls', 'seat'], bends: [[110, 300, 46], [310, 450, -30]], height: H, exit: BAY, land: { shape, sunk: 2.5, floor: -30 }, dress, start: [0, 42, 34], goal: [0, END], skill: 'jump',
   rush: [0, 52, 262],
   pieces: [
-    { kit: 'set', kind: 'coral', at: walls.concat([
-      ['at_lean', 4, 0, 136, 0, 1.4], ['at_lean', -6, 0, 192, 2, 1.4], ['at_tubes', 0, -21, 250, 0, 1.2], ['at_shell', 0, 18, 250, 0, 1.3], ['at_bigfan', 0, 0, 342, 0, 1.25], ['at_chest', 14, 0, 402, 0, 1], ['at_tubes', -16, 0, 408, 0, 1],
+    { kit: 'set', fit: 1, kind: 'coral', at: walls.concat([
+      ['at_lean', 4, 0, 136, 0, 1.4], ['at_lean', -6, 0, 192, 2, 1.4], ['at_tubes', 0, -21, 250, 0, 1.2], ['at_shell', 0, 18, 250, 0, 1.3], ['at_bigfan', 21, 0, 354, 0, 1.25], ['at_chest', 21, 0, 412, 0, 1], ['at_tubes', -16, 0, 408, 0, 1],
       ['at_stag', 6, 0, 500, 0, 0.9], ['at_coralarch', 0, 0, 650, 0, 1.15], ['at_table', 30, 0, 812, 0, 1], ['at_brain', -30, 0, 915, 0, 1.2],
-      ['at_bigfan', 0, 0, 1020, 0, 1.7], ['at_stag', 50, 0, 960, 0, 1.6], ['at_tubes', -86, 0, 960, 0, 1.6], ['at_brain', 72, 0, 1040, 0, 1.8], ['at_table', -70, 0, 1050, 0, 1.9], ['at_stag', 92, 0, 1100, 0, 1.9], ['at_coralarch', -84, 0, 1130, 1, 1.3], ['at_tubes', 70, 0, 1150, 0, 1.3], ...tower(100, 1000, 1), ...tower(-104, 1090, 1, 2),
+      ['at_bigfan', 1, 0, 1023, 0, 1.7], ['at_stag', 50, 0, 960, 0, 1.6], ['at_tubes', -86, 0, 960, 0, 1.6], ['at_brain', 72, 0, 1040, 0, 1.8], ['at_table', -70, 0, 1050, 0, 1.9], ['at_stag', 92, 0, 1100, 0, 1.9], ['at_coralarch', -84, 0, 1130, 1, 1.3], ['at_tubes', 70, 0, 1150, 0, 1.3], ...tower(100, 1000, 1), ...tower(-104, 1090, 1, 2),
       ['at_stag', -44, 0, 1172, 0, 1.8], ['at_tubes', 46, 0, 1196, 0, 2], ...tower(62, 1262, 3), ...tower(-62, 1262, 3, 2), ...tower(0, CUR + 246, 1).slice(0, 2), ['at_tower_mid_b', 0, 120, CUR + 246, 0, 1, 2], ['at_bigfan', 0, 178, CUR + 246, 0, 2], ['at_tubes', 44, 0, 1462, 0, 1.4], ['at_stag', -46, 0, 1470, 0, 1.5],
       ...[[1565, 2], [1650, 1], [1735, 1], [1820, 0]].flatMap(([z, n], i) => [...tower(60, z, n, i % 2 * 2), ...tower(-60, z, n, 2 - i % 2 * 2)]), ['at_bigfan', 0, 26, 1692, 0, 2] ]) },
     { kit: 'put', at: [...JELLIES.map(([x, y, z]) => ({ x, y: y + 11, z, hx: 15, hy: 7, hz: 15, roof: 1, boing: 48, kind: 'bouncy', own: 1 })), ...FLINGS.map(([x, y, z]) => ({ x, y: y + 14, z, hx: 22, hy: 9, hz: 24, roof: 1, boing: 112, kind: 'bouncy', own: 1 })), ...STEP.map((z, k) => step(z, RISE * (k + 1), (STEP[k + 1] || LIP) - 7)), step(LIP, UP, DROP, UP - RIM)] },

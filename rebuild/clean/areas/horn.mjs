@@ -73,18 +73,18 @@ export const HORN = {
   show: JUMPS.map(([n, z, dx]) => [n, Math.round(mid(z) + dx), -0.3, z, 1, 0]), rush: [-14, -22, 452],
   pieces: [
     // a needle in the right lane of the drop: whoever only holds Grab and never steers flies into it
-    { kit: 'set', at: [['mt_needle_a', -24, -40, 250, 0, 1.1]] },
+    { kit: 'set', fit: 1, at: [['mt_needle_a', -24, -40, 250, 0, 1.1]] },
     { kit: 'put', at: ROCK.map(solid).concat(CLOUDS.map(([x, y, z]) => ({ x, y: y + 4, z, hx: 29, hy: 4, hz: 13, roof: 1, boing: 44, kind: 'bouncy', own: 1 }))) },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [
       ['mt_vault', 2, 0.01, 104, 0, 1], ['mt_curtain', 25, 16, 104, 0, 1],
       ...tower(0, 246, 1, -40), ['mt_needle_a', 58, -40, 286, 2, 0.8], ['mt_overhang', -59, -8, 262, 2, 0.75],
       ['mt_overhang', 41, -10, 352, 0, 0.8], ['mt_overhang', 13, -8, 432, 0, 0.9], ['mt_beam', -14, -36, 430, 0, 1.2],
       ['mt_overhang', 50, 64, 624, 0, 1], ['mt_overhang', -48, 100, 672, 2, 1], ['mt_needle_a', -12, 82, 716, 0, 1], ['mt_overhang', -48, 215, 770, 2, 1.1], ['mt_overhang', 50, 181, 808, 0, 0.7], ['mt_overhang', -48, 181, 808, 2, 0.7], ['mt_beam', 1, 187.5, 808, 0, 1],
       ['mt_eye', 0, 188, 940, 0, 1],
-      at('mt_needle_a', -14, 0, SNOW + 92), ...slit(12, SNOW + 182, 42, 0.55), at('mt_beam', 24, -1, SNOW + 262), at('mt_needle_b', -26, 0, SNOW + 268, 2),
-      at('mt_needle_a', 22, 0, SNOW + 432, 2), ...slit(-4, SNOW + 330, 60, 0.55),
+      at('mt_needle_a', -14, 0, SNOW + 92), ...slit(12, SNOW + 182, 42, 0.55), at('mt_beam', 24, -1, SNOW + 262), at('mt_needle_b', -25, 0, SNOW + 255, 2),
+      at('mt_needle_a', 22, 0, SNOW + 432, 2), at('mt_fin', 26, -3.3, SNOW + 330, 0, 0.55), at('mt_fin', -31, -3.3, SNOW + 337, 2, 0.55),
       at('mt_tower_foot', 0, -12, SNOW + 620), at('mt_tower_mid_a', 0, 48, SNOW + 620), at('mt_tower_top', 0, 108, SNOW + 620, 2), at('mt_curtain', -39, -3, SNOW + 608),
-      at('mt_beam', 28, -1, SNOW + 696), at('mt_beam', -28, -1, SNOW + 696), ...slit(6, SNOW + 770, 36),
+      at('mt_beam', 28, -1, SNOW + 696), at('mt_beam', -30, -1, SNOW + 697), ...slit(6, SNOW + 770, 36),
       ...tower(-36, EDGE + 104, 2, FLOOR - RIDGE), ...tower(38, EDGE + 180, 1, FLOOR - RIDGE) ] },
     { kit: 'pins', at: [ wire(0, 6, 176, [59, 20], [-59, 26]), wire(16, 2, 326, [41, 14], [-13, 20]), wire(4, 6, 392, [13, 18], [-13, 20]), wire(-14, 8, 470, [13, 20], [-41, 24]), wire(4, 52, 536, [44, 60], [-38, 66]), wire(-4, 82, 592, [44, 90], [-38, 96]), wire(4, 114, 650, [44, 116], [-38, 128]), wire(-4, 146, 708, [44, 156], [-38, 160]), wire(4, 178, 764, [44, 190], [-38, 194]), wire(0, 212, 822, [44, 224], [-38, 226]), wire(6, 240, 878, [44, 234], [-38, 254]),
       ...[[-30, CRACK[0] + 8], [30, CRACK[0] + 36]].map(([dx, z]) => ({ on: 'pole', x: Math.round(mid(z) + dx), y: 34, z, foot: -60, up: 36 })) ] },

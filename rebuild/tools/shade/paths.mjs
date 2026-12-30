@@ -1,0 +1,6 @@
+// Where test players fly in a level and where something stops them, in real metres, for tools/shade/through.py.   node tools/shade/paths.mjs <level> <folder>
+import fs from 'node:fs'; import { SECTIONS } from '../../clean/areas/index.mjs'; import { createWorld } from '../../clean/world/world.mjs'; import { createMovement } from '../../clean/movement/index.mjs'; import { regular, REGULARS } from '../../tests/regular.mjs'; import { person, PEOPLE } from '../../tests/person.mjs';
+const [id, out] = process.argv.slice(2), S = SECTIONS[id], all = []; for (const [pl, k] of [...REGULARS.map((o, i) => [regular(o), i]), ...REGULARS.map((o, i) => [regular({ ...o, seed: 40 + i, shaky: 0.5 }), i]), ...PEOPLE.map((o, i) => [person(o), i])]) {
+  const R = { p: [], hits: [] }, W = createWorld({ seed: 1, next: i => i ? null : S, listen() {} }), G = createMovement(W, { skill: S.skill || 'dash', look: false, wait: 0, listen: w => { if (/^(hit|wall|bounce|slide)$/.test(w)) R.hits.push([w, R.p.length]); } }), m = G.m, P = m.P, q = {}; let t = 0;
+  while (t < 75 && (m.mode === 'play' || m.mode === 'ready')) { W.real(P.p.x, P.p.y, P.p.z, q); R.p.push([q.x, W.roads ? q.y : P.p.y, q.z].map(v => Math.round(v * 100) / 100)); G.frame(1 / 60, pl(m)); W.step(m.dt || 0, P.p.z, P.v.z); t += 1 / 60; } all.push(R); }
+fs.writeFileSync(out + '/paths.json', JSON.stringify(all));

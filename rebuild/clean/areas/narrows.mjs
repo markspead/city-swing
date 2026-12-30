@@ -47,14 +47,14 @@ export const NARROWS = {
   rush: [0, 19, 668],
   pieces: [
     // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
-    { kit: 'set', at: [...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 60 + 0.01, 960, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1040, 1, [0.35, 1, 1], 3])] },
-    { kit: 'set', at: walls.concat(low, [
+    { kit: 'set', fit: 1, at: [...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 60 + 0.01, 960, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['cy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1040, 1, [0.35, 1, 1], 3])] },
+    { kit: 'set', fit: 1, at: walls.concat(low, [
       ['cy_ropebridge', 0, 80, 132, 0, 1.5], ['cy_overhang', -24, 12, 176, 2, 0.9], ['cy_overhang', 30, 20, 238, 0, 0.9], ['cy_ropebridge', 0, 25, 304, 0, 1],
       ...tower(0, 430, 1, 0).map((q, i) => i ? [...q, 1] : q), /* only its foot has pins, so nobody climbs out over the canyon */ ['cy_hoodoo_b', 34, 0, 384, 0, 1.2], ['cy_hoodoo_a', -42, 0, 474, 0, 0.9],
       ['cy_blade', 12, 0, 640, 0, 1], ['cy_blade', -12, 0, 640, 2, 1], ['cy_truss', 0, 12, 640, 0, 0.62],
-      ['cy_ropebridge', 0, 74, 684, 0, 1.4], ['cy_overhang', 25, 14, 724, 0, 0.85], ['cy_overhang', -21, 24, 786, 2, 0.85],
+      ['cy_ropebridge', -2, 74, 688, 0, 1.4], ['cy_overhang', 21, 14, 717, 0, 0.85], ['cy_overhang', -21, 24, 786, 2, 0.85],
       ['cy_hoodoo_a', 30, 0, 880, 2, 0.8], ['cy_hoodoo_b', -13, 0, 896, 2, 1.4],
-      ...tower(-66, F + 402, 1, 0).map(q => [...q, 1]), ...tower(50, F + 340, 2, 0), ['cy_overhang', 30, 155, F + 78, 0, 1], ['cy_overhang', -30, 105, F + 118, 2, 1], ['cy_eye', 0, -50, F + 262, 0, 2.9], ['cy_ropebridge', 0, 68, F + 128, 0, 1.75], ['cy_hoodoo_a', 30, 0, F + 318, 2, 1], ['cy_hoodoo_b', -30, 0, F + 366, 0, 1.3] ],
+      ...tower(-74, F + 402, 1, 0).map(q => [...q, 1]), ...tower(50, F + 340, 2, 0), ['cy_overhang', 30, 155, F + 78, 0, 1], ['cy_overhang', -30, 105, F + 118, 2, 1], ['cy_eye', 0, -50, F + 262, 0, 2.9], ['cy_ropebridge', 0, 68, F + 128, 0, 1.75], ['cy_hoodoo_a', 30, 0, F + 318, 2, 1], ['cy_hoodoo_b', -30, 0, F + 366, 0, 1.3] ],
       [nose(1, 48, 112), nose(-1, 50, 150), nose(1, 47, 192), nose(-1, 52, 232), nose(1, 48, 272), nose(-1, 49, 314), nose(1, 50, 352), nose(-1, 46, 396), nose(1, 48, 420), nose(-1, 50, 500), nose(1, 46, 504), nose(-1, 48, 544), nose(-1, 46, 612), nose(1, 50, 676), nose(-1, 48, 706), nose(1, 47, 748), nose(-1, 50, 790), nose(1, 48, 828), nose(-1, 24, 196), nose(1, 24, 300), nose(-1, 24, 600), nose(1, 24, 760)]) },
     { kit: 'put', at: curtain.concat(SPOUTS.map(([x, z]) => ({ x, z, y: DOWN / 2, hx: 3.4, hy: -DOWN / 2, hz: 3.4, kind: 'rock', own: 1 }))) },
     { kit: 'pins', at: [ wire(0, 52, 84, [38, 62], [-38, 60]), wire(-2, 52, 292, [40, 58], [-44, 58]), wire(0, 48, 574, [40, 56], [-40, 56]), wire(0, 50, 652, [38, 56], [-38, 56]), wire(0, 50, 850, [50, 56], [-52, 56]), { on: 'pole', x: 12, y: 46, z: 916, foot: 0, up: 48 }, wire(-4, 98, F + 334, [98, 114], [-98, 116]), wire(-14, 90, F + 366, [98, 106], [-98, 108]), wire(4, 74, F + 402, [98, 90], [-98, 92]), wire(2, 50, F + 430, [96, 64], [-96, 64]) ] },

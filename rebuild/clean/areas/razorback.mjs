@@ -31,8 +31,8 @@ export const RAZORBACK = {
   rush: [4, 20, 588],
   pieces: [
     // a blade of rock that reaches over the middle from the left: whoever only holds Grab and never steers doesn't get past it
-    { kit: 'set', at: [['cy_blade', -20, 0, 600, 0, [1.5, 1.4, 1]]] },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [['cy_blade', -20, 0, 600, 0, [1.5, 1.4, 1]]] },
+    { kit: 'set', fit: 1, at: [
       // the plunge
       ...fin(38, 122, 4, { hold: 0 }), ...fin(-40, 130, 4, { hold: 0, flip: 1 }), ['cy_ropebridge', 0, 96, 118, 0, 0.95], ['cy_ropebridge', 0, 34, 172, 0, 1],
       // the teeth

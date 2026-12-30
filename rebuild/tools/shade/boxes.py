@@ -3,15 +3,15 @@
 import sys, json, numpy as np
 from scipy import ndimage as nd
 SRC = sys.argv[1]; S = json.load(open(SRC + '/scene.json')); B = open(SRC + '/scene.bin', 'rb').read(); f32 = lambda a: np.frombuffer(B, np.float32, a[1], a[0]); u32 = lambda a: np.frombuffer(B, np.uint32, a[1], a[0])
-def fit(n, C, tries=260):
+def fit(n, C, tries=260, most=60, hangs=False): # hangs: part of it is under its own zero, like a bridge or an icicle; everything else stands on the ground, and what is under it doesn't count
     s = max((s for s in S['shapes'] if s['n'] == n), key=lambda s: s['i'][1]); P = f32(s['p']).reshape(-1, 3).astype(float); t = P[u32(s['i']).reshape(-1, 3)]; rng = np.random.default_rng(3); a = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
     k = rng.choice(len(t), int(a.sum() * 40 / C / C), p=a / a.sum()); r = rng.random((len(k), 2)); r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]; q = t[k, 0] + (t[k, 1] - t[k, 0]) * r[:, :1] + (t[k, 2] - t[k, 0]) * r[:, 1:]
-    lo = q.min(0) - 3 * C; lo[1] = max(0, q[:, 1].min()) - 3 * C; dim = np.ceil((q.max(0) - lo) / C).astype(int) + 4; V = np.zeros(dim, bool); g = ((q - lo) / C).astype(int); g = g[(g >= 0).all(1)]; V[tuple(g.T)] = True; V[:, :3] = False
-    F = V.copy(); F[:, :3] = True; out, _ = nd.label(~F); solid = out != out[1, -2, 1]; solid[:, :3] = False # what the air can't reach is inside
-    core = nd.binary_erosion(solid) | (V & ~nd.binary_dilation(nd.binary_erosion(solid))); core = core if core.sum() > 20 else solid; bad = ~nd.binary_dilation(solid, iterations=1); bad[:, :3] = True; I = np.zeros(np.array(dim) + 1, int); I[1:, 1:, 1:] = bad.cumsum(0).cumsum(1).cumsum(2)
+    lo = q.min(0) - 3 * C; lo[1] = (q[:, 1].min() if hangs else max(0, q[:, 1].min())) - 3 * C; dim = np.ceil((q.max(0) - lo) / C).astype(int) + 4; V = np.zeros(dim, bool); g = ((q - lo) / C).astype(int); g = g[(g >= 0).all(1)]; V[tuple(g.T)] = True; V[:, :3] &= hangs
+    F = V.copy(); F[:, :3] |= not hangs; out, _ = nd.label(~F); solid = out != out[1, -2, 1]; solid[:, :3] &= hangs # what the air can't reach is inside
+    core = nd.binary_erosion(solid) | (V & ~nd.binary_dilation(nd.binary_erosion(solid))); core = core if core.sum() > 20 else solid; bad = ~nd.binary_dilation(solid, iterations=1); bad[:, :3] |= not hangs; I = np.zeros(np.array(dim) + 1, int); I[1:, 1:, 1:] = bad.cumsum(0).cumsum(1).cumsum(2)
     def full(b): x0, y0, z0, x1, y1, z1 = b; return I[x1, y1, z1] - I[x0, y1, z1] - I[x1, y0, z1] - I[x1, y1, z0] + I[x0, y0, z1] + I[x0, y1, z0] + I[x1, y0, z0] - I[x0, y0, z0]
     left = solid.copy(); L = []; total = solid.sum()
-    while left.sum() > total * .015 and len(L) < 60:
+    while left.sum() > total * .015 and len(L) < most:
         U = np.argwhere(left); best, bv = None, 0
         for _ in range(tries):
             c = U[rng.integers(len(U))]; b = [*c, *(c + 1)]; go = list(rng.permutation(6))

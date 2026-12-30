@@ -43,18 +43,18 @@ export const IDOL = {
   rush: [24, 21, 420],
   pieces: [
     // a tree in the middle of the river, left or right of it: whoever only holds Grab and never steers doesn't get past
-    { kit: 'set', at: [['ju_tree_foot', 10, 0.01, 640, 0, [1.2, 1, 0.7], 3], ['ju_tree_top', 10, 60.01, 640, 0, [1.2, 1, 0.7], 3]] },
+    { kit: 'set', fit: 1, at: [['ju_tree_foot', 10, 0.01, 640, 0, [1.2, 1, 0.7], 3], ['ju_tree_top', 10, 60.01, 640, 0, [1.2, 1, 0.7], 3]] },
     { kit: 'put', at: STAIR.map(([z, y]) => ({ x: 0, z: (z - 7 + EDGE) / 2, y: y - 30, hx: 128, hy: 30, hz: (EDGE - z + 7) / 2, open: 1, roof: 1, cliff: 1, kind: 'rock', own: 1 })) }, // the steps
     { kit: 'put', at: [ // the rock over and beside the temple: nobody flies over it or round it
       { x: 0, z: (DOOR + 26 + OUT) / 2, y: (DOWN + 64 + CLIFF) / 2, hx: 128, hy: (CLIFF - DOWN - 64) / 2, hz: (OUT - DOOR - 26) / 2, open: 0, kind: 'rock', own: 1 }, ...[-1, 1].map(s => ({ x: s * 84, z: (DOOR + 26 + OUT) / 2, y: DOWN + 40, hx: 44, hy: 60, hz: (OUT - DOOR - 26) / 2, kind: 'rock', own: 1 })),
       press(hall(2), 34, 8, DOWN + 24, DOWN + 24, 0), press(hall(4), 2, 2, DOWN + 66, DOWN + 17, 0.35), press(hall(6), -34, -8, DOWN + 26, DOWN + 26, 0.1), press(hall(8), 34, 9, DOWN + 20, DOWN + 20, 0.6), press(hall(9), -34, -9, DOWN + 34, DOWN + 34, 0.1)] },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [
       ...trunk(52, 128, 2, 0, 0, 1), ...trunk(-52, 128, 2, 0, 1, 1), ['ju_curtain', 0, 34, 118, 0, 1],
-      ['ju_leaf', 2, 0.01, 212, 0, 1], ['ju_curtain', 0, 46, 278, 0, 1.2], ['ju_root', -6, 0.01, 330, 0, 1], shroom(1, 392, 0.5), shroom(1, 418, 0.5), ['ju_hollow', 24, 5, 412, 0, 1], ['ju_pot', -22, 0.01, 410, 0, 1.1],
+      ['ju_leaf', 2, 0.01, 212, 0, 1], ['ju_curtain', 0, 52, 278, 0, 1.2], ['ju_root', -6, 0.01, 330, 0, 1], shroom(1, 392, 0.5), shroom(1, 418, 0.5), ['ju_hollow', 24, 5, 412, 0, 1], ['ju_pot', -22, 0.01, 410, 0, 1.1],
       ...field(486), ...field(432), ...field(690),
       ...trunk(64, 286, 2, 0, 1, 1), ...trunk(-62, 270, 2, 0, 0, 1), ...trunk(70, 640, 3, 0), ...trunk(-72, 580, 3, 0, 1),
       ...trunk(52, 866, 0, 0), ...trunk(-52, 872, 0, 0, 1), ['ju_bamboo', 0, 0.01, 868, 0, 1.1],
-      ...trunk(66, 1010, 1, 0, 0, 1), ...trunk(-68, 1040, 1, 0, 1, 1), ['ju_curtain', 0, 100, 1030, 0, 1.4], ['ju_leaf', 0, 0.01, 1130, 2, 1.3],
+      ...trunk(66, 1010, 1, 0, 0, 1), ...trunk(-68, 1040, 1, 0, 1, 1), ['ju_curtain', 10, 106, 1030, 0, 1.4], ['ju_leaf', 20, 0.01, 1130, 2, 1.3],
       ['ju_bigtemple', 0, 0.01, DOOR, 0, 1], ...Array.from({ length: HALLS }, (_, i) => ['ju_hall', 0, 0.01, hall(i), 0, 1]),
       ['ju_bamboo', -12, 0.01, hall(5), 0, 0.58], ['ju_pot', -7, 0.01, hall(7) + 6, 0, 0.7], ['ju_break', 8, 0.01, hall(10), 0, 0.8], ...trunk(64, OUT + 44, 2, 0, 0, 1), ...trunk(-64, OUT + 66, 2, 0, 1, 1)] },
     { kit: 'pins', at: [ wire(0, 52, 176), wire(14, 50, 212), wire(-10, 52, 268), wire(8, 62, 308), wire(-4, 56, 350), wire(-14, 54, 392), wire(4, 60, 430), wire(-6, 84, 506), wire(8, 52, 574), wire(-8, 52, 622), wire(4, 60, 664), wire(-4, 76, 722), wire(-2, 54, 806), wire(-6, 52, 852), wire(6, 48, 906), wire(20, 46, 1108), wire(-22, 46, 1150), wire(12, 46, 1184), wire(0, 44, 1216), ...[[-14, 48, OUT + 34], [12, 48, OUT + 76]].map(([x, y, z]) => ({ x, y, z, on: 'pole', foot: 0, up: y + 2 })) ] },

@@ -39,9 +39,9 @@ export const STATION = {
   rush: [0, 14, 1030],
   pieces: [
     // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
-    { kit: 'set', at: [...[0, 1, 2].flatMap(i => [['mt_fin', -14, 120 + i * 100, 1230, 0, [1.6, 1.4, 1.2], 3], ['mt_fin', 14, 60 + i * 100, 1330, 2, [1.6, 1.4, 1.2], 3]])] },
+    { kit: 'set', fit: 1, at: [...[0, 1, 2].flatMap(i => [['mt_fin', -14, 120 + i * 100, 1230, 0, [1.6, 1.4, 1.2], 3], ['mt_fin', 14, 60 + i * 100, 1330, 2, [1.6, 1.4, 1.2], 3]])] },
     { kit: 'put', at: STEPS.map(step).concat(CLOUDS.map(([x, y, z, v]) => ({ x, y: y + 6, z, hx: 25, hy: 4, hz: 15, roof: 1, boing: v, kind: 'bouncy', own: 1 }))) },
-    { kit: 'set', at: CARS.concat([
+    { kit: 'set', fit: 1, at: CARS.concat([
       // the village
       ['mt_vault', 0, 0, 178, 0, 1.5], ['mt_curtain', 38, 20, 178, 0, 1.4], ['mt_needle_a', -20, 0, 226, 0, 1], ['mt_overhang', 50, 16, 274, 0, 1.1], ['mt_beam', -20, 24, 300, 0, 1.3], ...tower(78, 276, 2, { thick: 0.8 }), ...tower(-74, 236, 2, { thick: 0.8, flip: 1 }), ...tower(-70, 330, 1, { crest: 1, thick: 0.7 }), ['mt_needle_b', 28, 0, 338, 0, 1.2], ['mt_beam', 24, 40, 236, 0, 1.4], ['mt_beam', -30, 52, 440, 0, 1.4],
       // the first landing

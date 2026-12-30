@@ -34,13 +34,13 @@ export const TERRACES = {
   pieces: [
     // two that reach over the middle, one from each side: whoever only holds Grab and never steers doesn't get past them
     { kit: 'put', at: [...[[26, 500, 1.6], [-26, 600, 2.2]].map(([x, z, k]) => ({ x, y: floor(z) + 24 * k, z: z + 10.5, hx: 31, hy: 23.5 * k, hz: 2, kind: 'bridge', tone: 1 }))] }, // their backs
-    { kit: 'set', at: [['bd_side_a', 26, down(500) + 0.01, 500, 0, [2, 1.6, 1]], ['bd_side_b', -26, down(600) + 0.01, 600, 0, [2, 2.2, 1]]] },
-    { kit: 'set', at: walls.concat(laid([
+    { kit: 'set', fit: 1, at: [['bd_side_a', 26, down(500) + 0.01, 500, 0, [2, 1.6, 1]], ['bd_side_b', -26, down(600) + 0.01, 600, 0, [2, 2.2, 1]]] },
+    { kit: 'set', fit: 1, at: walls.concat(laid([
       ['bd_king', 34, 0, 452, 0, 1.8], ['bd_king', -34, 0, 452, 0, 1.8], ob(4, 504, 0.9),
       ['bd_aqua', 0, 0, 592, 0, 1], ['bd_aqua', 23, 0, 664, 0, [1, 1.7, 1]],
       ['bd_awning', 0, 14, 744, 0, 1],
       ...tower(20, 984, 0), ...tower(-22, 1050, 0),
-      ['bd_skull', 0, 0, 1146, 0, 1.75], ['bd_jar', 30, 0, 1080, 0, 1], ['bd_jar', -26, 0, 1090, 0, 1.1],
+      ['bd_skull', 0, 0, 1146, 0, 1.75], ['bd_jar', 35, 0, 1077, 0, 1], ['bd_jar', -26, 0, 1090, 0, 1.1],
       ob(17, 1284, 1.1), ob(-20, 1300, 1.2, 2), ob(0, 1326, 1.4), ob(-26, 1352, 1.1, 2), ob(30, 1350, 1.1), ob(7, 1586, 1.4),
       ['bd_arch', 0, 0, 1490, 0, 1.9]])) },
     { kit: 'put', at: [{ x: 0, y: 125.5, z: RIM + 20, hx: 128, hy: 125.5, hz: 40, roof: 1, cliff: 1, open: 0, kind: 'rock', own: 1 }, bridge(148, 176), bridge(208, 254), ...ROOFS.map(hung), ...ROOFS.map(([z, y]) => ({ x: 0, y: floor(z) + y + 1.4, z, hx: 82, hy: 1.6, hz: 22.8, kind: 'bridge', tone: 2 })), ...ROOFS.map(([z, y]) => ({ x: 0, y: floor(z) + y + 41, z: z + 19, hx: 82, hy: 40.5, hz: 3.5, kind: 'bridge', tone: 1 }))] },

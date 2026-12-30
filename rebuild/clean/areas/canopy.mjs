@@ -45,22 +45,22 @@ export const CANOPY = {
   rush: [21, 21, 380],
   pieces: [
     // a trunk that reaches over the middle of the crack from the left: whoever only holds Grab and never steers doesn't get past it
-    { kit: 'set', at: [['ju_tree_foot', 26, 0.01, 1320, 1, [0.35, 1, 1], 3]] },
+    { kit: 'set', fit: 1, at: [['ju_tree_foot', 26, 0.01, 1320, 1, [0.35, 1, 1], 3]] },
     { kit: 'put', at: [ // the rock round the hole and of the crack
       ...[1, -1].flatMap(s => [rockBox(s * (WIDE + 40), (IN + OUT) / 2, 38, (OUT - IN) / 2, HOLE - 20, 8, 1), ...Array.from({ length: 24 }, (_, i) => rockBox(s * (gap(OUT + 14 + i * 22) + 1 + 20), OUT + 14 + i * 22, 20, 15, CRACK - 20, 8, 1)), rockBox(s * (GAP + 56), OUT + 14, 40, 16, HOLE, 8)]),
       { ...rockBox(0, OUT + 14, GAP + 16, 20, HOLE - 20, CRACK, 1), roof: 1, cliff: 1 },
       { x: -22, y: CRACK + 61, z: 1444, hx: 33, hy: 20, hz: 18, kind: 'rock', own: 1 }, // the fallen giant is not hollow all the way
       ...SHROOMS.map(([x, y, z, k, v]) => ({ x, y: y + 13 * k, z, hx: 19 * k, hy: 12.7 * k, hz: 19 * k, kind: 'bouncy', boing: v, own: 1 }))] },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [
       // down, and among the roots
       ...trees(46, 128, 2, { hold: 0, crest: 1 }), ...trees(-48, 142, 2, { hold: 0, crest: 1, flip: 1 }), one('ju_leaf', 0, 0, 186, 0, 1.15),
-      ...trees(28, 268, 2, { hold: 0, crest: 1, thick: 0.8, long: 1.1 }), ...trees(-28, 340, 2, { hold: 0, crest: 1, thick: 0.8, long: 1.1, flip: 1 }), ...trees(46, 424, 2, { hold: 0, crest: 1 }), one('ju_pot', -24, 0, 262, 0, 1.2), one('ju_hollow', 21, 5, 372, 0, 1.05), one('ju_root', -2, 0, 420, 0, 1.55), one('ju_curtain', 0, 26, 312, 0, 0.9), one('ju_bamboo', -30, 0, 446, 0, 1),
+      ...trees(28, 268, 2, { hold: 0, crest: 1, thick: 0.8, long: 1.1 }), ...trees(-34, 331, 2, { hold: 0, crest: 1, thick: 0.8, long: 1.1, flip: 1 }), ...trees(60, 424, 2, { hold: 0, crest: 1 }), one('ju_pot', -24, 0, 262, 0, 1.2), one('ju_hollow', 21, 5, 372, 0, 1.05), one('ju_root', -2, 0, 420, 0, 1.55), one('ju_curtain', 0, 26, 312, 0, 0.9), one('ju_bamboo', -42, 0, 442, 0, 1),
       ...trees(-74, 246, 2, { hold: 0, crest: 1 }), ...trees(78, 350, 2, { hold: 0, crest: 1, flip: 1 }), ...trees(-76, 436, 2, { hold: 0, crest: 1 }),
       // the crowns
       ...trees(-42, 604, 2, { crest: 1, hold: 3 }), ...trees(48, 668, 2, { crest: 1, hold: 3, flip: 1 }), ...trees(-10, 742, 2, { crest: 1, hold: 3, flip: 1 }), ...trees(48, 816, 2, { crest: 1, hold: 3 }),
-      one('ju_ropebridge', 0, 118, 636, 0, 1.7), one('ju_curtain', 2, 124, 704, 0, 1.1), one('ju_ropebridge', 0, 150, 774, 0, 1.6), one('ju_curtain', -2, 96, 834, 0, 1.2),
+      one('ju_ropebridge', 0, 118, 636, 0, 1.7), one('ju_curtain', 2, 124, 712, 0, 1.1), one('ju_ropebridge', 0, 150, 774, 0, 1.6), one('ju_curtain', -2, 96, 834, 0, 1.2),
       // the hole: a root arches over its mouth
-      ['ju_root', 0, 264, 898, 0, [2.05, 1.9, 1.6]], ...trees(-34, 960, 3, { bare: 1, crest: 1, thick: 1.15, long: 1.15 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), ...trees(34, 1056, 3, { bare: 1, crest: 1, thick: 1.15, long: 1.15, flip: 1 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), ...trees(-36, 1158, 2, { bare: 1, crest: 1, thick: 0.9, long: 1 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), one('ju_leaf', 36, HOLE + 60, 980, 0, 1.15), one('ju_curtain', -22, HOLE + 40, 1100, 0, 1.3), one('ju_curtain', 0, CRACK + 6, OUT + 16, 0, 1.3),
+      ['ju_root', 0, 280, 898, 0, [2.4, 2.2, 1.6]], ...trees(-34, 960, 3, { bare: 1, crest: 1, thick: 1.15, long: 1.15 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), ...trees(34, 1056, 3, { bare: 1, crest: 1, thick: 1.15, long: 1.15, flip: 1 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), ...trees(-36, 1158, 2, { bare: 1, crest: 1, thick: 0.9, long: 1 }).map(q => [q[0], q[1], q[2] + HOLE, ...q.slice(3)]), one('ju_leaf', 36, HOLE + 60, 980, 0, 1.15), one('ju_curtain', -22, HOLE + 40, 1100, 0, 1.3), one('ju_curtain', 0, CRACK + 6, OUT + 16, 0, 1.3),
       // the crack
       one('ju_leaf', -20, CRACK, 1366, 0, 0.95), one('ju_hollow', -20, CRACK + 38, 1444, 1, [1.3, 1.4, 1.15]), one('ju_root', 0, CRACK, 1500, 0, 1), one('ju_bamboo', 22, CRACK, 1512, 0, 1) ] },
     { kit: 'pins', at: [ pole(-10, 46, 72), w(4, 56, 210), w(-6, 54, 244), w(8, 56, 300), w(18, 50, 348), w(6, 56, 398), w(-6, 54, 440), w(4, 56, 486),

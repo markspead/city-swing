@@ -27,18 +27,18 @@ export const BIGLIFT = {
   ropes: [...[-18, 8].map(x => ({ a: [-1, 324, 1200], b: [x, 226, 1212], r: 0.4, col: '#23324f' })), ...[-36, 36].map(x => ({ a: [4, 366, 372], b: [x, 164, 372], r: 0.5, col: '#23324f' })), ...[[-40, 8], [40, 8], [-46, 30], [46, 30]].map(([d, y], i) => ({ a: [8, 262, 1330 + (i % 2 ? 6 : -6)], b: [6, y + 102, 1330 + d], r: 0.5, col: '#23324f' }))],
   pieces: [
     // two houses across the way to the raft, one from each side and both over the middle: whoever only holds Grab and never steers doesn't get past them
-    { kit: 'set', at: [...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 24, i * 60 + 0.01, 1500, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1570, 1, [0.35, 1, 1], 3])] },
+    { kit: 'set', fit: 1, at: [...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), 28, i * 60 + 0.01, 1491, 1, [0.35, 1, 1], 3]), ...Array.from({ length: 3 }, (_, i) => ['sy_tower_' + (i ? 'mid_' + 'ab'[i % 2] : 'foot'), -24, i * 60 + 0.01, 1570, 1, [0.35, 1, 1], 3])] },
     { kit: 'put', at: [{ x: 0, y: (FLOOR + TOP) / 2 + 1, z: D + 6, hx: 128, hy: (TOP - FLOOR) / 2, hz: 14, roof: 1, cliff: 1, open: 0, kind: 'rock', own: 1 },
       load(-30, 512, 0.4, -170), load(-28, 650, 2, -176), 
       load(16, 1142, 0.2, 74, 84), box(-5, 56, 92, 1212, 15, 7),
       { x: 0, z: END + 24, y: SEA - 5, hx: 46, hy: 9.5, hz: 34, kind: 'stack', roof: 1 }] },
-    { kit: 'set', at: [
+    { kit: 'set', fit: 1, at: [
       ...T(30, 176, 3), ...T(-30, 268, 3, { flip: 1 }),
-      ...stories('sy', -34, 362, 1, { bare: 1, hold: 0 }), ['sy_tower_mid_a', 0, up(-126, 372), 372, 1, 1, 3],
+      ...stories('sy', -37, 359, 1, { bare: 1, hold: 0 }), ['sy_tower_mid_a', 0, up(-126, 372), 372, 1, 1, 3],
       ...slot, ...stories('sy', 0, 926, 4, { bare: 2, hold: 9, thick: 0.5, long: 0.3 }), ['sy_beam', 32, up(-196, 500), 500, 0, [0.56, 1, 1]], ['sy_beam', 32, up(-168, 580), 580, 0, [0.56, 1, 1]], ['sy_beam', 32, up(-200, 650), 650, 0, [0.56, 1, 1]],
       ['sy_tower_top', -100, up(0, 372), 372, 2, 2, 1], ['sy_boxes2', 17, 0.01, 624, 0, 1], ['sy_boxes2', -9, 0.01, 706, 0, [1.1, 1.6, 1], 3], ['sy_beam', -27, up(-178, 592), 592, 0, [0.72, 1, 1]], ['sy_tower_top', -66, 0.01, 1492, 2, 1, 1], ['sy_tower_top', 66, 0.01, 1590, 0, 1, 1], ...stories('sy', -22, 1600, 1, { bare: 2, hold: 9, tall: 1.2, long: 0.6 }),
       ['sy_gantry', 0, 0.01, 1052, 0, 1], ['sy_tower', 0, 0.01, 1092, 3, 2.2, 1], ...[-34, 34].flatMap(x => [0, 1, 2, 3].map(j => ['sy_tower_mid_' + 'ab'[(j + (x > 0)) % 2], x, j * 69 + 0.01, D - 3, 1, [0.24, 1.15, 0.8], j ? 0 : 1])), ...sides, ...[[104, 130, 0], [104, 520, 0], [-104, 740, 2], [104, 930, 0]].map(([x, z, q]) => ['sy_tower_top', x, up(0, z), z, q, 1, 1]),
-      ['sy_bigship', 6, up(-32, 1330), 1330, 0, 1], ...stories('sy', 60, 1330, 3, { bare: 2, hold: 9 }), ['sy_tower_top', 60, 180, 1330, 0, 1, 1], ...stories('sy', -46, 1346, 3, { bare: 2, hold: 9, flip: 1 }), ['sy_tower_top', -46, 180, 1346, 2, 1, 1]] },
+      ['sy_bigship', 6, up(-32, 1330), 1330, 0, 1], ...stories('sy', 60, 1330, 3, { bare: 2, hold: 9 }), ['sy_tower_top', 60, 180, 1330, 0, 1, 1], ...stories('sy', -41, 1352, 3, { bare: 2, hold: 9, flip: 1 }), ['sy_tower_top', -41, 180, 1352, 2, 1, 1]] },
     { kit: 'fleet', tops: { sy_boat_a: [[0, 38, 0]], sy_boat_b: [[0, 54, 0]], sy_buoy: [[0, 15, 0]] }, at: [['sy_boat_b', 40, 1440, 0, 1.2], ['sy_boat_a', -40, 1410, 0, 1.3], ['sy_buoy', -14, 1462, 0, 3.2], ['sy_buoy', 34, 1530, 0, 3.2]] },
     { kit: 'wind', kept: 1, at: 786, to: 1000, path: [[764, 0, -202], [800, 0, -194], [842, 4, -158], [892, 0, -80], [940, 0, 0], [978, 0, 62], [1004, 0, 84], [1040, 0, 90]], ringsAt: [786, 822, 860, 962], low: [[28, -192, 790], [-28, -192, 790], [0, -164, 794], [0, -140, 806], [26, -160, 806], [-26, -160, 806], [0, -112, 816], [0, -190, 842], [28, -176, 846], [-24, -176, 846]] },
     { kit: 'pins', at: [across(-10, 36, 84), across(8, -60, 144), across(-8, -120, 214), across(8, -140, 300), across(0, -98, 344), across(-34, -150, 420), across(34, -150, 440), across(-32, -160, 478), across(32, -150, 540), across(-30, -160, 566), across(-2, -150, 612), across(30, -156, 640), across(-32, -158, 700), across(8, -160, 752),

@@ -27,7 +27,7 @@ const glacier = wide => ({
     { kit: 'walls', from: 0, to: B, h: ROOF - FLOOR + 10, thick: 26, kind: 'cave', tall: 1, piece: 58, at: W1 }, { kit: 'walls', from: B, to: C, h: LOW - FLOOR + 14, thick: 26, kind: 'cave', tall: 1, piece: 44, at: W2 },
     { kit: 'walls', from: C, to: D + 8, h: TOP - FLOOR + 6, thick: 26, kind: 'cave', tall: 1, piece: 40, at: WS }, { kit: 'walls', from: D + 8, to: E, h: TOP - FLOOR + 4, thick: 26, kind: 'cave', tall: 1, piece: 24, at: W3 },
     { kit: 'put', at: [wall(0, LOW, ROOF + 14, B + 4, W1, 8), wall(0, LOW, TOP + 4, C - 4, W2, 8), wall(WS + 20, FLOOR, TOP, C + 2, 20, 8), wall(-WS - 20, FLOOR, TOP, C + 2, 20, 8), wall(0, -106, -64, D + 2, 24, 7), wall(19, -66, -2, D + 2, 7, 7), wall(0, -4, TOP + 4, D + 2, 24, 7), wall(33, FLOOR, TOP + 4, D + 2, 10, 7), wall(-33, FLOOR, TOP + 4, D + 2, 10, 7)] },
-    { kit: 'set', kind: 'ice', at: [...lid(-10, B, ROOF, W1), ...lid(B + 6, C - 10, LOW, W2),
+    { kit: 'set', fit: 1, kind: 'ice', at: [...lid(-10, B, ROOF, W1), ...lid(B + 6, C - 10, LOW, W2),
       // the great hall
       ...pillar(32, 158, 4), ...pillar(-34, 236, 4, { flip: 1 }), ...pillar(36, 312, 4), ...pillar(-30, 384, 4, { flip: 1 }), one('ic_bridge', 0, -140, 200, 0, 1), one('ic_bridge', 0, -100, 346, 0, 1), ['ic_jaw_up', -10, 0.01, 296, 0, 1.2], ['ic_jaw_up', 34, 0.01, 420, 0, 1.1], ['ic_jaw_up', -52, 0.01, 440, 2, 1],
       ...[[1, 100, -210, 4], [-1, 128, -150, 3], [1, 214, -210, 3, 1.2], [-1, 300, -210, 4, 1.1], [1, 372, -150, 3], [-1, 448, -210, 4], [1, 446, -210, 2]].flatMap(rib), ...clad(B - 1, [-64, -21, 21, 64], [-58, 2]), ['ic_column', 66, 0.01, 262, 0, 1.3], ['ic_column', -66, 0.01, 330, 0, 1.5], ['ic_column', -64, 0.01, 176, 0, 1.2],

@@ -24,8 +24,8 @@ export const CASTOFF = {
   sea: { from: QUAY + 4, to: END - 40, y: SEA, high: [5, 13], calm: [END - 40, END + 170, 60] },
   rush: [0, 46, 624],
   pieces: [
-    { kit: 'set', at: walls.concat([
-      ['sy_hull', 0, 0, 184, 0, 1.5], crane(1, 118), crane(-1, 236), crane(1, 340), crane(-1, 440), crane(1, 540),
+    { kit: 'set', fit: 1, at: walls.concat([
+      ['sy_hull', 0, 0, 176, 0, 1.5], crane(1, 118), crane(-1, 236), crane(1, 340), crane(-1, 440), crane(1, 540),
       ['sy_beam', 0, 22, 318, 0, 1], ['sy_beam', 0, 44, 366, 0, 1], ['sy_sail', 0, 0, 470, 0, 1.15], ['sy_beam', 0, 30, 520, 0, 1], ['sy_ring', 0, 78, 632, 0, 1],
       ...tower(64, 606, 3, 0), ...tower(-64, 606, 3, 2) ]) },
     { kit: 'put', at: [load(176, 0.8, 34), load(400, 0), load(572, 1.6, 30), { x: 0, z: END + 24, y: -35, hx: 46, hy: 9.5, hz: 34, kind: 'stack', roof: 1}] },

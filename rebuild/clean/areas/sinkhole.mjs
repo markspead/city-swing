@@ -34,7 +34,7 @@ function dress(ground, r) {
 const K = 1.5, temple = [['bd_king', 62, 0, MOUTH - 14, 0, 2], ['bd_king', -62, 0, MOUTH - 14, 0, 2]];
 for (let z = MOUTH + 30, i = 0; z < LONG - 20; z += 44 * K, i++) temple.push(['bd_skin', 0, 0, z, 0, K]);
 for (let z = MOUTH + 90, i = 0; z < LONG - 40; z += 88, i++) for (const x of [-92, -40, 40, 92]) temple.push(['bd_reels', x, 0, z, 0, K]);
-temple.push(['bd_rook', 5, 0, MOUTH + 130, 0, 1.6], ['bd_knight', -14, 0, MOUTH + 215, 0, 1.6], ['bd_jar', 0, 0, MOUTH + 268, 0, 1.4]);
+temple.push(['bd_rook', 5, 0, MOUTH + 130, 0, 1.6], ['bd_knight', -14, 0, MOUTH + 215, 0, 1.6], ['bd_jar', -20, 0, MOUTH + 268, 0, 1.4]);
 const LAMPS = [[-8, 40], [10, 92], [-14, 150], [12, 196], [0, 246], [-12, 296], [0, 420], [0, 500]]; for (const [x, u] of LAMPS) temple.push(['bd_lamp', x, 0, MOUTH + u, 0, 1.35]);
 const wire = (x, y, z, l, r) => ({ on: 'wire', x, y, z, up: y + 1, wire: [[l[0], l[1]], [x, y + 1], [r[0], r[1]]] }), pole = (x, y, z) => ({ on: 'pole', x, y, z, foot: 0, up: y + 2 });
 const tower = (x, z, n) => Array.from({ length: n + 2 }, (_, i) => [i === 0 ? 'bd_tower_foot' : i === n + 1 ? 'bd_tower_top' : i % 2 ? 'bd_tower_mid_a' : 'bd_tower_mid_b', x, i * 60 + 0.01, z, (i >> 1) % 2 * 2, 1, 2]);
@@ -46,8 +46,8 @@ export const SINKHOLE = {
   pieces: [
     // two houses that reach into the street, one from each side: whoever only holds Grab and never steers doesn't get past them
     { kit: 'put', at: [...[[-28, 660], [28, 720]].map(([x, z]) => ({ x, y: floor(z) + 58, z: z + 10.5, hx: 25, hy: 57, hz: 2, kind: 'bridge', tone: 1 }))] }, // their backs
-    { kit: 'set', at: [['bd_side_a', -28, 0.01, 660, 0, [1.6, 2.4, 1], 3], ['bd_side_b', 28, 0.01, 720, 0, [1.6, 2.4, 1], 3]] },
-    { kit: 'set', at: walls.concat([
+    { kit: 'set', fit: 1, at: [['bd_side_a', -28, 0.01, 660, 0, [1.6, 2.4, 1], 3], ['bd_side_b', 28, 0.01, 720, 0, [1.6, 2.4, 1], 3]] },
+    { kit: 'set', fit: 1, at: walls.concat([
       ['bd_obelisk', 26, 0, 128, 0, 0.8], ['bd_obelisk', -22, 0, 172, 2, 0.8], ['bd_jar', 6, 0, 178, 0, 0.7],
       ['bd_ribs', -4, 0, 314, 0, 1], ['bd_ribs', 6, 0, 426, 0, 1],
       ...tower(42, 530, 0), ...tower(-42, 530, 0), ['bd_awning', 0, 16, 560, 0, 1.2], ['bd_jar', -13, 0, 600, 0, 1], ['bd_arch', 0, 9, 640, 0, 1], ['bd_awning', 0, 26, 688, 0, 1.2], ['bd_awning', 0, 14, 726, 0, 1.2], ...tower(50, 846, 2), ...tower(-52, 846, 2), ...tower(-48, 1485, 1) ], temple) },

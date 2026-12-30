@@ -1,7 +1,7 @@
 // Builds one section from its data, a little at a time: land, pieces standing on it, points to grab. Heights in the result are real metres from the section's own start.
 import { guide, between, rng, clamp } from './guide.mjs'; import { KITS } from './kits.mjs'; import { moments } from './moments.mjs';
 export const HALF = 88, LAND = { step: 8, side: 16, wide: 256 }; // the height map: a sample every 8 m along, every 16 m across, out to 256 m to each side
-const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose', 'tall'];
+const FLAGS = ['open', 'roof', 'smash', 'boing', 'sink', 'train', 'cliff', 'thin', 'hide', 'mover', 'air', 'land', 'yaw', 'look', 'loose', 'tall', 'sheer'];
 // a current laid by hand: [z, x, y], and a smooth line through them
 const laid = (L, z) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] < z) i++; const a = L[Math.max(0, i - 1)], b = L[i], c = L[i + 1], d = L[Math.min(L.length - 1, i + 2)], l = c[0] - b[0], t = Math.min(1, Math.max(0, (z - b[0]) / l)), at = k => { const m = (c[k] - a[k]) / Math.max(1, c[0] - a[0]) * l, n = (d[k] - b[k]) / Math.max(1, d[0] - b[0]) * l; return (2 * t ** 3 - 3 * t * t + 1) * b[k] + (t ** 3 - 2 * t * t + t) * m + (3 * t * t - 2 * t ** 3) * c[k] + (t ** 3 - t * t) * n; }; return { x: at(1), y: at(2) }; };
 export function* build(spec, seed = 1) {

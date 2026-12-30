@@ -26,7 +26,7 @@ export function swing(m) {
     for (let i = W.aLo; i < A.length; i++) { const a = A[i]; if (a.z > p.z + reach) break; if (!a.gone) consider(a.x, a.y, a.z, a, a.mast ? 'mast' : 'anchor'); }
     for (let i = W.lo; i < W.hi; i++) { const s = S[i]; if (s.z - s.hz > p.z + reach) break; if (s.z + s.hz < p.z + 3) continue; const zc = clamp(iz, s.z - s.hz + 0.4, s.z + s.hz - 0.4), sy = s.y + W.lift(s, zc), sd = s.open ? Math.sign(s.x - p.x) || 1 : s.side;
       if (sd) { const fx = s.x - sd * s.hx; if (Math.abs(fx - p.x) > GRAB.side || Math.sign(fx - p.x) !== sd) continue; consider(fx, clamp(iy, sy - s.hy + 1.5, sy + s.hy - 1.2), zc, s, 'wall'); }
-      if (sy - s.hy > p.y + 4 && s.hx > 1) consider(clamp(ix, s.x - s.hx + 0.4, s.x + s.hx - 0.4), sy - s.hy, zc, s, 'under'); }
+      if (sy - s.hy > p.y + 4 && s.hx > 1 && !s.sheer) consider(clamp(ix, s.x - s.hx + 0.4, s.x + s.hx - 0.4), sy - s.hy, zc, s, 'under'); }
     let c = null; for (const e of best) { if (!e.src) break; if (blocked(p.x, p.y + 0.8, p.z, e.x, e.y, e.z, e.kind === 'anchor' ? e.src.owner : e.src)) continue; c = e; break; } if (!c) return null; // the best one he can actually see
     const k = lerp(GRAB.pivot[0], GRAB.pivot[1], ASSIST), o = aim; o.x = c.x; o.y = c.y; o.z = c.z; o.src = c.src; o.kind = c.kind; o.px = c.x + (p.x - c.x) * k; o.py = c.y; o.pz = c.z; o.L = Math.hypot(p.x - o.px, p.y - o.py, p.z - o.pz); o.Lz = Math.min(o.L, o.py - floor); return o.Lz < 3 ? null : o;
   };

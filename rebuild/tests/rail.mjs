@@ -1,8 +1,12 @@
-// Riding rails, on the test map: caught from above at any speed, never from the side or from below, quicker downhill, carried uphill without getting speed from nothing, jumps, hops, and what stands in the way.
+// Riding rails, on a street of its own so that the test map can change: caught from above at any speed, never from the side or from below, quicker downhill, carried uphill without getting speed from nothing, jumps, hops, and what stands in the way.
 import { SECTIONS } from '../clean/areas/index.mjs'; import { createWorld } from '../clean/world/world.mjs'; import { createMovement } from '../clean/movement/index.mjs';
 const none = { x: 0, y: 0, grab: false, skill: false, side: 0 }; let bad = 0; const say = (ok, text) => { if (!ok) bad++; console.log((ok ? 'good ' : 'BAD  ') + text); };
+// one down the middle, two side by side, one up 100 m, a long quick one; a block on one of the two and one to the left of the quick one
+const box = (x, y, z) => ({ x, y, z, hx: 1.9, hy: 3, hz: 1.5, open: 0, kind: 'block' }), H = Array.from({ length: 2201 }, (_, z) => z >= 1180 && z < 1330 ? 100 : 0);
+const STREET = { ...SECTIONS.rails, long: 2200, height: H, land: { shape: (x, z) => z >= 1180 && z < 1330 ? 100 : 0, floor: -20 }, start: [0, 58, 40], ropes: [], pieces: [{ kit: 'put', at: [box(7.5, 21.5, 560), box(8, 64.3, 1450)] }],
+  rails: [[[112, 0, 30], [190, 0, 25], [270, 0, 13], [330, 0, 11]], [[450, 7.5, 26], [520, 7.5, 20], [600, 7.5, 18]], [[486, -7.5, 22], [570, -7.5, 16], [690, -7.5, 18]], [[980, 24, 16], [1040, 24, 32], [1110, 24, 82], [1180, 24, 126], [1210, 24, 130]], [[1262, 0, 128], [1330, 0, 112], [1420, 14, 72], [1510, -16, 44], [1600, -16, 34]]] };
 export function ride(at, speed, think = () => none, max = 8, skill = 'dash') {
-  const S = SECTIONS.rails, W = createWorld({ next: i => i ? null : S, seed: 1, listen() {} }), ev = [], G = createMovement(W, { at, speed, power: 100, skill, wait: 0, listen: (w, d) => ev.push(typeof d === 'string' ? w + ':' + d : w) }), m = G.m, P = m.P, log = []; let t = 0;
+  const S = STREET, W = createWorld({ next: i => i ? null : S, seed: 1, listen() {} }), ev = [], G = createMovement(W, { at, speed, power: 100, skill, wait: 0, listen: (w, d) => ev.push(typeof d === 'string' ? w + ':' + d : w) }), m = G.m, P = m.P, log = []; let t = 0;
   while (t < max && m.mode === 'play') { G.frame(1 / 60, { ...none, ...think(m, t, W) }); W.step(m.dt || 0, P.p.z, P.v.z); t += 1 / 60; log.push({ t, x: P.p.x, y: P.p.y, z: P.p.z, v: P.v.len(), vy: P.v.y, vz: P.v.z, on: !!m.RL.on, hits: P.hits }); if (m.RL.n && !m.RL.on && m.RL.off > 0.9) break; }
   return { log, ev, m, W, first: log.find(q => q.on), last: log.filter(q => q.on).pop() };
 }

@@ -1,5 +1,5 @@
 // The levels that were laid by hand, as endless mode goes through them: without the first rope and without the gate, open at both ends. And two pieces cut out of them that lie between two areas: a climb up the inside of a mountain, 200 m, and a fall of 180 m down a waterfall.
-import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER_LOW } from './freezer.mjs'; import { IDOL } from './idol.mjs'; import { SINKHOLE } from './sinkhole.mjs'; import { CASTOFF } from './castoff.mjs'; import { DAYLIGHT } from './daylight.mjs'; import { CLOCKWORK, CLOCKRIDE } from './clockwork.mjs'; import { TIMBER } from './timber.mjs'; import { RAZORBACK } from './razorback.mjs'; import { GLACIER, GLACIER_WIDE } from './glacier.mjs'; import { CANOPY } from './canopy.mjs'; import { STATION } from './station.mjs';
+import { HORN, EDGE } from './horn.mjs'; import { NARROWS } from './narrows.mjs'; import { FREEZER_LOW } from './freezer.mjs'; import { IDOL } from './idol.mjs'; import { SINKHOLE } from './sinkhole.mjs'; import { CASTOFF } from './castoff.mjs'; import { DAYLIGHT } from './daylight.mjs'; import { CLOCKWORK, CLOCKRIDE } from './clockwork.mjs'; import { TIMBER } from './timber.mjs'; import { RAZORBACK } from './razorback.mjs'; import { BIGLIFT } from './biglift.mjs'; import { GLACIER, GLACIER_WIDE } from './glacier.mjs'; import { CANOPY } from './canopy.mjs'; import { STATION } from './station.mjs';
 // (heights are counted from the guide line of the piece, foot too)
 const pole = (x, y, z, foot = 0) => ({ on: 'pole', x, y: y + foot, z, foot, up: y + foot + 2 });
 const MOVE = { // where a kit keeps its places along the way, and how one of them is moved
@@ -26,6 +26,7 @@ export const RIDES = {
   'station-ride': part(STATION, 0, STATION.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, STATION.goal[1] + 14))),
   'canopy-ride': part(CANOPY, 0, CANOPY.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, CANOPY.goal[1] + 14))),
   'glacier-ride': part(GLACIER_WIDE, 0, GLACIER.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, GLACIER.goal[1] + 14))),
+  'biglift-ride': part(BIGLIFT, 0, BIGLIFT.goal[1] + 44, pins(pole(12, 46, 2), pole(-10, 48, 36), pole(-10, 48, BIGLIFT.goal[1] + 14))),
   'horn-climb': { ...part(HORN, 322, 1016, { ski: null, chase: null, show: [], name: 'The climb' }), exit: HORN.height[1015] },
   'narrows-fall': part(NARROWS, 850, 1448, { name: 'The falls', ...pins(pole(-14, 48, 868), pole(10, 50, 1424)) }),
 };
